@@ -81,7 +81,7 @@ describe('rubric', () => {
     expect(locationScore('city')).toBeGreaterThan(locationScore('remote'));
     expect(languageScore(['English (Fluent)'], 'German is a plus')).toBe(75);
     expect(yearsRequired('You have 5+ years of experience')).toBe(5);
-    expect(seniorityScore({ seniority: 'mid', yearsExperience: 2 }, 'Frontend Engineer', '6+ years')).toBeLessThan(60);
+    expect(seniorityScore({ seniority: 'mid', yearsExperience: 2 }, 'Frontend Engineer', '6+ years of experience')).toBeLessThan(60);
     expect(seniorityScore({ seniority: 'mid', stretch: true }, 'Senior Frontend Engineer', '')).toBe(72);
     expect(salaryScore({ salaryMin: 60000 }, { salaryMax: 45000 })).toBe(20);
   });
@@ -154,5 +154,26 @@ describe('role fit calibration', () => {
     expect(RUBRIC_SYSTEM).toContain('Do NOT lower roleFit for tech stack or industry domain');
     expect(RUBRIC_SYSTEM).toContain('stack belongs only in skills; domain only if the ad requires domain experience');
     expect(RUBRIC_SYSTEM).toContain('Product Engineer (React, TypeScript, Python/FastAPI or similar), short-term rental startup": roleFit 82, skills 62');
+  });
+});
+
+
+describe('experience requirements', () => {
+  it.each([
+    ['Requirements\n5+ years experience in frontend development.\nBenefits\nVisa sponsorship option for relocation to NYC within 2+ years.', 5],
+    ['3-5 years of experience', 3],
+    ['3–5 years of experience', 3],
+    ['Founded 10 years ago.', null],
+    ['Relocate within 2+ years. In 3 years we plan to expand.', null],
+    ['At least 4 years.', 4],
+    ['5 Jahre Erfahrung', 5],
+    ['3+ years of experience and 7 years of frontend experience.', 7],
+    ['About us\nOur team has 12 years of experience.\nRequirements\n5+ years frontend experience.', 5],
+    ['About us\nFounded 10 years ago.\nRequirements\nReact and TypeScript.', null],
+    ['Requirements\n5+ years in React and TypeScript.', 5],
+    ['Minimum of 4 years in frontend.', 4],
+    ['Mindestens 3 Jahre Berufserfahrung', 3],
+  ])('extracts experience from %s', (text, expected) => {
+    expect(yearsRequired(text)).toBe(expected);
   });
 });

@@ -5,7 +5,7 @@
  */
 import { LEVEL_INDEX, titleLevel, type LocationTier } from '@/lib/jobs/prefilter';
 import { parseRequirements, type RawRequirement } from './requirements';
-import { languageFit } from './digest';
+import { languageFit, sections } from './digest';
 
 export const WEIGHTS = { role: 0.3, skills: 0.3, seniority: 0.15, location: 0.1, language: 0.07, salary: 0.08 } as const;
 export type SubScores = Record<keyof typeof WEIGHTS, number>;
@@ -21,10 +21,20 @@ export function languageScore(languages: string[], description: string) {
   return languageFit(languages, description);
 }
 
-/** Years asked for in the ad, e.g. "5+ years" → 5. */
+/** Experience years only; requirements take precedence over company history and benefits. */
 export function yearsRequired(text: string): number | null {
-  const all = [...text.slice(0, 6000).matchAll(/(\d{1,2})\s*\+?\s*(?:-\s*\d{1,2}\s*)?(?:years|yrs|jahre)/gi)].map((m) => Number(m[1])).filter((n) => n > 0 && n < 20);
-  return all.length ? Math.min(...all) : null;
+  // Inside a requirements section any "N+ years in React" counts; elsewhere it must say experience.
+  const extract = (body: string, inRequirements: boolean) => [...body.matchAll(/\b(\d{1,2})\s*\+?\s*(?:[-–]\s*\d{1,2}\s*)?(?:years?|yrs|jahre)\b/gi)]
+    .filter((m) => {
+      const before = body.slice(Math.max(0, m.index! - 40), m.index);
+      const after = body.slice(m.index! + m[0].length);
+      if (/\b(?:within|in|founded)\s*$/i.test(before) || /^\s*(?:ago|from now)\b/i.test(after)) return false;
+      return inRequirements || /\b(?:at least|minimum(?: of)?|mindestens)\s*$/i.test(before) || /^\s+(?:of\s+)?(?:[\p{L}-]+\s+){0,4}(?:experience|erfahrung|berufserfahrung)\b/iu.test(after);
+    })
+    .map((m) => Number(m[1])).filter((n) => n > 0 && n < 20);
+  const requirements = sections(text).filter((s) => s.kind === 'req').flatMap((s) => extract(s.text, true));
+  const all = requirements.length ? requirements : extract(text, false);
+  return all.length ? Math.max(...all) : null;
 }
 
 export function seniorityScore(p: { seniority?: string | null; stretch?: boolean; yearsExperience?: number | null }, title: string, description: string) {
