@@ -177,3 +177,22 @@ describe('experience requirements', () => {
     expect(yearsRequired(text)).toBe(expected);
   });
 });
+
+
+describe('salary currencies', () => {
+  it('compares USD compensation with the EUR profile floor after conversion', () => {
+    expect(salaryScore({ salaryMin: 70000 }, { salaryMin: 70000, salaryMax: 75000, currency: 'USD' })).toBe(80);
+    expect(salaryScore({ salaryMin: 70000 }, { salaryMax: 70000, currency: 'USD' })).toBe(20);
+  });
+  it('converts GBP and CHF, with unknown currencies neutral', () => {
+    expect(salaryScore({ salaryMin: 70000 }, { salaryMin: 65000, currency: 'GBP' })).toBe(100);
+    expect(salaryScore({ salaryMin: 70000 }, { salaryMin: 65000, currency: 'CHF' })).toBe(100);
+    expect(salaryScore({ salaryMin: 70000 }, { salaryMax: 10000, currency: 'JPY' })).toBe(70);
+  });
+  it('preserves EUR and missing-currency behaviour', () => {
+    expect(salaryScore({ salaryMin: 70000 }, { salaryMin: 70000, currency: 'EUR' })).toBe(100);
+    expect(salaryScore({ salaryMin: 70000 }, { salaryMin: 70000 })).toBe(100);
+    expect(salaryScore({ salaryMin: 70000 }, { salaryMin: 70000, currency: null })).toBe(100);
+    expect(salaryScore({ salaryMin: 70000 }, {})).toBe(70);
+  });
+});
