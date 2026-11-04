@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { countryOfCity } from '@/lib/geo';
 import { JobSource, RawJob, JobSourceConfig } from './types';
 import { looksRemote, stripHtml } from './html';
 import { parseSalaryRange } from './salary';
@@ -9,7 +10,17 @@ export function parseAshbyJobs(data: unknown, company: string): RawJob[] {
 
   return jobs.map((entry) => {
     const job = entry as Record<string, any>;
-    const location = job.locationName || job.location ? String(job.locationName || job.location) : undefined;
+    let location = job.locationName || job.location ? String(job.locationName || job.location) : undefined;
+    // Without secondary locations the primary city is just the office (see locationTier).
+    if (job.isRemote === true && Array.isArray(job.secondaryLocations) && job.secondaryLocations.length) {
+      const places = [job, ...job.secondaryLocations];
+      const countries = new Map<string, string>();
+      for (const place of places) {
+        const country = place?.address?.postalAddress?.addressCountry || countryOfCity(place?.location);
+        if (typeof country === 'string' && country.trim()) countries.set(country.trim().toLowerCase(), country.trim());
+      }
+      if (countries.size) location = countries.size >= 15 ? 'Remote (anywhere)' : `Remote (${[...countries.values()].join(', ')})`;
+    }
     const compensation = parseSalaryRange(job.compensationTierSummary);
     const html = String(job.descriptionHtml || job.description || '');
     return {
