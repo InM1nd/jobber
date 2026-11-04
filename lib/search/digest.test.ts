@@ -77,3 +77,12 @@ describe('personal calibration', () => {
     expect(calibrationBlock(d.slice(0, 1))).toBe('');
   });
 });
+
+
+describe('remote signals in long ads', () => {
+  it.each(['Work from anywhere.', 'Worldwide team.', 'Work from your home.', 'Location-independent.', 'Some time zone overlap.', 'Timezone flexibility.'])('keeps the benefit line: %s', (line) => {
+    const longAd = `${blurb}\nRequirements\n${'React and TypeScript product experience. '.repeat(35)}\nResponsibilities\n${'Build useful features. '.repeat(30)}\nBenefits\n${'Free coffee and equipment. '.repeat(30)}\n${line}`;
+    expect(longAd.length).toBeGreaterThan(1600);
+    expect(jobDigest(longAd, 1600)).toContain(line);
+  });
+});
