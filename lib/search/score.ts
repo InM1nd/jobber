@@ -96,7 +96,7 @@ ${cvs.map((c, i) => cvDigest(c, i, per)).join('\n\n')}
 ${calibrationBlock(decisions)}
 JOBS
 ${jobs
-  .map(({ key, job }) => `<${key}> ${job.title} — ${job.company || job.source.company} (${job.location || (job.remote ? 'Remote' : 'n/a')})\n${jobDigest(job.description, 1600)}`)
+  .map(({ key, job, tier }) => `<${key}> ${job.title} — ${job.company || job.source.company} (${job.location || (job.remote ? 'Remote' : 'n/a')}; remote: ${job.remote ? 'yes' : 'no'}; location tier: ${tier})\n${jobDigest(job.description, 1600)}`)
   .join('\n\n')}
 
 Return {"results":[{"id":"<job id>","roleFit":0-100,"skills":0-100,"cv":"letter of best CV","reasons":["2 short concrete reasons"],"redFlags":["0-2 concrete concerns, e.g. missing must-have"],"requirements":[{"text":"short requirement","must":true,"skill":"exact name from Skills or null"}]}]} with one entry per job.`;

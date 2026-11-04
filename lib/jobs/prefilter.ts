@@ -3,7 +3,7 @@
  * plausible vacancies reach Gemini. Also decides the location tier
  * (city → country → remote → relocation). Pure functions, unit tested.
  */
-import { cityTerms, countryOfCity, countryTerms } from '@/lib/geo';
+import { CITY_COUNTRY, cityTerms, countryOfCity, countryTerms } from '@/lib/geo';
 
 export type LocationTier = 'city' | 'country' | 'remote' | 'relocation' | 'other';
 export const TIER_ORDER: Record<string, number> = { city: 0, country: 1, remote: 2, relocation: 3, other: 4 };
@@ -105,6 +105,9 @@ const NON_EU_LOCATION = /^(us|usa|united states|canada|americas|north america|la
 const EUROPE = /europe|emea|\beu\b|austria|österreich|germany|deutschland|dach|vienna|wien|berlin|munich|münchen|netherlands|ireland|france|spain|portugal|poland|czech|switzerland|italy|uk|united kingdom|sweden|denmark|finland|norway|belgium|cet|cest/i;
 const WIDE = /worldwide|anywhere|global|international/i;
 const EUROPE_WIDE = /europe|\beu\b|emea|cet|cest|dach/i;
+const PLACE_NAMES = [...new Set([...Object.keys(CITY_COUNTRY), ...Object.values(CITY_COUNTRY)])].map((s) => s.replace(/[.]/g, '\\.'));
+/** Known place names, so "Full-time only" or "residents of all countries" are not read as location limits. */
+const PLACE = new RegExp(`(?<!\\p{L})(?:${PLACE_NAMES.join('|')}|europe|emea|eu|dach|cet|cest|uk|usa|americas|latam|apac|north america)(?!\\p{L})`, 'iu');
 
 /** "Remote (Poland, Serbia)" / "Remote - Germany" → "poland, serbia" / "germany"; null when unrestricted. */
 export function remoteRestriction(location: string): string | null {
@@ -147,9 +150,15 @@ export function locationTier(profile: PrefilterProfile, job: PrefilterJob): { ti
     if (userInEurope && (NON_EU_ONLY.test(job.description.slice(0, 4000)) || NON_EU_ONLY.test(jobLoc) || NON_EU_LOCATION.test(jobLoc.trim()))) {
       return { tier: 'other', reason: 'Remote, but outside your region' };
     }
-    const allowed = remoteRestriction(jobLoc.trim()) ?? (jobLoc && !/remote/.test(jobLoc) ? jobLoc : null);
-    if (allowed && (cities.length || countries.length) && !includesAny(allowed, [...cities, ...countries]) && !WIDE.test(allowed) && !(userInEurope && EUROPE_WIDE.test(allowed))) {
-      return { tier: 'other', reason: 'Remote, but only from other countries' };
+    // A remote job's bare city is its office, not an eligibility restriction.
+    const restrictions = [...job.description.matchAll(/(?:must be (?:based|located) in|only candidates (?:based )?in|residents of)\s+([^.!?\n;]+)|anywhere in (europe|eu|emea|cet|cest)\b|(?:^|[.!?\n;])\s*([\p{L}][\p{L} ,/-]{1,60}) only\b/giu)]
+      .map((m) => (m[1] || m[2] || m[3]).toLowerCase())
+      .filter((s) => PLACE.test(s));
+    const allowedPlaces = [remoteRestriction(jobLoc.trim()), ...restrictions].filter((s): s is string => Boolean(s));
+    for (const allowed of allowedPlaces) {
+      if ((cities.length || countries.length) && !includesAny(allowed, [...cities, ...countries]) && !WIDE.test(allowed) && !(userInEurope && EUROPE_WIDE.test(allowed))) {
+        return { tier: 'other', reason: 'Remote, but only from other countries' };
+      }
     }
     return { tier: 'remote' };
   }
