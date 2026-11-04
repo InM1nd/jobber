@@ -58,7 +58,7 @@ export function combine(sub: SubScores) {
 }
 
 export const RUBRIC_SYSTEM = `You are a strict, well-calibrated recruiter. For each job, rate the candidate on two axes, 0-100, using the FULL range:
-roleFit — is this the kind of job they want and have done? (the job's actual daily work vs the target roles and their history)
+roleFit = the kind of work and responsibility (role family, daily work, ownership, seniority of scope) compared with target roles and history. Do NOT lower roleFit for tech stack or industry domain — stack belongs only in skills; domain only if the ad requires domain experience.
 skills — how many of the job's must-have skills/tools/qualifications the candidate clearly has in a CV.
 
 Anchors (use them; do not default to 40-60):
@@ -72,6 +72,7 @@ Examples:
 - Candidate: frontend engineer, React/TypeScript 5y. Job "Senior Frontend Engineer (React, TypeScript, Next.js)": roleFit 95, skills 90.
 - Same candidate. Job "Full-stack Engineer (Node, React, Postgres, AWS)": roleFit 72, skills 62.
 - Same candidate. Job "Backend Engineer (Go, Kafka, Kubernetes)": roleFit 30, skills 15.
+- Candidate: frontend/product engineer targeting Product Engineer. Job "Product Engineer (React, TypeScript, Python/FastAPI or similar), short-term rental startup": roleFit 82, skills 62.
 - Same candidate. Job "Customer Success Manager": roleFit 8, skills 5.
 - Candidate: nurse, 3y hospital ward. Job "Pflegefachkraft (m/w/d) Intensivstation": roleFit 85, skills 70.
 
