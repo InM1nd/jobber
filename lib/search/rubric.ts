@@ -6,6 +6,7 @@
 import { LEVEL_INDEX, titleLevel, type LocationTier } from '@/lib/jobs/prefilter';
 import { parseRequirements, type RawRequirement } from './requirements';
 import { languageFit, sections } from './digest';
+import { salaryInEur } from './currency';
 
 export const WEIGHTS = { role: 0.3, skills: 0.3, seniority: 0.15, location: 0.1, language: 0.07, salary: 0.08 } as const;
 export type SubScores = Record<keyof typeof WEIGHTS, number>;
@@ -49,10 +50,11 @@ export function seniorityScore(p: { seniority?: string | null; stretch?: boolean
   return clamp(s);
 }
 
-export function salaryScore(p: { salaryMin?: number | null }, job: { salaryMin?: number | null; salaryMax?: number | null }) {
+export function salaryScore(p: { salaryMin?: number | null }, job: { salaryMin?: number | null; salaryMax?: number | null; currency?: string | null }) {
   if (!p.salaryMin || (!job.salaryMin && !job.salaryMax)) return 70;
-  const top = job.salaryMax || job.salaryMin!;
-  const bottom = job.salaryMin || job.salaryMax!;
+  const top = salaryInEur(job.salaryMax || job.salaryMin!, job.currency);
+  const bottom = salaryInEur(job.salaryMin || job.salaryMax!, job.currency);
+  if (top == null || bottom == null) return 70;
   if (top < p.salaryMin * 0.9) return 20;
   if (bottom >= p.salaryMin) return 100;
   return 80;
