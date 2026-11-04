@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { combine, languageScore, locationScore, parseAiScores, salaryScore, seniorityScore, yearsRequired } from './rubric';
+import { combine, RUBRIC_SYSTEM, languageScore, locationScore, parseAiScores, salaryScore, seniorityScore, yearsRequired } from './rubric';
 import { prefilterJob, locationTier, titleLevel, type PrefilterProfile } from '@/lib/jobs/prefilter';
 import { budgetLeft, pacificDay } from '@/lib/ai/budget';
 import { detectAtsFromUrl } from '@/lib/companies/detect';
@@ -144,5 +144,15 @@ describe('AI reply validation', () => {
     const got = parseAiScores(salvageResults(reply));
     expect(got.map((g) => g.id)).toEqual(['j1']);
     expect(parseAiScores({ results: [{ id: 'j3', roleFit: 'abc', skills: 3 }] })).toEqual([]);
+  });
+});
+
+
+describe('role fit calibration', () => {
+  it('separates work and responsibility from stack and optional domain familiarity', () => {
+    expect(RUBRIC_SYSTEM).toContain('role family, daily work, ownership, seniority of scope');
+    expect(RUBRIC_SYSTEM).toContain('Do NOT lower roleFit for tech stack or industry domain');
+    expect(RUBRIC_SYSTEM).toContain('stack belongs only in skills; domain only if the ad requires domain experience');
+    expect(RUBRIC_SYSTEM).toContain('Product Engineer (React, TypeScript, Python/FastAPI or similar), short-term rental startup": roleFit 82, skills 62');
   });
 });
