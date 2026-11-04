@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { blendSkills, classifyRequirements, coverageScore, gapNames, mentions, parseRequirements, sameSkill } from './requirements';
-import { parseAiScores } from './rubric';
+import { parseAiScores, RUBRIC_SYSTEM } from './rubric';
 
 const skills = ['React', 'TypeScript', 'Next.js', 'Figma', 'Design systems'];
 const cv = 'Frontend developer. Built a React + TypeScript component library and migrated the site to NextJS. Docker in CI.';
@@ -48,5 +48,26 @@ describe('requirement matching', () => {
     expect(s.requirements).toEqual([{ text: 'React', must: true, skill: null }]);
     const [t] = parseAiScores({ results: [{ id: 'j2', roleFit: 80, skills: 70 }] });
     expect(t.requirements).toEqual([]);
+  });
+});
+
+
+describe('stack context and alternatives', () => {
+  it('instructs the model how to read the Flex wording', () => {
+    // Reference: "Experience with React, TypeScript, Python, FastAPI, or similar technologies";
+    // "We care more about capability ... our current stack includes: Python, FastAPI, React ..."
+    expect(RUBRIC_SYSTEM).toContain('"current stack includes…" list is context, not requirements');
+    expect(RUBRIC_SYSTEM).toContain('"X, Y, Z or similar" means alternatives: one requirement, must=false');
+    expect(RUBRIC_SYSTEM).toContain('Only mark must=true what the ad states as required');
+  });
+  it('does not cap skills for optional Python and FastAPI gaps', () => {
+    const items = classifyRequirements([
+      { text: 'React', skill: 'React', must: true },
+      { text: 'TypeScript', skill: 'TypeScript', must: true },
+      { text: 'Python', skill: null, must: false },
+      { text: 'FastAPI', skill: null, must: false },
+    ], skills, [cv]);
+    expect(items.filter((i) => i.result === 'gap')).toHaveLength(2);
+    expect(blendSkills(90, items)).toBe(79);
   });
 });
