@@ -4,6 +4,7 @@ import { hiringCompany, jobUrlKey, makeDedupeKey } from './dedupe';
 import { fetchJobsFromSource } from '@/lib/sources/factory';
 import { SCRAPE_FRESH_MS } from '@/lib/scrapers';
 import { JSEARCH_FRESH_MS } from '@/lib/sources/jsearch';
+import type { RawJob } from '@/lib/sources/types';
 
 /**
  * Company ATS boards return every open job in one response, so a job missing from it was taken down.
@@ -54,9 +55,12 @@ export function pickNewerTwins(sourceId: string, jobs: TwinRow[]): Set<string> {
   return out;
 }
 
-/** Fetches one source and upserts its jobs. Returns how many jobs it saw. */
-export async function ingestSource(source: DbSource, maxJobs = 80): Promise<number> {
-  const prisma = getPrisma();
+/**
+ * Fetches one source and upserts its jobs. Returns how many jobs it saw. `fetched`: jobs a trusted runner already
+ * fetched for this source (the owner's local scraper for sites that block Vercel, /api/agent/local-sources).
+ */
+export async function ingestSource(source: DbSource, maxJobs = 80, fetched?: RawJob[]): Promise<number> {
+  if (fetched) return store(source, maxJobs, async () => fetched);
   // Shared scraper rows: one fetch serves every allowed user; don't refetch inside the window.
   if (source.sourceType.startsWith('scrape:') && source.lastSuccessAt && Date.now() - source.lastSuccessAt.getTime() < SCRAPE_FRESH_MS) return 0;
   if (source.sourceType === 'manual' || source.sourceType === 'agent') return 0;
@@ -64,14 +68,19 @@ export async function ingestSource(source: DbSource, maxJobs = 80): Promise<numb
   if (source.sourceType === 'jsearch' && source.lastFetchedAt && Date.now() - source.lastFetchedAt.getTime() < JSEARCH_FRESH_MS) return 0;
   // A company's own careers page: one request a day is polite and enough.
   if (source.sourceType === 'careers' && source.lastFetchedAt && Date.now() - source.lastFetchedAt.getTime() < JSEARCH_FRESH_MS) return 0;
+  return store(source, maxJobs, () => fetchJobsFromSource({
+    company: source.company,
+    sector: source.sector || undefined,
+    sourceType: source.sourceType,
+    sourceUrl: source.sourceUrl,
+    careersUrl: source.careersUrl || undefined,
+  }));
+}
+
+async function store(source: DbSource, maxJobs: number, fetch: () => Promise<RawJob[]>): Promise<number> {
+  const prisma = getPrisma();
   try {
-    const all = await fetchJobsFromSource({
-      company: source.company,
-      sector: source.sector || undefined,
-      sourceType: source.sourceType,
-      sourceUrl: source.sourceUrl,
-      careersUrl: source.careersUrl || undefined,
-    });
+    const all = await fetch();
     const jobs = all.slice(0, maxJobs);
 
     // Batched: 2 lookups + 1 createMany + updates in one transaction (was 3 queries per job).

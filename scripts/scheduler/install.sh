@@ -4,7 +4,12 @@ set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 install -d -m 700 "$HOME/.config/jobber" "$HOME/.local/bin" "$HOME/.config/systemd/user"
 install -m 755 "$here/jobber-cron.sh" "$HOME/.local/bin/jobber-cron"
-install -m 644 "$here"/systemd/jobber-cron@.service "$here"/systemd/jobber-*.timer "$HOME/.config/systemd/user/"
+# The local scraper runs from this checkout with this Node (systemd's PATH has neither).
+repo="$(cd "$here/../.." && pwd)"
+node_bin="$(dirname "$(command -v node)")"
+sed -e "s#@REPO@#$repo#" -e "s#@NODE_BIN@#$node_bin#" "$here/jobber-local-scrape.sh" > "$HOME/.local/bin/jobber-local-scrape"
+chmod 755 "$HOME/.local/bin/jobber-local-scrape"
+install -m 644 "$here"/systemd/jobber-cron@.service "$here"/systemd/jobber-local-scrape.service "$here"/systemd/jobber-*.timer "$HOME/.config/systemd/user/"
 env_file="$HOME/.config/jobber/cron.env"
 if [[ ! -e "$env_file" ]]; then
   umask 077
