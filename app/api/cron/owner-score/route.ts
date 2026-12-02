@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getOwner } from '@/lib/agent/api';
 import { claudeFor } from '@/lib/ai/claude';
 import { scoreUserBatch } from '@/lib/search/score';
+import { linkApplications } from '@/lib/tracker/link';
+import { withCronLock } from '@/lib/jobs/cron-lock';
 
 /**
  * The owner's scoring pass on Claude, right after each fetch slot (vercel.json). Up to ~300 queued jobs,
@@ -23,12 +25,13 @@ export async function GET(req: NextRequest) {
     const owner = await getOwner();
     if (!owner) return NextResponse.json({ skipped: 'OWNER_TELEGRAM_ID is not set' });
     if (!(await claudeFor(owner.id))) return NextResponse.json({ skipped: 'Claude is off for the owner (no ANTHROPIC_API_KEY, or paused)' });
-    const r = await scoreUserBatch(owner.id, {
-      maxCalls: Math.ceil(MAX_JOBS / 12),
-      maxJobs: MAX_JOBS,
-      concurrency: 4,
-      deadline: started + DEADLINE_MS,
+    // One pass at a time (safe to call often: an empty queue costs nothing). Linking tracker rows to jobs happens
+    // here, so MCP list_matches can stay read-only.
+    const r = await withCronLock('owner-score', 305_000, async () => {
+      await linkApplications(owner.id).catch(() => []);
+      return scoreUserBatch(owner.id, { maxCalls: Math.ceil(MAX_JOBS / 12), maxJobs: MAX_JOBS, concurrency: 4, deadline: started + DEADLINE_MS });
     });
+    if (!r) return NextResponse.json({ skipped: 'another owner pass is running' });
     return NextResponse.json({ message: 'Owner scoring complete', ...r, ms: Date.now() - started });
   } catch (error) {
     console.error('owner-score error', error instanceof Error ? error.message : error);

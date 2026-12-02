@@ -74,7 +74,7 @@ or `POST /api/mcp` with Bearer Claude key. OPTIONS → 204 with CORS. GET/HEAD/D
 - V7. Only jobs with `preScore` ≥ `AI_PRESCORE_MIN` (40) go to AI, except agent picks. At most `AI_TOP_CANDIDATES` (24) per run, 12 per request (`lib/search/score.ts`). No test.
 - V8. Score weights are role .30, skills .30, seniority .15, location .10, language .07, salary .08.
   Role < 40 caps the total at role + 12. Skills < 30 caps it at skills + 20. For a mid or junior profile, an ad asking more than 5 years
-  caps the total at 65 (`levelCap`); up to 5 years is fine at any title. Location: city 100, country 85, remote 55. `rubric.test.ts`.
+  caps the total at 65 (`levelCap`); up to 5 years is fine at any title. Location: city 100, country 85, remote 78 (55 for the owner, `REMOTE_SCORE`). `rubric.test.ts`.
 - V9. Code decides requirement coverage; the model cannot add a skill the CV lacks. `lib/search/requirements.test.ts`.
 - V10. A truncated AI reply keeps its complete results; the other jobs stay queued. `quality.test.ts` (`salvageResults`).
 - V11. Shared budget per Pacific day, defaults: lite 480 for onboarding and 400 for everything else; Flash 18. `rubric.test.ts` ("keeps a reserve").
@@ -111,6 +111,10 @@ or `POST /api/mcp` with Bearer Claude key. OPTIONS → 204 with CORS. GET/HEAD/D
 - V31. Company briefs and interview prep run only on Claude for the owner. A brief uses at most 5 web searches and is stored in `aiMeta.brief`;
   letters get it as research, never as a fact source. A prep pack is written once per application (CronJob `prep:<id>`) and appended to its
   notes with fact-guard flags. `lib/apply/brief.test.ts`, `lib/tracker/interview-prep.test.ts`.
+- V32. Each fetch-jobs run refetches sources older than `?due=` / `FETCH_DUE_HOURS` (default 4 h, 1-48 h; `dueAfterMs`). JSearch keeps its
+  20 h + monthly guard, scrapers `SCRAPER_FRESH_HOURS`. fetch-jobs, match-jobs, owner-score and discovery hold a CronJob lock, so overlapping
+  calls skip; agent letters run once per UTC day (`takeDailyRun`). `lib/jobs/schedule.test.ts`.
+- V33. MCP `list_matches` never writes: tracker matching is in memory (`dropTracked`); owner-score links applications.
 
 ## §T Tasks
 

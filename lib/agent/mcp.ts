@@ -10,7 +10,7 @@ import { factSources, unverifiedFacts } from '@/lib/ai/fact-guard';
 import { parseStoredRequirements } from '@/lib/search/requirements';
 import { factLines } from '@/lib/profile/facts';
 import { notesAfterInterview } from '@/lib/tracker/funnel';
-import { dropTracked, linkApplications, notTracked } from '@/lib/tracker/link';
+import { dropTracked, notTracked } from '@/lib/tracker/link';
 
 const same = (a: string, b: string) => timingSafeEqual(createHash('sha256').update(a).digest(), createHash('sha256').update(b).digest());
 const valid = (k?: string) => Boolean(k && k.length >= 24);
@@ -115,7 +115,7 @@ function buildServer(ownerId: string) {
     'list_matches',
     { description: 'Top scored job matches (not yet in the tracker, one row per vacancy): id, title, company, score, location, url, and tracker (e.g. "in tracker: rejected 14.10") when the company is in the tracker for another role.', inputSchema: { limit: z.number().int().min(1).max(50).optional() }, annotations: { readOnlyHint: true } },
     async ({ limit }) => {
-      await linkApplications(ownerId).catch(() => []);
+      // Read-only: no linking here (owner-score links); dropTracked matches the tracker in memory.
       const rows = await getPrisma().jobMatch.findMany({
         where: { userId: ownerId, filtered: false, ...notTracked(ownerId) },
         orderBy: { score: 'desc' },

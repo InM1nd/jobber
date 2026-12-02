@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { combine, factsVerdict, RUBRIC_SYSTEM, languageScore, levelCap, locationScore, parseAiScores, scoreSchema, type JobFacts, salaryScore, seniorityScore, yearsRequired } from './rubric';
+import { combine, factsVerdict, REMOTE_SCORE, RUBRIC_SYSTEM, languageScore, levelCap, locationScore, parseAiScores, scoreSchema, type JobFacts, salaryScore, seniorityScore, yearsRequired } from './rubric';
 import { prefilterJob, locationTier, titleLevel, type PrefilterProfile } from '@/lib/jobs/prefilter';
 import { budgetLeft, pacificDay } from '@/lib/ai/budget';
 import { detectAtsFromUrl } from '@/lib/companies/detect';
@@ -208,8 +208,9 @@ describe('levelCap (mid profile)', () => {
     expect(levelCap({ seniority: 'mid' }, 'No years stated', 7)).toBe(65);
     expect(levelCap({ seniority: 'senior' }, 'Requirements\n- 8+ years of experience')).toBe(100);
   });
-  it('ranks remote clearly below Austria', () => {
-    expect(locationScore('country') - locationScore('remote')).toBeGreaterThanOrEqual(25);
+  it('ranks remote clearly below Austria for the owner; others keep 78', () => {
+    expect(locationScore('country') - locationScore('remote', REMOTE_SCORE.owner)).toBeGreaterThanOrEqual(25);
+    expect(locationScore('remote')).toBe(78);
   });
 });
 

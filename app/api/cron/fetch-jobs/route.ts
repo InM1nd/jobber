@@ -3,7 +3,8 @@ import type { JobSource } from '@prisma/client';
 import { getPrisma } from '@/lib/db/prisma';
 import { ingestSource } from '@/lib/jobs/ingest';
 import { recheckCareersOnly } from '@/lib/companies/recheck';
-import { planRun, timeoutFor, withTimeout } from '@/lib/jobs/schedule';
+import { dueAfterMs, planRun, timeoutFor, withTimeout } from '@/lib/jobs/schedule';
+import { releaseCronLock, takeCronLock } from '@/lib/jobs/cron-lock';
 
 export const maxDuration = 60;
 // Same AWS region as Supabase (eu-west-1).
@@ -11,21 +12,22 @@ export const preferredRegion = 'dub1';
 
 const CONCURRENCY = 6;
 const BUDGET_MS = 50_000;
-/** A source is due again after this long (the cron runs daily). */
-const DUE_AFTER_MS = 20 * 3600 * 1000;
 export async function GET(req: NextRequest) {
   if (req.headers.get('authorization') !== `Bearer ${process.env.CRON_SECRET}`) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
   const prisma = getPrisma();
   const started = Date.now();
+  // Vercel cron and the local scheduler may both call; one run at a time.
+  if (!(await takeCronLock('fetch-jobs', 65_000))) return NextResponse.json({ skipped: 'another fetch is running' });
   const force = req.nextUrl.searchParams.get('all') === '1';
   // The daily digest goes out from match-jobs, after the new jobs are scored (lib/telegram/digests.ts).
   const only = req.nextUrl.searchParams.get('only'); // e.g. "scrape:stepstone" for a targeted test run
   try {
     // Weekly: careers-only companies -> public ATS board if their careers page now links one.
     const recheck = await recheckCareersOnly({ force: req.nextUrl.searchParams.get('recheck') === '1' }).catch((e) => [{ error: String(e) }]);
-    const dueBefore = new Date(Date.now() - (force ? 0 : DUE_AFTER_MS));
+    // Per run: sources older than ?due= / FETCH_DUE_HOURS (default 4 h), so every slot fetches (lib/jobs/schedule.ts).
+    const dueBefore = new Date(Date.now() - (force ? 0 : dueAfterMs(req.nextUrl.searchParams.get('due'))));
     const due = await prisma.jobSource.findMany({
       where: { isActive: true, sourceType: only ? only : { notIn: ['manual', 'agent'] }, OR: [{ lastFetchedAt: null }, { lastFetchedAt: { lt: dueBefore } }] },
       orderBy: [{ lastFetchedAt: { sort: 'asc', nulls: 'first' } }],
@@ -83,5 +85,7 @@ export async function GET(req: NextRequest) {
       })
       .catch(() => {});
     return NextResponse.json({ error: 'Failed to fetch jobs' }, { status: 500 });
+  } finally {
+    await releaseCronLock('fetch-jobs');
   }
 }
