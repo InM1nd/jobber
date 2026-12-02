@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { getPrisma } from '@/lib/db/prisma';
-import { jobUrlKey, makeDedupeKey } from '@/lib/jobs/dedupe';
+import { hiringCompany, jobUrlKey, makeDedupeKey } from '@/lib/jobs/dedupe';
 import { checkUrl, extractJob, fetchJobPage, NeedTextError } from '@/lib/jobs/add-by-link';
 import type { ExtractedJob } from '@/lib/jobs/extract';
 import { scrubPersonal } from '@/lib/scrapers/polite';
@@ -118,8 +118,9 @@ export async function addAgentJob(ownerId: string, f: AgentJobFields): Promise<A
       throw e;
     }
     // The agent's own fields win over what extraction guessed.
-    const title = f.title || ad.title;
-    const company = f.company || ad.company || 'Unknown company';
+    const hiring = hiringCompany(f.title || ad.title, f.company || ad.company);
+    const title = hiring?.title || f.title || ad.title;
+    const company = hiring?.company || f.company || ad.company || 'Unknown company';
     const location = f.location || ad.location || null;
     const dedupeKey = makeDedupeKey(company, title, location);
     job = await findExisting({ dedupeKey });

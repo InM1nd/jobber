@@ -1,10 +1,11 @@
 // One-off: fill Job.urlKey where it is null (rows from before 2026-10-28) and rewrite Job.dedupeKey in the
-// current makeDedupeKey format, so ingest dedupe and match collapsing see old rows too.
+// current makeDedupeKey format, so ingest dedupe and match collapsing see old rows too. Recruiter reposts
+// ("Role @ Employer", hiringCompany) get the employer as company and the plain role as title.
 // Dry run by default (prints counts and a sample); --apply writes. Reads DATABASE_URL.
 // Usage: DATABASE_URL=... npx tsx scripts/backfill-job-keys.mts [--apply] [--batch 500]
 // Never deletes anything; jobs stay active or inactive as they are.
 import { PrismaClient } from '@prisma/client';
-import { jobUrlKey, makeDedupeKey } from '../lib/jobs/dedupe';
+import { hiringCompany, jobUrlKey, makeDedupeKey } from '../lib/jobs/dedupe';
 
 const args = process.argv.slice(2);
 const APPLY = args.includes('--apply');
@@ -15,7 +16,7 @@ if (!process.env.DATABASE_URL) {
 }
 const prisma = new PrismaClient();
 let cursor: string | undefined;
-let scanned = 0, urlFilled = 0, dedupeChanged = 0;
+let scanned = 0, urlFilled = 0, dedupeChanged = 0, reposts = 0;
 const sample: string[] = [];
 for (;;) {
   const jobs = await prisma.job.findMany({
@@ -30,15 +31,17 @@ for (;;) {
   const updates = [];
   for (const j of jobs) {
     const urlKey = j.urlKey ?? jobUrlKey(j.url, j.source.sourceType);
-    const dedupeKey = makeDedupeKey(j.company || j.source.company, j.title, j.location);
-    if (urlKey === j.urlKey && dedupeKey === j.dedupeKey) continue;
+    const hiring = hiringCompany(j.title, j.company || j.source.company);
+    const dedupeKey = makeDedupeKey(hiring?.company || j.company || j.source.company, hiring?.title || j.title, j.location);
+    if (urlKey === j.urlKey && dedupeKey === j.dedupeKey && !hiring) continue;
     if (urlKey !== j.urlKey) urlFilled++;
     if (dedupeKey !== j.dedupeKey) dedupeChanged++;
-    if (sample.length < 15) sample.push(`${j.dedupeKey} → ${dedupeKey}${urlKey !== j.urlKey ? `  (urlKey ${urlKey})` : ''}`);
-    updates.push(prisma.job.update({ where: { id: j.id }, data: { urlKey, dedupeKey } }));
+    if (hiring) reposts++;
+    if (sample.length < 15) sample.push(`${j.dedupeKey} → ${dedupeKey}${urlKey !== j.urlKey ? `  (urlKey ${urlKey})` : ''}${hiring ? `  (repost: ${j.title})` : ''}`);
+    updates.push(prisma.job.update({ where: { id: j.id }, data: { urlKey, dedupeKey, ...(hiring ? { title: hiring.title, company: hiring.company } : {}) } }));
   }
   if (APPLY && updates.length) await prisma.$transaction(updates);
-  console.log(`scanned ${scanned}, urlKey filled ${urlFilled}, dedupeKey changed ${dedupeChanged}${APPLY ? '' : ' (dry run)'}`);
+  console.log(`scanned ${scanned}, urlKey filled ${urlFilled}, dedupeKey changed ${dedupeChanged}, recruiter reposts ${reposts}${APPLY ? '' : ' (dry run)'}`);
 }
 console.log(sample.join('\n'));
 await prisma.$disconnect();

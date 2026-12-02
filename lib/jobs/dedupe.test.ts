@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { collapseDuplicates, jobUrlKey, makeDedupeKey } from './dedupe';
+import { collapseDuplicates, hiringCompany, jobUrlKey, makeDedupeKey } from './dedupe';
 import { urlRank } from './hosts';
 
 describe('dedupe keys', () => {
@@ -82,5 +82,23 @@ describe('collapseDuplicates', () => {
     expect(urlRank('https://careers.acme.com/1')).toBe(2);
     expect(urlRank('https://www.jobleads.com/at/job/1')).toBe(1);
     expect(urlRank('not a url')).toBe(1);
+  });
+});
+
+describe('hiringCompany (recruiter reposts)', () => {
+  it('reads the employer from "Role @ Employer" and recruiter "Role at Employer"', () => {
+    expect(hiringCompany('Senior Front End Developer @ Formunauts', 'DEVjobs')).toEqual({ title: 'Senior Front End Developer', company: 'Formunauts' });
+    expect(hiringCompany('React Developer at Bitpanda GmbH', 'devjobs.at')).toEqual({ title: 'React Developer', company: 'Bitpanda GmbH' });
+    expect(hiringCompany('Frontend Engineer @ Storyblok (m/w/d)', 'Storyblok')).toEqual({ title: 'Frontend Engineer', company: 'Storyblok' });
+  });
+  it('leaves normal titles alone', () => {
+    expect(hiringCompany('Engineer at Scale', 'Acme')).toBeNull();
+    expect(hiringCompany('Frontend Developer at Acme', 'Acme')).toBeNull();
+    expect(hiringCompany('Frontend Developer @ home', 'DEVjobs')).toBeNull();
+    expect(hiringCompany('Frontend Developer', 'DEVjobs')).toBeNull();
+  });
+  it('makes the repost dedupe with the employer copy', () => {
+    const r = hiringCompany('Senior Front End Developer @ Formunauts', 'DEVjobs')!;
+    expect(makeDedupeKey(r.company, r.title, 'Vienna')).toBe(makeDedupeKey('Formunauts GmbH', 'Senior Front End Developer (m/w/d)', 'Wien'));
   });
 });

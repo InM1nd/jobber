@@ -44,6 +44,25 @@ export function dedupePlace(location?: string | null) {
   return PLACE_ALIAS[word] ?? word;
 }
 
+/** Recruiters and job boards that repost an employer's ad under their own name ("Role @ Employer"). */
+const RECRUITER = /^(?:devjobs(?:\.at)?|wearedevelopers|we are developers|jobgether|careerjet|jooble|talent\.com|jobleads|stellenonline|jobs ?via ?\w+|hokify|unknown company)$/i;
+const NOT_A_FIRM = /^(?:home|remote|hybrid|scale|speed|the office|a startup|startup|our client|client)$/i;
+
+/**
+ * "Senior Front End Developer @ Formunauts" → title "Senior Front End Developer", company "Formunauts". " @ " always
+ * names the employer; " at " only when the listed company is a recruiter or board (so "Engineer at Scale" stays).
+ * Null when the title carries no employer.
+ */
+export function hiringCompany(title: string, company?: string | null): { title: string; company: string } | null {
+  const recruiter = !company?.trim() || RECRUITER.test(company.trim());
+  const m = title.match(recruiter ? /^(.{3,}?)\s+(?:@|at|bei)\s+([^@]{2,60})$/i : /^(.{3,}?)\s+@\s+([^@]{2,60})$/);
+  if (!m) return null;
+  const firm = m[2].replace(/\s*\((?:m|w|f|d|x)[/|].*?\)\s*$/i, '').trim();
+  const words = firm.split(/\s+/);
+  if (words.length > 6 || NOT_A_FIRM.test(firm) || !/^[\p{Lu}\d]/u.test(firm)) return null;
+  return { title: m[1].trim(), company: firm };
+}
+
 export function makeDedupeKey(company: string, title: string, location?: string | null): string {
   return `${dedupeCompany(company)}|${dedupeTitle(title, company)}|${dedupePlace(location)}`;
 }
