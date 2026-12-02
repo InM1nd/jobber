@@ -1,3 +1,4 @@
+import { request as httpsRequest } from 'node:https';
 import { getPrisma } from '@/lib/db/prisma';
 
 /**
@@ -33,6 +34,32 @@ async function takePage(platform: string) {
   await prisma.cronJob.upsert({ where: { name }, create: { name, lastStatus: '1' }, update: { lastStatus: String(used + 1) } });
 }
 
+/**
+ * Platforms behind a Cloudflare rule that rejects Node's fetch (undici) with 403 but lets curl and node:https
+ * through (DEVjobs.at, checked 2026-12-03): fetched with node:https instead, following up to 3 redirects.
+ */
+const NODE_HTTPS = new Set(['devjobs']);
+function httpsGet(url: string, headers: Record<string, string>, ms: number, hops = 3): Promise<Response> {
+  return new Promise((resolve, reject) => {
+    const req = httpsRequest(url, { headers, timeout: ms }, (res) => {
+      const next = res.headers.location;
+      if (res.statusCode && res.statusCode >= 300 && res.statusCode < 400 && next && hops > 0) {
+        res.resume();
+        const to = new URL(next, url);
+        if (to.protocol !== 'https:') return reject(new Error(`redirect to ${to.protocol}`));
+        return resolve(httpsGet(to.href, headers, ms, hops - 1));
+      }
+      const chunks: Buffer[] = [];
+      res.on('data', (c: Buffer) => chunks.push(c));
+      res.on('end', () => resolve(new Response(Buffer.concat(chunks).toString('utf8'), { status: res.statusCode || 500 })));
+      res.on('error', reject);
+    });
+    req.on('timeout', () => req.destroy(new Error('The operation was aborted due to timeout')));
+    req.on('error', reject);
+    req.end();
+  });
+}
+
 export async function politeGet(platform: string, url: string, opts: { json?: boolean } = {}): Promise<string> {
   const hit = g.scrapeCache!.get(url);
   if (hit && Date.now() - hit.at < CACHE_MS) return hit.body;
@@ -46,12 +73,9 @@ export async function politeGet(platform: string, url: string, opts: { json?: bo
   // StepStone is slow from Vercel: longer timeout and one retry on timeout.
   const slow = platform === 'stepstone';
   const timeoutMs = Number(process.env[`SCRAPER_TIMEOUT_${platform.toUpperCase()}_MS`] || (slow ? 30_000 : 20_000));
+  const headers: Record<string, string> = { 'user-agent': SCRAPER_UA, accept: opts.json ? 'application/json' : 'text/html,application/xhtml+xml', 'accept-language': 'de-AT,de;q=0.9,en;q=0.8', ...(opts.json ? { 'x-requested-with': 'XMLHttpRequest' } : {}) };
   const doFetch = (ms: number) =>
-    fetch(url, {
-      headers: { 'user-agent': SCRAPER_UA, accept: opts.json ? 'application/json' : 'text/html,application/xhtml+xml', 'accept-language': 'de-AT,de;q=0.9,en;q=0.8', ...(opts.json ? { 'x-requested-with': 'XMLHttpRequest' } : {}) },
-      signal: AbortSignal.timeout(ms),
-      redirect: 'follow',
-    });
+    NODE_HTTPS.has(platform) ? httpsGet(url, headers, ms) : fetch(url, { headers, signal: AbortSignal.timeout(ms), redirect: 'follow' });
   let res: Response;
   try {
     res = await doFetch(timeoutMs);
