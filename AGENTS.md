@@ -59,7 +59,9 @@ Run the smallest check that proves the change:
    calls `markForRescore`, which only sets flags. Never write another prompt that sets `score`.
 2. **One AI entry point.** Every model call goes through `runAi` (`lib/ai/run.ts`) or `userChatClient` (`lib/ai/shared-client.ts`). They pick
    the user's own key or the shared pool and apply the per-user quota (`lib/ai/quota.ts`), the shared daily budget (`lib/ai/budget.ts`) and the
-   per-model limiter (`lib/ai/gemini.ts`). Do not call `gemini()` from features. Do not import a model SDK. Return AI failures with
+   per-model limiter (`lib/ai/gemini.ts`). The owner with `ANTHROPIC_API_KEY` runs on Claude inside `runAi` (`lib/ai/claude.ts`, the only file that
+   imports the Anthropic SDK), falling back to Gemini on any Claude error. Do not call `gemini()` or `claude()` from features. Do not import a model SDK elsewhere.
+   Claude: no `temperature`/`top_p`, no `thinking: disabled`, no forced `tool_choice`; JSON through `schema` (structured outputs). Return AI failures with
    `aiErrorResponse` (`lib/ai/errors.ts`). Use tier `lite` by default. `verify` (Flash) is only for `verifyTop`.
 3. **Fact guard on everything a user may send.** Run `unverifiedFacts(text, factSources([...]))` (`lib/ai/fact-guard.ts`) on every AI-written
    text: letters (`letterUnverified`), form answers (`guardDrafts`), follow-ups, reply drafts, tailored CVs and Claude-saved letters. Store
@@ -121,7 +123,7 @@ Run the smallest check that proves the change:
 
 - Don't add infra: no queues, Redis, workers or extra stores. State lives in Postgres, and `CronJob` rows already serve as a KV for backoff, the
   digest marker, login tokens and scraper budgets.
-- Don't add model providers or call an SDK directly. OpenRouter was removed (905e3ef).
+- Don't add model providers or call an SDK directly. OpenRouter was removed (905e3ef). Claude is for the owner only, through `runAi`.
 - Don't break the Mini App: initData sign-in, `TelegramBoot`, the bottom nav and safe areas. Check UI changes with screenshots in both themes.
 - Don't change scoring (`WEIGHTS`, caps, `RUBRIC_SYSTEM`, pre-filter rules, `PRE_MIN`, calibration) without re-running `lib/search/*.test.ts`
   and `lib/jobs/prefilter.test.ts`, and without comparing scores before and after on a local DB (`scripts/bench-run.mts`).
