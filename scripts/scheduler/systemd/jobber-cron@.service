@@ -1,0 +1,9 @@
+[Unit]
+Description=Jobber cron: %i
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/jobber-cron %i
+# Output goes to the journal: journalctl --user -u 'jobber-cron@*'

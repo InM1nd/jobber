@@ -1,0 +1,11 @@
+[Unit]
+Description=Jobber: score everyone else and send the daily digest, 25 min after each fetch
+
+[Timer]
+OnCalendar=*-*-* 07,10,13,16,19,22:25:00 Europe/Vienna
+Unit=jobber-cron@match.service
+Persistent=false
+RandomizedDelaySec=60
+
+[Install]
+WantedBy=timers.target

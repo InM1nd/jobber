@@ -1,0 +1,11 @@
+[Unit]
+Description=Jobber: daily follow-up reminders
+
+[Timer]
+OnCalendar=*-*-* 09:00:00 Europe/Vienna
+Unit=jobber-cron@follow-ups.service
+Persistent=false
+RandomizedDelaySec=60
+
+[Install]
+WantedBy=timers.target
