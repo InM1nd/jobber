@@ -41,11 +41,21 @@ function placeTags(locs) {
   return { countries: top(countries, 6), cities: top(cities, 8), remoteShare: locs.length ? Math.round((remote / locs.length) * 100) / 100 : 0 };
 }
 
+// A rate limit (429) or a 5xx is a hiccup, not an empty board: wait and retry, so a busy run doesn't drop live companies.
 async function get(url, opts = {}) {
-  const r = await fetch(url, { ...opts, headers: { ...UA, ...(opts.headers || {}) }, signal: AbortSignal.timeout(20000) });
-  return { ok: r.ok, status: r.status, text: await r.text() };
+  for (let attempt = 0; ; attempt++) {
+    const r = await fetch(url, { ...opts, headers: { ...UA, ...(opts.headers || {}) }, signal: AbortSignal.timeout(20000) });
+    if ((r.status === 429 || r.status >= 500) && attempt < 3) {
+      await r.body?.cancel();
+      await new Promise((ok) => setTimeout(ok, (Number(r.headers.get('retry-after')) || 5 * (attempt + 1)) * 1000));
+      continue;
+    }
+    if (r.status === 429 || r.status >= 500) throw new Error(`transient HTTP ${r.status}`);
+    return { ok: r.ok, status: r.status, text: await r.text() };
+  }
 }
 
+let wdChain = Promise.resolve();
 async function check(ats, slug) {
   switch (ats) {
     case 'greenhouse': { const r = await get(`https://boards-api.greenhouse.io/v1/boards/${slug}/jobs`); const j = r.ok ? JSON.parse(r.text) : {}; return (j.jobs || []).map((x) => x.location?.name); }
@@ -58,6 +68,10 @@ async function check(ats, slug) {
     case 'teamtailor': { const r = await get(`https://${slug}.teamtailor.com/jobs.rss`); return r.ok ? [...r.text.matchAll(/<item>[\s\S]*?<\/item>/g)].map((m) => (m[0].match(/<tt:city>([^<]*)/) || m[0].match(/<category>([^<]*)/) || [, ''])[1]) : []; }
     case 'bamboohr': { const r = await get(`https://${slug}.bamboohr.com/careers/list`); if (!r.ok || !r.text.startsWith('{')) return []; const j = JSON.parse(r.text); return (j.result || []).map((x) => `${x.location?.city || ''}, ${x.location?.state || ''} ${x.isRemote ? 'remote' : ''}`); }
     case 'workday': {
+      // Workday answers bursts of parallel requests with errors: one tenant at a time, 1 s apart.
+      const turn = wdChain.then(() => new Promise((ok) => setTimeout(ok, 1000)));
+      wdChain = turn;
+      await turn;
       const [tenant, wd, site] = slug.split(':');
       const r = await get(`https://${tenant}.${wd}.myworkdayjobs.com/wday/cxs/${tenant}/${site}/jobs`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ limit: 20, offset: 0, searchText: '', appliedFacets: {} }) });
       const j = r.ok ? JSON.parse(r.text) : {}; return (j.jobPostings || []).map((x) => x.locationsText);
@@ -66,6 +80,7 @@ async function check(ats, slug) {
   return [];
 }
 
+const PREV = fs.existsSync('lib/companies/seed.json') ? JSON.parse(fs.readFileSync('lib/companies/seed.json', 'utf8')).companies : [];
 const out = [];
 const queue = [...C];
 async function worker() {
@@ -76,7 +91,12 @@ async function worker() {
       const n = locs.length;
       console.log(n > 0 ? 'OK ' : '-- ', ats.padEnd(15), slug.padEnd(40), n);
       if (n > 0) out.push({ name, ats, slug, industry, tags: tags.split(',').filter(Boolean), jobs: n, ...placeTags(locs) });
-    } catch (e) { console.log('ERR', ats, slug, e.message.slice(0, 60)); }
+    } catch (e) {
+      // Rate limit, outage or network error: keep the last verified entry rather than dropping a live company.
+      const prev = PREV.find((p) => p.ats === ats && p.slug === slug);
+      console.log(prev ? 'KEEP' : 'ERR', ats, slug, e.message.slice(0, 60));
+      if (prev) out.push(prev);
+    }
   }
 }
 await Promise.all(Array.from({ length: 12 }, worker));
