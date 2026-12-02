@@ -30,6 +30,7 @@ One owner (`OWNER_TELEGRAM_ID`) plus invited users. AI runs on a shared Gemini k
   It needs `playwright` (not in `package.json`), writes to `/workspace/jobber-shots`, and exits 1 if a stylesheet fails to load.
 - Live checks, which hit real sites: `npx tsx scripts/verify-sources.mts` (one board per adapter), `npx tsx scripts/verify-scrapers.mts`
   (needs `DATABASE_URL` or `SCRAPER_BUDGET=off`, `lib/scrapers/polite.ts`), `node scripts/verify-seed.mjs` (rewrites `lib/companies/seed.json`).
+- Company lists: `npx tsx scripts/build-company-lists.mts <companies.json>` (ATS boards → `scripts/seed-candidates.json`, plain careers pages → `lib/companies/careers-pages.json`), then `node scripts/verify-seed.mjs`.
 - One-off after a `makeDedupeKey` change: `DATABASE_URL=... npx tsx scripts/backfill-job-keys.mts` (dry run; `--apply` writes).
 
 Run the smallest check that proves the change:
