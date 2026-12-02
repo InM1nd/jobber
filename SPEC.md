@@ -108,6 +108,9 @@ or `POST /api/mcp` with Bearer Claude key. OPTIONS → 204 with CORS. GET/HEAD/D
   structured JSON for scores; any API error or refusal falls back to Gemini, billing/auth errors pause Claude for an hour (`lib/ai/claude.ts`).
   Code applies the facts: over 5 years caps, a remote role closed to Austria and required German B2+ (candidate below B2) are filtered.
   `lib/ai/claude.test.ts`, `lib/ai/run.test.ts`, `rubric.test.ts`.
+- V31. Company briefs and interview prep run only on Claude for the owner. A brief uses at most 5 web searches and is stored in `aiMeta.brief`;
+  letters get it as research, never as a fact source. A prep pack is written once per application (CronJob `prep:<id>`) and appended to its
+  notes with fact-guard flags. `lib/apply/brief.test.ts`, `lib/tracker/interview-prep.test.ts`.
 
 ## §T Tasks
 
