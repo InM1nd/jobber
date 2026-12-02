@@ -6,6 +6,8 @@ import { userChatClient } from '@/lib/ai/shared-client';
 import { stamp } from '@/lib/ai/meta';
 import { letterInputs } from '@/lib/apply/letter-inputs';
 import { dropTracked, linkApplications, notTracked } from '@/lib/tracker/link';
+import { claudeFor } from '@/lib/ai/claude';
+import { researchMatch } from '@/lib/apply/brief';
 import { sendTelegramMessage } from '@/lib/telegram/bot';
 import { BudgetExhaustedError } from '@/lib/ai/budget';
 import { QuotaExceededError } from '@/lib/ai/quota';
@@ -69,8 +71,16 @@ export async function draftForUser(userId: string, opts: { limit: number; deadli
   const done: DraftCandidate[] = [];
   for (const c of picked) {
     if (Date.now() > opts.deadline) break;
-    const match = await getMatch(userId, c.id);
+    let match = await getMatch(userId, c.id);
     if (!match || match.coverLetter) continue;
+    // Owner on Claude: research the company first so the letter can say why this company (a few web searches).
+    if (!match.aiMeta?.brief && (await claudeFor(userId)) && Date.now() < opts.deadline - 30_000) {
+      const brief = await researchMatch(userId, c.id).catch((e) => {
+        console.warn('brief', e instanceof Error ? e.message : e);
+        return null;
+      });
+      if (brief) match = { ...match, aiMeta: { ...match.aiMeta, brief } };
+    }
     try {
       const { profileInput, jobInput } = await letterInputs(userId, match);
       if (!profileInput.cvText) break; // no CV, no letter

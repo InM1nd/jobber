@@ -7,6 +7,7 @@ import { viaOf } from '@/lib/sources/via';
 import { FIT_LABEL, FIT_TEXT, ScoreRing, fitOf } from '@/components/ui/kit';
 import { AdSections } from '@/components/app/ad-sections';
 import { MatchActions } from '@/components/app/match-actions';
+import { CompanyBrief } from '@/components/app/company-brief';
 import { readableJob, salaryFromText } from '@/lib/jobs/readable';
 import { MatchMeta } from '@/components/app/match-card';
 import { WEIGHTS } from '@/lib/search/rubric';
@@ -21,8 +22,11 @@ export function MatchDetail({
   profile,
   cvs,
   claudeUrl,
+  research = false,
 }: {
   match: DemoMatch;
+  /** The owner on Claude can research the company (web search). */
+  research?: boolean;
   /** "Write it with Claude" link when the Claude connector is on. */
   claudeUrl?: string | null;
   profile: { location?: string | null; country?: string | null };
@@ -113,6 +117,8 @@ export function MatchDetail({
       {sections.length > 0 && <AdSections sections={sections} />}
 
       <p className="px-1 pt-2 text-[14px] font-semibold">Prepare the application</p>
+
+      <CompanyBrief matchId={match.id} initial={match.aiMeta?.brief} canResearch={research} />
 
       <TailorCv matchId={match.id} initialAdvice={match.cvAdvice ?? null} initialCv={match.tailoredCv ?? null} cvs={cvs} cvId={match.cvId} initialMeta={match.aiMeta} />
 

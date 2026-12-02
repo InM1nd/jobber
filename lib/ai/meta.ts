@@ -9,11 +9,13 @@
  * older one are shown as "written with an older prompt" and can be rewritten.
  */
 export const PROMPT_VERSIONS = {
-  letter: 'letter@2',
+  letter: 'letter@3',
   advice: 'advice@2',
   tailoredCv: 'tailor-cv@2',
   drafts: 'drafts@2',
   followUp: 'followup@2',
+  brief: 'brief@1',
+  prep: 'prep@1',
 } as const;
 export type AiOutput = keyof typeof PROMPT_VERSIONS;
 
@@ -63,6 +65,20 @@ export interface AiMeta {
   swipe?: SwipeDecision;
   /** 2-3 short lines from the scorer: what you'd do, the offer if stated (Review card). */
   gist?: string[];
+  /** Company research from the web (owner, Claude + web search; lib/apply/brief.ts). */
+  brief?: CompanyBrief;
+}
+
+export interface CompanyBrief {
+  v: string;
+  at: string;
+  product: string;
+  news: string[];
+  stack: string[];
+  hiring: string;
+  sources: string[];
+  /** Fact guard: names and numbers the job ad doesn't back (they come from the web; check them). */
+  unverified: string[];
 }
 
 export interface SwipeDecision {
@@ -120,6 +136,15 @@ export function parseAiMeta(raw: unknown): AiMeta {
       ...(typeof sw.appId === 'string' ? { appId: sw.appId } : {}),
       ...(typeof sw.created === 'boolean' ? { created: sw.created } : {}),
       ...(strings(sw.prevFlags) ? { prevFlags: strings(sw.prevFlags) } : {}),
+    };
+  }
+  const b = r.brief as Partial<CompanyBrief> | null | undefined;
+  if (b && typeof b.v === 'string' && typeof b.at === 'string' && typeof b.product === 'string') {
+    meta.brief = {
+      v: b.v, at: b.at, product: b.product.slice(0, 600),
+      news: strings(b.news)?.slice(0, 3) ?? [], stack: strings(b.stack)?.slice(0, 10) ?? [],
+      hiring: typeof b.hiring === 'string' ? b.hiring.slice(0, 300) : '',
+      sources: strings(b.sources)?.slice(0, 6) ?? [], unverified: strings(b.unverified) ?? [],
     };
   }
   const ver = r.verified as { at?: unknown; before?: unknown } | null | undefined;
