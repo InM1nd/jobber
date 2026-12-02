@@ -17,9 +17,9 @@ g.scrapeCache ??= new Map();
 const CACHE_MS = 6 * 3600 * 1000;
 
 /** Per-platform daily page caps (karriere.at: JSON search pages, 2 runs/day x ~10 queries x <=2 pages). */
-const PLATFORM_PAGES: Record<string, number> = { karriere: 48 };
+const PLATFORM_PAGES: Record<string, number> = { karriere: 48, wearedevelopers: 60 };
 /** Per-platform minimum gap between requests to the same host. */
-const PLATFORM_DELAY: Record<string, number> = { karriere: 1200 };
+const PLATFORM_DELAY: Record<string, number> = { karriere: 1200, wearedevelopers: 1500 };
 
 export class BudgetError extends Error {}
 
