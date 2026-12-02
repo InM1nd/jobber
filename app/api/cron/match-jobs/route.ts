@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getPrisma } from '@/lib/db/prisma';
 import { scoreUserBatch } from '@/lib/search/score';
 import { verifyTop } from '@/lib/search/rescore';
+import { sendDailyDigests } from '@/lib/telegram/digests';
 
 export const maxDuration = 60;
 
@@ -11,6 +12,7 @@ export const maxDuration = 60;
  * unscored work go first; a 429 stops the run and the rest waits for next time.
  * Runs after each fetch slot (09:00 and 15:00 UTC), then gives the newest strong
  * matches a second look with Flash while time and the Flash budget last.
+ * The first run of the day then sends the daily digest, so it announces scored jobs.
  */
 export async function GET(req: NextRequest) {
   if (req.headers.get('authorization') !== `Bearer ${process.env.CRON_SECRET}`) {
@@ -54,7 +56,11 @@ export async function GET(req: NextRequest) {
         if (v.stoppedBy === 'budget' || v.stoppedBy === 'rate') break;
       }
     }
-    return NextResponse.json({ message: 'Matching complete', users: users.length, scored, filtered, verified, stopped });
+    const digests = await sendDailyDigests(started + 55_000).catch((e) => {
+      console.error('digests', e instanceof Error ? e.message : e);
+      return 0;
+    });
+    return NextResponse.json({ message: 'Matching complete', users: users.length, scored, filtered, verified, stopped, digests });
   } catch (error) {
     console.error('Match cron error', error instanceof Error ? error.message : error);
     return NextResponse.json({ error: 'Failed to match jobs' }, { status: 500 });
