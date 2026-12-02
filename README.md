@@ -103,6 +103,7 @@ Never apply anywhere and never send anything to the employer.
 - Sources: Greenhouse, Lever, Ashby, Workable, Personio, Recruitee, SmartRecruiters, Teamtailor/RSS, BambooHR, Workday; keyword boards Remotive, Jobicy, Himalayas, Arbeitnow, RemoteOK, We Work Remotely, Working Nomads, The Muse, Bundesagentur, Adzuna, Jooble, HN "Who is hiring?"; JSearch (Google for Jobs: LinkedIn, Indeed…) with each user's own key; owner-only Austrian scrapers (karriere.at, StepStone, derStandard); Grok Bot.
 - Matches: score with breakdown, requirement coverage, red flags, best CV, "via LinkedIn" / "found by Grok", Flash double-check note.
 - Writing: cover letters with versions, paragraph rewrites and refine chips; tailored-CV advice that only quotes the real CV; application-form drafts from real ATS questions; a fact guard flags names, numbers and links nothing backs up. Agent drafts write letters for the best new matches each morning (never sent).
+- Company research (owner on Claude): a "Research" button on a match brings product, recent news, stack and who hires from a few web searches; letters use it for "why this company". When an application moves to interview, a prep pack (likely questions mapped to your own stories, questions to ask) is appended to its notes once.
 - Replies: forward an employer email to the bot → status, note, next step and interview time are updated (with Undo) and a draft answer comes back; interviews to Google Calendar / `.ics`.
 - Weekly source-health report to the owner (Mondays): sources that fail, went stale or have no open jobs.
 - SSRF-safe fetching of user links; AES-256-GCM for stored keys; demo mode without Supabase.
@@ -130,7 +131,7 @@ With `ANTHROPIC_API_KEY` set, the owner's AI work (and only the owner's) runs on
 | 08:10 | `/api/cron/owner-score` | The owner's scoring on Claude (300 s; does nothing without `ANTHROPIC_API_KEY`) |
 | 09:00 | `/api/cron/match-jobs` | Filter + score, Flash double-check, then the daily digest and the Monday source report |
 | Sun 06:00 | `/api/cron/discover-companies` | New companies for the owner's watch list (Claude + web search; ATS boards only) |
-| 09:40 | `/api/cron/agent-drafts` | Letters for the best new matches (owner) |
+| 09:40 | `/api/cron/agent-drafts` | Letters for the best new matches (owner; on Claude each one researches the company first), then missing interview prep packs |
 | 10:00 | `/api/cron/follow-ups` | Telegram follow-up reminders |
 | 14:00 | `/api/cron/fetch-jobs?slot=2` | Second fetch |
 | 14:10 | `/api/cron/owner-score?slot=2` | The owner's scoring on Claude |
