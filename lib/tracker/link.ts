@@ -11,7 +11,7 @@ const strip = (s: string) => s.toLowerCase().normalize('NFKD').replace(/[\u0300-
 export function normCompany(s: string) {
   return strip(s).replace(/\(.*?\)/g, ' ').replace(/[^a-z0-9 ]+/g, ' ').replace(LEGAL, ' ').replace(/\s+/g, ' ').trim();
 }
-const ROLE_NOISE = new Set(['m', 'w', 'd', 'f', 'x', 'mwd', 'fmx', 'all', 'genders', 'gender', 'remote', 'hybrid', 'vienna', 'wien', 'austria', 'onsite', 'in', 'and', 'the', 'of', 'for', 'with', 'a', 'to', 'at']);
+const ROLE_NOISE = new Set(['m', 'w', 'd', 'f', 'x', 'mwd', 'fmx', 'all', 'genders', 'gender', 'remote', 'hybrid', 'vienna', 'wien', 'austria', 'onsite', 'in', 'and', 'the', 'of', 'for', 'with', 'a', 'to', 'at', 'based', 'eu', 'uk', 'eea', 'emea', 'europe', 'germany', 'deutschland', 'worldwide', 'anywhere']);
 const ROLE_ALIAS: Record<string, string> = { developer: 'engineer', dev: 'engineer', entwickler: 'engineer', fullstack: 'full stack', 'front end': 'frontend', 'back end': 'backend', sr: 'senior', jr: 'junior' };
 export function roleTokens(s: string) {
   let t = strip(s).replace(/[()]/g, ' ').replace(/[^a-z0-9+#. ]+/g, ' ');
@@ -67,15 +67,62 @@ export async function linkApplications(userId: string, opts: { applicationIds?: 
     .map((m) => ({ id: m.job.id, url: m.job.url, title: m.job.title, company: m.job.company || m.job.source.company }))
     .filter((j) => !taken.has(j.id));
   const links: { applicationId: string; jobId: string; app: string; job: string }[] = [];
-  for (const app of apps) {
-    const job = findJobFor(app, jobs.filter((j) => !taken.has(j.id)));
-    if (!job) continue;
+  const link = async (app: AppLite, job: JobLite) => {
     taken.add(job.id);
     await prisma.application.update({ where: { id: app.id }, data: { jobId: job.id } });
     links.push({ applicationId: app.id, jobId: job.id, app: `${app.company} — ${app.role}`, job: `${job.company} — ${job.title}` });
+  };
+  const left: AppLite[] = [];
+  for (const app of apps) {
+    const job = findJobFor(app, jobs.filter((j) => !taken.has(j.id)));
+    if (job) await link(app, job);
+    else left.push(app);
+  }
+  // Not among the user's matches: the exact posting link may still be in the shared pool (one indexed lookup).
+  // Linked, the tracker learns when the company takes the listing down.
+  const byKey = new Map(left.map((a) => [normalizeUrl(a.url), a] as const).filter(([k]) => k && !isGenericCareersUrl(k)) as Array<[string, AppLite]>);
+  if (byKey.size) {
+    const pool = await prisma.job.findMany({
+      where: { urlKey: { in: [...byKey.keys()] } },
+      select: { id: true, url: true, title: true, company: true, urlKey: true, source: { select: { company: true } } },
+      orderBy: { createdAt: 'asc' },
+    });
+    for (const j of pool) {
+      const app = byKey.get(j.urlKey!);
+      if (!app || taken.has(j.id)) continue;
+      byKey.delete(j.urlKey!);
+      await link(app, { id: j.id, url: j.url, title: j.title, company: j.company || j.source.company });
+    }
   }
   return links;
 }
 
-/** Prisma filter: matches whose job is not in the user's tracker. */
-export const notTracked = (userId: string) => ({ job: { applications: { none: { userId } } } });
+/** Statuses meaning the user already applied (or got further). Only these hide a match; to_apply / check_listing / skip still show. */
+export const APPLIED_STATUSES = ['applied', 'interview', 'on_hold', 'offer', 'rejected'];
+
+/** Prisma filter: matches whose job is still open and not linked to an application the user already sent. */
+export const notTracked = (userId: string) => ({ job: { isActive: true, applications: { none: { userId, status: { in: APPLIED_STATUSES } } } } });
+
+/**
+ * One application can only carry one jobId, but the same posting often arrives from several boards
+ * (ATS + karriere.at + derStandard + aggregators). This drops every match that is the same job as an
+ * application the user already applied to (APPLIED_STATUSES): same normalized URL, or same
+ * company + role. One small indexed query for the user's tracker, then in-memory matching.
+ */
+export async function dropTracked<T extends { job: { url: string; title: string; company: string | null; source: { company: string } } }>(userId: string, rows: T[]): Promise<T[]> {
+  if (!rows.length) return rows;
+  const all = await getPrisma().application.findMany({ where: { userId }, select: { company: true, role: true, url: true, status: true } });
+  const apps = all.filter((a) => APPLIED_STATUSES.includes(a.status));
+  if (!apps.length) return rows;
+  const keys = (list: typeof all) => new Set(list.map((a) => normalizeUrl(a.url)).filter((u): u is string => Boolean(u) && !isGenericCareersUrl(u)));
+  const urls = keys(apps);
+  // A job whose exact URL is a not-yet-applied tracker entry (to_apply etc.) stays visible, even if it looks like a sibling role.
+  const open = keys(all.filter((a) => !APPLIED_STATUSES.includes(a.status)));
+  return rows.filter((r) => {
+    const company = r.job.company || r.job.source.company;
+    const key = normalizeUrl(r.job.url) as string;
+    if (urls.has(key)) return false;
+    if (open.has(key)) return true;
+    return !apps.some((a) => sameCompany(a.company, company) && sameRole(a.role, r.job.title));
+  });
+}

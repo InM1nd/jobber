@@ -4,6 +4,7 @@ import { getPrisma } from '@/lib/db/prisma';
 import { ingestSource } from '@/lib/jobs/ingest';
 import { sendDailyDigest } from '@/lib/telegram/bot';
 import { recheckCareersOnly } from '@/lib/companies/recheck';
+import { sendSourceHealth } from '@/lib/jobs/health';
 import { planRun, timeoutFor, withTimeout } from '@/lib/jobs/schedule';
 
 export const maxDuration = 60;
@@ -27,7 +28,7 @@ export async function GET(req: NextRequest) {
     const recheck = await recheckCareersOnly({ force: req.nextUrl.searchParams.get('recheck') === '1' }).catch((e) => [{ error: String(e) }]);
     const dueBefore = new Date(Date.now() - (force ? 0 : DUE_AFTER_MS));
     const due = await prisma.jobSource.findMany({
-      where: { isActive: true, sourceType: only ? only : { not: 'manual' }, OR: [{ lastFetchedAt: null }, { lastFetchedAt: { lt: dueBefore } }] },
+      where: { isActive: true, sourceType: only ? only : { notIn: ['manual', 'agent'] }, OR: [{ lastFetchedAt: null }, { lastFetchedAt: { lt: dueBefore } }] },
       orderBy: [{ lastFetchedAt: { sort: 'asc', nulls: 'first' } }],
     });
     const queue = planRun(due);
@@ -84,6 +85,8 @@ export async function GET(req: NextRequest) {
           await sendDailyDigest(user.id).catch((e) => console.error('digest', e));
           digests++;
         }
+        // Mondays: tell the owner which sources stopped bringing jobs.
+        if (new Date().getUTCDay() === 1) await sendSourceHealth().catch((e) => console.error('source health', e));
       }
     }
 

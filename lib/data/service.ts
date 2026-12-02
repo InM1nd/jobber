@@ -5,7 +5,7 @@ import { cache } from 'react';
 import { isDemoMode } from '@/lib/demo/mode';
 import { notesAfterInterview } from '@/lib/tracker/funnel';
 import { latestInterview } from '@/lib/replies/calendar';
-import { linkApplications, notTracked } from '@/lib/tracker/link';
+import { dropTracked, linkApplications, notTracked } from '@/lib/tracker/link';
 import { demoStore, type AppFit, type DemoApplication, type DemoProfile } from '@/lib/demo/store';
 import { getPrisma } from '@/lib/db/prisma';
 import { readSessionUserId } from '@/lib/auth/session';
@@ -199,7 +199,8 @@ async function shapeMatches(userId: string, matches: MatchRowDb[]) {
 export async function getMatches(userId: string, opts: { withDescription?: boolean } = {}) {
   if (isDemoMode()) return demoStore.matches();
   await linkThrottled(userId);
-  return shapeMatches(userId, await loadMatchRows(userId, { filtered: false, ...notTracked(userId) }, 120, Boolean(opts.withDescription)));
+  const rows = await loadMatchRows(userId, { filtered: false, ...notTracked(userId) }, 160, Boolean(opts.withDescription));
+  return shapeMatches(userId, (await dropTracked(userId, rows)).slice(0, 120));
 }
 
 export async function getSkipped(userId: string) {
@@ -257,7 +258,7 @@ export async function getApplications(userId: string): Promise<DemoApplication[]
   const apps = await prisma.application.findMany({
     where: { userId },
     orderBy: { updatedAt: 'desc' },
-    include: { job: { select: { matches: { where: { userId, filtered: false }, select: { score: true, reasons: true, redFlags: true, subScores: true, cvAdvice: true, cvId: true, updatedAt: true } } } } },
+    include: { job: { select: { isActive: true, matches: { where: { userId, filtered: false }, select: { score: true, reasons: true, redFlags: true, subScores: true, cvAdvice: true, cvId: true, updatedAt: true } } } } },
   });
   const cvRows = await prisma.cv.findMany({ where: { userId }, select: { id: true, label: true } });
   const cvLabel = new Map(cvRows.map((c) => [c.id, c.label]));
@@ -285,6 +286,7 @@ export async function getApplications(userId: string): Promise<DemoApplication[]
     interviewAt: app.interviewAt?.toISOString() ?? null,
     updatedAt: app.updatedAt.toISOString(),
     jobId: app.jobId,
+    jobActive: app.job ? app.job.isActive : null,
     fit: (() => {
       const m = app.job?.matches[0];
       if (!m || m.score <= 0) return null;
