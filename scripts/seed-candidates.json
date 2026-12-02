@@ -1587,5 +1587,495 @@
 "walmart:wd5:WalmartExternal",
 "Retail & e-commerce",
 "retail"
+],
+[
+"Adverity",
+"workable",
+"adverity",
+"Software & AI",
+"marketing-analytics,saas,vienna,austria"
+],
+[
+"Anyline",
+"personio",
+"anyline-gmbh",
+"Software & AI",
+"computer-vision,ai,mobile,vienna,austria"
+],
+[
+"AutoScout24 Austria",
+"greenhouse",
+"autoscout24",
+"Retail & e-commerce",
+"classifieds,automotive,vienna,austria"
+],
+[
+"Bacher Systems",
+"recruitee",
+"bacher",
+"Software & AI",
+"it-services,security,vienna,austria"
+],
+[
+"Bergfex",
+"recruitee",
+"bergfex",
+"Travel",
+"outdoor,mobile,graz,austria"
+],
+[
+"bluecode",
+"personio",
+"bluecode",
+"Finance",
+"payments,mobile,vienna,austria"
+],
+[
+"Bongfish",
+"personio",
+"bongfish",
+"Media",
+"games,graz,austria"
+],
+[
+"Celum",
+"recruitee",
+"celumgmbh",
+"Software & AI",
+"dam,saas,linz,austria"
+],
+[
+"Cloudflight",
+"workday",
+"cloudflight:wd103:external_career_site",
+"Software & AI",
+"software-services,cloud,vienna,austria"
+],
+[
+"Cyan Digital Security",
+"personio",
+"cyan",
+"Software & AI",
+"security,telco,vienna,austria"
+],
+[
+"Dishtracker",
+"join",
+"dishtracker",
+"Software & AI",
+"computer-vision,retail,vienna,austria"
+],
+[
+"ecosio",
+"greenhouse",
+"ecosio",
+"Software & AI",
+"edi,b2b,saas,vienna,austria"
+],
+[
+"ELOOP",
+"join",
+"eloop",
+"Public & mobility",
+"carsharing,tokenization,vienna,austria"
+],
+[
+"enspired",
+"join",
+"enspired",
+"Energy",
+"energy-trading,ai,vienna,austria"
+],
+[
+"Entain (bwin Vienna)",
+"smartrecruiters",
+"entain",
+"Software & AI",
+"igaming,sports-betting,vienna,austria"
+],
+[
+"Feratel",
+"join",
+"feratel",
+"Travel",
+"tourism,software,innsbruck,austria"
+],
+[
+"fiskaly",
+"greenhouse",
+"fiskaly",
+"Software & AI",
+"fintech,api,vienna,austria"
+],
+[
+"Flinn",
+"ashby",
+"flinn",
+"Healthcare",
+"medtech,ai,regulatory,vienna,austria"
+],
+[
+"Gentics",
+"join",
+"gentics",
+"Software & AI",
+"cms,vienna,austria"
+],
+[
+"Gepardec",
+"personio",
+"gepardec",
+"Software & AI",
+"java,software-services,vienna,austria"
+],
+[
+"GROPYUS",
+"greenhouse",
+"gropyus",
+"Construction",
+"proptech,construction,vienna,austria"
+],
+[
+"Gurkerl (Rohlik Group)",
+"ashby",
+"rohlik",
+"Food & delivery",
+"grocery,e-commerce,vienna,austria"
+],
+[
+"hello again",
+"teamtailor",
+"helloagain",
+"Software & AI",
+"loyalty,mobile,linz,austria"
+],
+[
+"Helu.io",
+"personio",
+"helu",
+"Software & AI",
+"construction,fintech,vienna,austria"
+],
+[
+"Herold Business Data",
+"teamtailor",
+"heroldat",
+"Media",
+"directory,marketing,moedling,austria"
+],
+[
+"Hydrogrid",
+"personio",
+"hydrogrid",
+"Energy",
+"hydropower,ai,vienna,austria"
+],
+[
+"ImmoScout24 Austria",
+"greenhouse",
+"immoscout24",
+"Retail & e-commerce",
+"proptech,classifieds,vienna,austria"
+],
+[
+"Instahelp",
+"recruitee",
+"instahelp",
+"Healthcare",
+"mental-health,online,graz,austria"
+],
+[
+"Ketryx",
+"greenhouse",
+"ketryx",
+"Healthcare",
+"medtech,compliance,devtools,vienna,austria"
+],
+[
+"Kununu",
+"greenhouse",
+"kununu",
+"HR & services",
+"employer-reviews,platform,vienna,austria"
+],
+[
+"Loxone",
+"personio",
+"loxone",
+"Industry & manufacturing",
+"smart-home,iot,linz,austria"
+],
+[
+"Merkur Versicherung",
+"recruitee",
+"merkur",
+"Finance",
+"insurance,graz,austria"
+],
+[
+"MIC Customs Solutions",
+"recruitee",
+"careers-analytics",
+"Software & AI",
+"customs,trade-software,linz,austria"
+],
+[
+"mySugr",
+"workday",
+"roche:wd3:mysugr-ext",
+"Healthcare",
+"diabetes,mobile,vienna,austria"
+],
+[
+"Necture",
+"join",
+"necture",
+"Software & AI",
+"ai,vienna,austria"
+],
+[
+"neoom",
+"personio",
+"neoom",
+"Energy",
+"energy-tech,iot,freistadt,austria"
+],
+[
+"NETCONOMY",
+"recruitee",
+"netconomy",
+"Software & AI",
+"e-commerce,consulting,graz,austria"
+],
+[
+"Netural",
+"recruitee",
+"netural",
+"Software & AI",
+"digital-agency,linz,austria"
+],
+[
+"niceshops",
+"bamboohr",
+"niceshops",
+"Retail & e-commerce",
+"e-commerce,graz,austria"
+],
+[
+"NovoArc",
+"join",
+"novoarc",
+"Healthcare",
+"biotech,vienna,austria"
+],
+[
+"NXP Austria",
+"workday",
+"nxp:wd3:careers",
+"Industry & manufacturing",
+"semiconductors,nfc,graz,austria"
+],
+[
+"Nyra Health",
+"recruitee",
+"nyrahealth",
+"Healthcare",
+"neuro,ai,vienna,austria"
+],
+[
+"Ottobock",
+"teamtailor",
+"ottobock",
+"Healthcare",
+"medtech,vienna,austria"
+],
+[
+"Planet Labs",
+"greenhouse",
+"planetlabs",
+"Software & AI",
+"space,data,vienna,austria"
+],
+[
+"Ready2order",
+"personio",
+"ready2order",
+"Software & AI",
+"pos,saas,vienna,austria"
+],
+[
+"refurbed",
+"greenhouse",
+"refurbed",
+"Retail & e-commerce",
+"marketplace,e-commerce,vienna,austria"
+],
+[
+"Riskine",
+"join",
+"riskine",
+"Finance",
+"insurtech,saas,vienna,austria"
+],
+[
+"Robo Wunderkind",
+"join",
+"robowunderkind",
+"Education",
+"robotics,edtech,vienna,austria"
+],
+[
+"Russmedia",
+"personio",
+"russmedia",
+"Media",
+"publishing,digital,schwarzach,austria"
+],
+[
+"RZL Software",
+"personio",
+"rzl",
+"Software & AI",
+"accounting-software,ried,austria"
+],
+[
+"Santander Consumer Bank Austria",
+"workday",
+"santander:wd3:SantanderCareers",
+"Finance",
+"banking,vienna,austria"
+],
+[
+"SignPath",
+"personio",
+"signpath",
+"Software & AI",
+"code-signing,security,vienna,austria"
+],
+[
+"Sportradar",
+"smartrecruiters",
+"sportradar",
+"Software & AI",
+"sports-data,linz,austria"
+],
+[
+"sproof",
+"join",
+"sproof",
+"Software & AI",
+"e-signature,saas,salzburg,austria"
+],
+[
+"SQUER",
+"personio",
+"squer",
+"Software & AI",
+"software-services,vienna,austria"
+],
+[
+"Storyblok",
+"greenhouse",
+"storyblok",
+"Software & AI",
+"cms,saas,linz,austria"
+],
+[
+"Symptoma",
+"personio",
+"symptoma",
+"Healthcare",
+"healthtech,ai,vienna,austria"
+],
+[
+"Too Good To Go Austria",
+"ashby",
+"toogoodtogo",
+"Food & delivery",
+"food-waste,vienna,austria"
+],
+[
+"ToolSense",
+"smartrecruiters",
+"toolsense",
+"Software & AI",
+"asset-management,iot,vienna,austria"
+],
+[
+"Tractive",
+"teamtailor",
+"tractivegmbh",
+"Software & AI",
+"iot,pets,mobile,linz,austria"
+],
+[
+"Tricentis",
+"workday",
+"tricentis:wd1:Tricentis_Careers",
+"Software & AI",
+"testing,devtools,vienna,austria"
+],
+[
+"Ubimet",
+"recruitee",
+"ubimet",
+"Software & AI",
+"weather,data,vienna,austria"
+],
+[
+"Unisys Austria",
+"workday",
+"unisys:wd5:External",
+"Software & AI",
+"it-services,vienna,austria"
+],
+[
+"Unzer Austria",
+"lever",
+"unzer",
+"Finance",
+"payments,vienna,austria"
+],
+[
+"waterdrop",
+"teamtailor",
+"waterdrop-1732181682",
+"Retail & e-commerce",
+"d2c,e-commerce,vienna,austria"
+],
+[
+"willhaben",
+"personio",
+"willhaben",
+"Retail & e-commerce",
+"marketplace,classifieds,vienna,austria"
+],
+[
+"Woom",
+"bamboohr",
+"woom",
+"Retail & e-commerce",
+"bikes,e-commerce,vienna,austria"
+],
+[
+"XUND",
+"greenhouse",
+"xund",
+"Healthcare",
+"healthtech,ai,vienna,austria"
+],
+[
+"Zühlke Austria",
+"workday",
+"zuehlke:wd3:Zuhlke-Careers",
+"Software & AI",
+"software-services,vienna,austria"
+],
+[
+"WeAreDevelopers",
+"join",
+"wearedevelopers",
+"HR & services",
+"developers,events,vienna,austria"
 ]
 ]
