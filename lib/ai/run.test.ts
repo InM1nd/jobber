@@ -8,10 +8,11 @@ const claude = vi.fn(async () => {
 });
 vi.mock('./claude', async () => {
   class ClaudeUnavailableError extends Error {}
-  return { ClaudeUnavailableError, claudeFor: async () => state.claude, claude: (...a: unknown[]) => claude(...(a as [])) };
+  return { ClaudeUnavailableError, claudeAccess: async (id: string) => (state.claude ? { own: id === 'byo', ...(id === 'byo' ? { apiKey: 'k' } : {}) } : null), claude: (...a: unknown[]) => claude(...(a as [])) };
 });
 vi.mock('./gemini', () => ({ gemini: (...a: unknown[]) => gemini(...(a as [])) }));
-vi.mock('./quota', () => ({ assertQuota: async () => {}, addUsage: async () => {} }));
+const assertQuota = vi.fn(async () => {});
+vi.mock('./quota', () => ({ assertQuota: (...a: unknown[]) => assertQuota(...(a as [])), addUsage: async () => {} }));
 vi.mock('./budget', () => ({ takeShared: async () => {} }));
 vi.mock('@/lib/data/keys', () => ({ getGeminiKey: async () => null }));
 
@@ -46,5 +47,14 @@ describe('runAi', () => {
     state.claude = false;
     await expect(runAi('user', 'write', 'p', { tier: 'smart', requireClaude: true })).rejects.toThrow();
     expect(gemini).not.toHaveBeenCalled();
+  });
+  it('a user\'s own Anthropic key goes to Claude with that key and the own-key quota', async () => {
+    assertQuota.mockClear();
+    await runAi('byo', 'write', 'p', { tier: 'smart' });
+    expect(claude).toHaveBeenLastCalledWith('p', expect.objectContaining({ access: { own: true, apiKey: 'k' } }));
+    expect(assertQuota).toHaveBeenCalledWith('byo', 'write', true);
+    assertQuota.mockClear();
+    await runAi('owner', 'write', 'p', { tier: 'smart' });
+    expect(assertQuota).not.toHaveBeenCalled();
   });
 });

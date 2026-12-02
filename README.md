@@ -121,7 +121,7 @@ Flash-lite does everything by default; Flash is used only for the daily double-c
 
 ### The owner on Claude
 
-With `ANTHROPIC_API_KEY` set, the owner's AI work (and only the owner's) runs on Claude through `runAi` (`lib/ai/claude.ts`): scoring and page parsing on `CLAUDE_MODEL_SCORE` (default `claude-haiku-5-5`, effort `CLAUDE_EFFORT_SCORE`=low), letters, form drafts, CV advice, follow-ups and reply reading on `CLAUDE_MODEL_WRITE` (default `claude-sonnet-5-5`, effort `CLAUDE_EFFORT_WRITE`=medium). Scores come back as structured JSON and also carry the ad's minimum years, whether Austria is eligible, the work language and the contract type; code then caps ads over 5 years and drops remote roles closed to Austria and required German B2+. `/api/cron/owner-score` scores up to `OWNER_SCORE_MAX_JOBS`=300 queued jobs right after each fetch. Any Claude error falls back to Gemini; billing and auth errors pause Claude for an hour. There is no cost table in code: **set a hard monthly spend limit in the Anthropic Console**. Each call logs its token usage (`claude <kind> model=… in=… out=…`).
+With an Anthropic key saved in Settings (any user), or `ANTHROPIC_API_KEY` for the owner, AI work runs on Claude through `runAi` (`lib/ai/claude.ts`): scoring and page parsing on `CLAUDE_MODEL_SCORE` (default `claude-haiku-5-5`, effort `CLAUDE_EFFORT_SCORE`=low), letters, form drafts, CV advice, follow-ups and reply reading on `CLAUDE_MODEL_WRITE` (default `claude-sonnet-5-5`, effort `CLAUDE_EFFORT_WRITE`=medium). Scores come back as structured JSON and also carry the ad's minimum years, whether Austria is eligible, the work language and the contract type; code then caps ads over 5 years and drops remote roles closed to Austria and required German B2+. `/api/cron/owner-score` scores up to `OWNER_SCORE_MAX_JOBS`=300 queued jobs right after each fetch. Any Claude error falls back to Gemini; billing and auth errors pause Claude for an hour. There is no cost table in code: **set a hard monthly spend limit in the Anthropic Console**. Each call logs its token usage (`claude <kind> model=… in=… out=…`).
 
 ## Cron (vercel.json, UTC)
 
@@ -225,7 +225,7 @@ Web sign-in uses the bot too: "Sign in with Telegram" opens `t.me/<bot>?start=lo
 
 ### 7. AI keys
 
-Nothing to paste for users: the shared `GEMINI_API_KEY` runs everything within the quotas above. In **Settings**, a user can add their own free Gemini key (checked with `models.list`, stored AES-256-GCM encrypted) for bigger limits, and a JSearch key for LinkedIn/Indeed results.
+Nothing to paste for users: the shared `GEMINI_API_KEY` runs everything within the quotas above. In **Settings**, a user can add their own free Gemini key (checked with `models.list`, stored AES-256-GCM encrypted) for bigger limits, their own Anthropic key (checked with `models.list`; scoring, letters, company research and interview prep then run on Claude with the own-key limits — set a spend limit in the Claude Console), and a JSearch key for LinkedIn/Indeed results. The owner can paste their key there too, which makes `ANTHROPIC_API_KEY` optional.
 
 ### 8. Vercel
 

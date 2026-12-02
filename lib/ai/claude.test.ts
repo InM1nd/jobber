@@ -4,8 +4,10 @@ import Anthropic from '@anthropic-ai/sdk';
 const upsert = vi.fn(async () => ({}));
 vi.mock('@/lib/db/prisma', () => ({ getPrisma: () => ({ cronJob: { upsert, findUnique: async () => null } }) }));
 vi.mock('./quota', () => ({ isUnlimited: async (id: string) => id === 'owner' }));
+const ownKeys: Record<string, string> = { byo: 'sk-ant-own' };
+vi.mock('@/lib/data/keys', () => ({ getAnthropicKey: async (id: string) => ownKeys[id] ?? null }));
 
-import { claude, claudeEffort, claudeFor, claudeModel, ClaudeUnavailableError, setClaudeClient } from './claude';
+import { checkAnthropicKey, claude, claudeAccess, claudeEffort, claudeFor, claudeModel, ClaudeUnavailableError, setClaudeClient } from './claude';
 
 type Msg = Partial<Anthropic.Beta.BetaMessage>;
 const msg = (over: Msg = {}): Msg => ({
@@ -90,11 +92,20 @@ describe('claude', () => {
     expect(claudeEffort('score')).toBe('low');
   });
 
-  it('is only for the owner with a key', async () => {
+  it('runs on a user\'s own key, else the owner\'s env key', async () => {
     vi.stubEnv('ANTHROPIC_API_KEY', '');
     expect(await claudeFor('owner')).toBe(false);
+    expect(await claudeAccess('byo')).toEqual({ apiKey: 'sk-ant-own', own: true, pauseFor: 'byo' });
     vi.stubEnv('ANTHROPIC_API_KEY', 'sk-test');
-    expect(await claudeFor('owner')).toBe(true);
+    expect(await claudeAccess('owner')).toEqual({ own: false });
     expect(await claudeFor('someone')).toBe(false);
+  });
+
+  it('checks a key with models.list', async () => {
+    const list = vi.fn(async () => ({ data: [] }));
+    setClaudeClient({ models: { list } } as unknown as Anthropic);
+    expect(await checkAnthropicKey('sk-ant-x')).toBe(true);
+    list.mockRejectedValueOnce(new Error('401'));
+    expect(await checkAnthropicKey('sk-ant-x')).toBe(false);
   });
 });

@@ -3,7 +3,7 @@ import { getPrisma } from '@/lib/db/prisma';
 import { prefilterJob, type LocationTier, type PrefilterProfile } from '@/lib/jobs/prefilter';
 import { AiUnavailableError, hasSharedAi, parseJsonLoose, type GeminiTier } from '@/lib/ai/gemini';
 import { runAi } from '@/lib/ai/run';
-import { claudeFor } from '@/lib/ai/claude';
+import { claudeAccess, claudeFor } from '@/lib/ai/claude';
 import { BudgetExhaustedError } from '@/lib/ai/budget';
 import { QuotaExceededError, isUnlimited, quotaAllowance } from '@/lib/ai/quota';
 import { SCORE_BATCH } from '@/lib/ai/limiter';
@@ -365,8 +365,10 @@ export async function scoreUserBatch(
   }
 
   // The owner on Claude doesn't depend on the Gemini key, budget or backoff (runAi falls back to Gemini on its own).
-  const onClaude = await claudeFor(userId);
-  const ownKey = Boolean(await getGeminiKey(userId));
+  const access = await claudeAccess(userId);
+  const onClaude = Boolean(access);
+  // Own Gemini or own Anthropic key: the bigger own-key limits.
+  const ownKey = Boolean(access?.own) || Boolean(await getGeminiKey(userId));
   if (!onClaude && !ownKey && !hasSharedAi()) { await park(candidates); return result(0, 0, 'no-ai'); }
   if (!onClaude && !ownKey && (await sharedBackoffUntil())) { await park(candidates); return result(0, 0, 'rate'); }
 

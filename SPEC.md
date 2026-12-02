@@ -104,7 +104,8 @@ or `POST /api/mcp` with Bearer Claude key. OPTIONS → 204 with CORS. GET/HEAD/D
 - V27. For employer replies, code decides any status change. An application id is trusted only if the company matches. `lib/replies/classify.test.ts`.
 - V28. Scrapers run only with `OWNER_SCRAPERS` plus the allowlist (or `SCRAPER_ALLOW_ALL`), and scraped text is scrubbed. `lib/scrapers/scrapers.test.ts`.
 - V29. The onboarding search plan keeps only companies from the verified seed list. `lib/ai/cv-profile.test.ts`.
-- V30. Claude runs only for the owner with `ANTHROPIC_API_KEY`, inside `runAi`: score model for score/parse, write model for writes; no sampling params;
+- V30. Claude runs inside `runAi` for a user with their own Anthropic key (ApiKey `anthropic`, own-key quota), else for the owner with
+  `ANTHROPIC_API_KEY`: score model for score/parse, write model for writes; no sampling params;
   structured JSON for scores; any API error or refusal falls back to Gemini, billing/auth errors pause Claude for an hour (`lib/ai/claude.ts`).
   Code applies the facts: over 5 years caps, a remote role closed to Austria and required German B2+ (candidate below B2) are filtered.
   `lib/ai/claude.test.ts`, `lib/ai/run.test.ts`, `rubric.test.ts`.
