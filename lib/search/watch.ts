@@ -50,7 +50,7 @@ export async function rebuildSources(userId: string, companies?: Array<WatchComp
     companyIds = current.map((c) => c.id);
     names = current.map((c) => c.name);
   }
-  const scraperIds = await ownerScraperSources(userId, keywords, profile.location);
+  const scraperIds = await ownerScraperSources(userId, keywords, profile.location, where.remote);
   const jsearchIds = await jsearchSources(userId, keywords, where);
   // Keep the user's own "Added by you" source.
   const manual = await prisma.jobSource.findMany({ where: { id: { in: profile.sourceIds }, sector: 'manual' }, select: { id: true } });
@@ -92,7 +92,7 @@ export async function deactivateJSearch(userId: string, keep: string[] = []) {
 }
 
 /** Allow-listed Austrian platform scrapers (OWNER_SCRAPERS=true + OWNER_TELEGRAM_ID or SCRAPER_TELEGRAM_IDS). */
-async function ownerScraperSources(userId: string, keywords: string[], city?: string | null) {
+async function ownerScraperSources(userId: string, keywords: string[], city?: string | null, remote = true) {
   const user = await getPrisma().user.findUnique({ where: { id: userId }, select: { telegramId: true } });
   if (!scrapersEnabledFor(user)) return [];
   // Normalised so identical keyword+city queries map to ONE shared source row across users.
@@ -106,6 +106,13 @@ async function ownerScraperSources(userId: string, keywords: string[], city?: st
       sector: 'scrape',
     })),
   );
+  // karriere.at across all of Austria, home-office jobs only: remote roles you can take from Austria.
+  if (remote && PLATFORMS.some((p) => p.id === 'karriere' && p.status === 'enabled')) {
+    const karriere = PLATFORMS.find((p) => p.id === 'karriere')!;
+    for (const k of kws.slice(0, 2)) {
+      specs.push({ company: `${karriere.name} · ${k} · oesterreich`, sourceType: 'scrape:karriere', sourceUrl: scraperSourceUrl('karriere', k, 'oesterreich'), sector: 'scrape' });
+    }
+  }
   return ensureSourceRows(specs);
 }
 
