@@ -14,8 +14,10 @@ import { blendSkills, classifyRequirements } from './requirements';
 import { jobDigest } from './digest';
 import { calibrationBlock, loadDecisions, type Decision } from './calibration';
 import { parseAiMeta } from '@/lib/ai/meta';
+import { vacancyKeys } from '@/lib/jobs/dedupe';
+import { trackerVerdict } from '@/lib/tracker/link';
 import {
-  RUBRIC_SYSTEM, combine, languageScore, locationScore, parseAiScores, salaryScore, seniorityScore, type SubScores,
+  RUBRIC_SYSTEM, combine, languageScore, levelCap, locationScore, parseAiScores, salaryScore, seniorityScore, type SubScores,
 } from './rubric';
 
 const BACKOFF_ROW = 'gemini-backoff';
@@ -160,7 +162,7 @@ export async function scoreJobs(
       language: languageScore(profile.languages, job.description),
       salary: salaryScore(profile, job),
     };
-    const score = combine(sub);
+    const score = Math.min(combine(sub), levelCap(profile, job.description));
     const cvIndex = ai.cv ? LETTERS.indexOf(ai.cv[0]) : 0;
     const cv = cvs[cvIndex >= 0 && cvIndex < cvs.length ? cvIndex : 0];
     const data = {
@@ -239,6 +241,22 @@ async function enrichThin(list: Candidate[], deadline: number): Promise<Candidat
   return updated;
 }
 
+/** Checks for scoreUserBatch: covered by the tracker (trackerVerdict), or the same vacancy as a match already shown. */
+async function skipChecks(userId: string) {
+  const prisma = getPrisma();
+  const [apps, shown] = await Promise.all([
+    prisma.application.findMany({ where: { userId }, select: { company: true, role: true, url: true, status: true } }),
+    prisma.jobMatch.findMany({ where: { userId, filtered: false, job: { isActive: true } }, select: { job: { select: { id: true, url: true, title: true, company: true, source: { select: { company: true } } } } }, orderBy: { score: 'desc' }, take: 400 }),
+  ]);
+  const seen = new Map<string, string>();
+  for (const m of shown) for (const k of vacancyKeys({ url: m.job.url, title: m.job.title, company: m.job.company || m.job.source.company })) if (!seen.has(k)) seen.set(k, m.job.id);
+  type Face = { id: string; url: string | null; title: string; company: string };
+  return {
+    tracked: (job: Face) => apps.length > 0 && trackerVerdict(apps, job).hide,
+    duplicate: (job: Face) => vacancyKeys(job).some((k) => seen.has(k) && seen.get(k) !== job.id),
+  };
+}
+
 type Candidate = { job: PoolJob; tier: LocationTier; preScore: number };
 
 /**
@@ -273,9 +291,14 @@ export async function scoreUserBatch(
   const filterProfile = profileForFilter(profile);
   const candidates: Candidate[] = [];
   const rejected: Array<{ jobId: string; reason: string; tier: LocationTier; preScore?: number }> = [];
+  // AI scores are scarce: a job the tracker already covers, or another board's copy of a shown match, isn't worth one.
+  const { tracked, duplicate } = await skipChecks(userId);
   for (const job of [...unseen, ...waiting.map((w) => w.job)]) {
-    const r = prefilterJob(filterProfile, { ...job, company: job.company || job.source.company });
-    if (!r.pass) rejected.push({ jobId: job.id, reason: r.reason || 'Filtered', tier: r.tier });
+    const face = { id: job.id, url: job.url, title: job.title, company: job.company || job.source.company };
+    const r = prefilterJob(filterProfile, { ...job, company: face.company });
+    const skip = !picked.has(job.id) && (tracked(face) ? 'Already in tracker' : duplicate(face) ? 'Duplicate of a shown match' : null);
+    if (skip) rejected.push({ jobId: job.id, reason: skip, tier: r.tier });
+    else if (!r.pass) rejected.push({ jobId: job.id, reason: r.reason || 'Filtered', tier: r.tier });
     else if ((r.preScore ?? 0) < PRE_MIN && !picked.has(job.id)) rejected.push({ jobId: job.id, reason: `Low pre-score (${r.preScore})`, tier: r.tier, preScore: r.preScore });
     else candidates.push({ job, tier: r.tier, preScore: r.preScore ?? 0 });
   }
