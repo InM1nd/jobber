@@ -1,6 +1,6 @@
 import type { JobSource as DbSource } from '@prisma/client';
 import { getPrisma } from '@/lib/db/prisma';
-import { jobUrlKey, makeDedupeKey } from './dedupe';
+import { hiringCompany, jobUrlKey, makeDedupeKey } from './dedupe';
 import { fetchJobsFromSource } from '@/lib/sources/factory';
 import { SCRAPE_FRESH_MS } from '@/lib/scrapers';
 import { JSEARCH_FRESH_MS } from '@/lib/sources/jsearch';
@@ -76,12 +76,15 @@ export async function ingestSource(source: DbSource, maxJobs = 80): Promise<numb
 
     // Batched: 2 lookups + 1 createMany + updates in one transaction (was 3 queries per job).
     const rows = jobs.map((job) => {
-      const company = job.company || source.company;
+      // A recruiter's repost ("Role @ Employer") is the employer's job: same company, so it dedupes with their own copy.
+      const hiring = hiringCompany(job.title, job.company || source.company);
+      const company = hiring?.company || job.company || source.company;
+      const title = hiring?.title || job.title;
       return {
         externalId: job.externalId,
         data: {
-          company: job.company || null,
-          title: job.title,
+          company: hiring?.company || job.company || null,
+          title,
           location: job.location,
           remote: job.remote,
           description: job.description.slice(0, 20000),
@@ -91,7 +94,7 @@ export async function ingestSource(source: DbSource, maxJobs = 80): Promise<numb
           currency: job.currency,
           postedAt: job.postedAt && !Number.isNaN(job.postedAt.getTime()) ? job.postedAt : undefined,
           url: job.url,
-          dedupeKey: makeDedupeKey(company, job.title, job.location),
+          dedupeKey: makeDedupeKey(company, title, job.location),
           urlKey: jobUrlKey(job.url, source.sourceType),
         },
       };
