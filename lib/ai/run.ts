@@ -11,6 +11,8 @@ export type RunAiOptions = Omit<GeminiOptions, 'apiKey' | 'onRequest'> & {
   schema?: Record<string, unknown>;
   /** Claude web search (owner only), up to this many searches; Gemini answers without it. */
   webSearch?: number;
+  /** Claude or nothing: throws ClaudeUnavailableError instead of falling back (work that needs web search). */
+  requireClaude?: boolean;
 };
 
 /**
@@ -21,8 +23,10 @@ export type RunAiOptions = Omit<GeminiOptions, 'apiKey' | 'onRequest'> & {
  * - Otherwise the shared key: per-user daily limits + the project-wide daily budget.
  */
 export async function runAi(userId: string, kind: AiKind, prompt: string, opts: RunAiOptions) {
-  const { onboarding, schema, webSearch, ...rest } = opts;
-  if (await claudeFor(userId)) {
+  const { onboarding, schema, webSearch, requireClaude, ...rest } = opts;
+  const onClaude = await claudeFor(userId);
+  if (requireClaude && !onClaude) throw new ClaudeUnavailableError('Claude is not available for this user');
+  if (onClaude) {
     try {
       const text = await claude(prompt, {
         purpose: kind === 'write' ? 'write' : 'score',
@@ -36,7 +40,7 @@ export async function runAi(userId: string, kind: AiKind, prompt: string, opts: 
       await addUsage(userId, kind, 1);
       return text;
     } catch (error) {
-      if (!(error instanceof ClaudeUnavailableError)) throw error;
+      if (!(error instanceof ClaudeUnavailableError) || requireClaude) throw error;
       console.warn(`runAi: ${error.message}; using Gemini`);
     }
   }
