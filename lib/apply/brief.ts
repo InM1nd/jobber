@@ -63,7 +63,7 @@ export async function researchMatch(userId: string, matchId: string): Promise<Co
   const m = await prisma.jobMatch.findFirst({ where: { id: matchId, userId }, select: { aiMeta: true, job: { select: { title: true, company: true, url: true, description: true, source: { select: { company: true } } } } } });
   if (!m) return null;
   const job = { title: m.job.title, company: m.job.company || m.job.source.company, url: m.job.url, description: m.job.description };
-  const reply = await runAi(userId, 'write', briefPrompt(job), { tier: 'smart', system: BRIEF_SYSTEM, webSearch: BRIEF_SEARCHES, requireClaude: true, maxTokens: 3000 });
+  const reply = await runAi(userId, 'write', briefPrompt(job), { tier: 'smart', system: BRIEF_SYSTEM, webSearch: BRIEF_SEARCHES, requireClaude: true, feature: 'research', maxTokens: 3000 });
   const brief = parseBrief(reply, job);
   if (!brief) return null;
   await prisma.$executeRaw`update "JobMatch" set "aiMeta" = coalesce("aiMeta", '{}'::jsonb) || jsonb_build_object('brief', ${JSON.stringify(brief)}::jsonb) where "id" = ${matchId} and "userId" = ${userId}`;

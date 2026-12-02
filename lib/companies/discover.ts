@@ -99,6 +99,7 @@ export async function discoverCompanies(ownerId: string, deadline: number, run =
     tier: 'smart',
     webSearch: MAX_SEARCHES,
     requireClaude: true,
+    feature: 'discovery',
     maxTokens: 8000,
     onUsage: (u) => {
       usage.input += u.input;
