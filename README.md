@@ -71,7 +71,29 @@ The owner's agent sends what it finds to the **job pool**, not the tracker; Jobb
 - `GET /api/agent/jobs?jobIds=…` — queued / skipped (+ reason) / scored (+ score) for jobs sent earlier.
 - `GET|POST /api/agent/applications`, `GET|PATCH /api/agent/applications/<id>` — read the tracker, change status on real events (`skipReason` supported).
 
-Auth: `Authorization: Bearer $AGENT_API_KEY`. Full request examples: [`mcp/README.md`](mcp/README.md). The same file sets up the Claude MCP connector (stdio server in `mcp/`, or the remote endpoint `/api/mcp`).
+Auth: `Authorization: Bearer $AGENT_API_KEY`. Full request examples: [`mcp/README.md`](mcp/README.md).
+
+A single item answers `{jobId, matchId, score, duplicateOf?, skipped?}` at the top level (score is `null` while the job waits in the queue).
+
+Prompt snippet for the Grok desktop bot (paste into its instructions; keep the key in its secret settings, not in the prompt):
+
+```text
+When you find a job posting that fits me (Vienna or Austria hybrid; remote only if Austria/EU is eligible, also via EOR;
+mid-level frontend / product / full-stack engineer, TypeScript, React, Next.js; English; German A2; contract/B2B is fine),
+send it to Jobber, one request per job:
+
+POST https://<jobber-host>/api/agent/jobs
+Authorization: Bearer <AGENT_API_KEY>
+Content-Type: application/json
+{"url": "<the employer's own posting link if you have it, else the board link>",
+ "title": "<job title>", "company": "<company>", "location": "<city/remote as stated>",
+ "description": "<the full ad text, copied, at least a few paragraphs>",
+ "note": "<one line: why it fits me>"}
+
+If you only have the link, send {"url": "...", "note": "..."}; if the page is blocked, send {"text": "<the whole ad>", "url": "...", "note": "..."}.
+The reply has jobId, matchId and score (0-100, or null if still queued); duplicateOf means Jobber already had it.
+Never apply anywhere and never send anything to the employer.
+``` The same file sets up the Claude MCP connector (stdio server in `mcp/`, or the remote endpoint `/api/mcp`).
 
 ## Features at a glance
 
@@ -107,6 +129,7 @@ With `ANTHROPIC_API_KEY` set, the owner's AI work (and only the owner's) runs on
 | 08:00 | `/api/cron/fetch-jobs` | Fetch due sources, close taken-down jobs |
 | 08:10 | `/api/cron/owner-score` | The owner's scoring on Claude (300 s; does nothing without `ANTHROPIC_API_KEY`) |
 | 09:00 | `/api/cron/match-jobs` | Filter + score, Flash double-check, then the daily digest and the Monday source report |
+| Sun 06:00 | `/api/cron/discover-companies` | New companies for the owner's watch list (Claude + web search; ATS boards only) |
 | 09:40 | `/api/cron/agent-drafts` | Letters for the best new matches (owner) |
 | 10:00 | `/api/cron/follow-ups` | Telegram follow-up reminders |
 | 14:00 | `/api/cron/fetch-jobs?slot=2` | Second fetch |
@@ -162,7 +185,7 @@ cp .env.example .env.local
 | `AGENT_API_KEY` | Grok Bot's key for `/api/agent/*` (full access) |
 | `AGENT_API_KEY_CLAUDE`, `AGENT_API_KEY_CLAUDE_WRITE`, `MCP_URL_TOKEN` | Claude connector: read-only key, opt-in writes, secret MCP URL |
 | `AGENT_DRAFTS`, `AGENT_DRAFTS_ALL`, `AGENT_DRAFTS_PER_DAY`, `AGENT_DRAFTS_MIN_SCORE` | Morning letter drafts |
-| `ANTHROPIC_API_KEY`, `CLAUDE_MODEL_SCORE`, `CLAUDE_MODEL_WRITE`, `CLAUDE_EFFORT_SCORE`, `CLAUDE_EFFORT_WRITE`, `OWNER_SCORE_MAX_JOBS` | Optional: the owner's AI on Claude (see "The owner on Claude") |
+| `ANTHROPIC_API_KEY`, `CLAUDE_MODEL_SCORE`, `CLAUDE_MODEL_WRITE`, `CLAUDE_EFFORT_SCORE`, `CLAUDE_EFFORT_WRITE`, `OWNER_SCORE_MAX_JOBS`, `DISCOVER_MAX_NEW` | Optional: the owner's AI on Claude (see "The owner on Claude") |
 | `JSEARCH_API_KEY`, `JSEARCH_HOST`, `JSEARCH_MONTHLY_LIMIT`, `JSEARCH_KEYWORDS`, `JSEARCH_SOURCE` | JSearch (owner key; users add their own in Settings) |
 | `ADZUNA_APP_ID`, `ADZUNA_APP_KEY`, `JOOBLE_API_KEY`, `HN_SOURCE` | Optional boards |
 | `OWNER_SCRAPERS`, `SCRAPER_*` | Owner-only Austrian scrapers and their limits |

@@ -40,4 +40,11 @@ describe('runAi', () => {
     expect(await runAi('user', 'write', 'p', { tier: 'smart', schema: { type: 'object' }, webSearch: 3 })).toBe('from gemini');
     expect(gemini).toHaveBeenLastCalledWith('p', expect.not.objectContaining({ schema: expect.anything() }));
   });
+  it('requireClaude never falls back', async () => {
+    state.claudeFails = true;
+    await expect(runAi('owner', 'write', 'p', { tier: 'smart', requireClaude: true })).rejects.toThrow('down');
+    state.claude = false;
+    await expect(runAi('user', 'write', 'p', { tier: 'smart', requireClaude: true })).rejects.toThrow();
+    expect(gemini).not.toHaveBeenCalled();
+  });
 });
