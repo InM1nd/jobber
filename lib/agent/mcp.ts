@@ -10,6 +10,7 @@ import { factSources, unverifiedFacts } from '@/lib/ai/fact-guard';
 import { parseStoredRequirements } from '@/lib/search/requirements';
 import { factLines } from '@/lib/profile/facts';
 import { notesAfterInterview } from '@/lib/tracker/funnel';
+import { dropTracked, linkApplications, notTracked } from '@/lib/tracker/link';
 
 const same = (a: string, b: string) => timingSafeEqual(createHash('sha256').update(a).digest(), createHash('sha256').update(b).digest());
 const valid = (k?: string) => Boolean(k && k.length >= 24);
@@ -112,15 +113,17 @@ function buildServer(ownerId: string) {
   );
   server.registerTool(
     'list_matches',
-    { description: 'Top scored job matches (not yet in the tracker): id, title, company, score, location, url.', inputSchema: { limit: z.number().int().min(1).max(50).optional() }, annotations: { readOnlyHint: true } },
+    { description: 'Top scored job matches (not yet in the tracker, one row per vacancy): id, title, company, score, location, url, and tracker (e.g. "in tracker: rejected 14.10") when the company is in the tracker for another role.', inputSchema: { limit: z.number().int().min(1).max(50).optional() }, annotations: { readOnlyHint: true } },
     async ({ limit }) => {
+      await linkApplications(ownerId).catch(() => []);
       const rows = await getPrisma().jobMatch.findMany({
-        where: { userId: ownerId, filtered: false },
+        where: { userId: ownerId, filtered: false, ...notTracked(ownerId) },
         orderBy: { score: 'desc' },
-        take: limit ?? 20,
+        take: Math.min(150, (limit ?? 20) * 3),
         select: { id: true, score: true, cvId: true, job: { select: { title: true, company: true, location: true, remote: true, url: true, source: { select: { company: true } } } } },
       });
-      return out(rows.map((m) => ({ id: m.id, score: m.score, title: m.job.title, company: m.job.company || m.job.source.company, location: m.job.location, remote: m.job.remote, url: m.job.url })));
+      const kept = (await dropTracked(ownerId, rows)).slice(0, limit ?? 20);
+      return out(kept.map((m) => ({ id: m.id, score: m.score, title: m.job.title, company: m.job.company || m.job.source.company, location: m.job.location, remote: m.job.remote, url: m.job.url, ...(m.trackerNote ? { tracker: m.trackerNote } : {}) })));
     },
   );
   server.registerTool(

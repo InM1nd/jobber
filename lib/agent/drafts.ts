@@ -5,7 +5,7 @@ import { generateCoverLetter, letterUnverified } from '@/lib/llm/matcher';
 import { userChatClient } from '@/lib/ai/shared-client';
 import { stamp } from '@/lib/ai/meta';
 import { letterInputs } from '@/lib/apply/letter-inputs';
-import { notTracked } from '@/lib/tracker/link';
+import { dropTracked, linkApplications, notTracked } from '@/lib/tracker/link';
 import { sendTelegramMessage } from '@/lib/telegram/bot';
 import { BudgetExhaustedError } from '@/lib/ai/budget';
 import { QuotaExceededError } from '@/lib/ai/quota';
@@ -57,13 +57,15 @@ export async function draftForUser(userId: string, opts: { limit: number; deadli
   const profile = await prisma.profile.findUnique({ where: { userId }, select: { alertThreshold: true, cvText: true } });
   if (!profile) return [];
   const since = new Date(Date.now() - 3 * 864e5);
+  await linkApplications(userId).catch(() => []);
   const rows = await prisma.jobMatch.findMany({
     where: { userId, filtered: false, coverLetter: null, score: { gte: Math.max(MIN_SCORE(), profile.alertThreshold ?? 0) }, createdAt: { gte: since }, ...notTracked(userId) },
     orderBy: { score: 'desc' },
-    take: 10,
-    select: { id: true, score: true, job: { select: { title: true, company: true, source: { select: { company: true } } } } },
+    take: 30,
+    select: { id: true, score: true, job: { select: { title: true, company: true, url: true, source: { select: { company: true } } } } },
   });
-  const picked = pickForDrafts(rows.map((r) => ({ id: r.id, score: r.score, title: r.job.title, company: r.job.company || r.job.source.company })), opts.limit);
+  // Every board's copy of a tracked job is out, and one vacancy gets one letter.
+  const picked = pickForDrafts((await dropTracked(userId, rows)).slice(0, 10).map((r) => ({ id: r.id, score: r.score, title: r.job.title, company: r.job.company || r.job.source.company })), opts.limit);
   const done: DraftCandidate[] = [];
   for (const c of picked) {
     if (Date.now() > opts.deadline) break;
