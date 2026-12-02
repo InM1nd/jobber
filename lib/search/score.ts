@@ -3,6 +3,7 @@ import { getPrisma } from '@/lib/db/prisma';
 import { prefilterJob, type LocationTier, type PrefilterProfile } from '@/lib/jobs/prefilter';
 import { AiUnavailableError, hasSharedAi, parseJsonLoose, type GeminiTier } from '@/lib/ai/gemini';
 import { runAi } from '@/lib/ai/run';
+import { claudeFor } from '@/lib/ai/claude';
 import { BudgetExhaustedError } from '@/lib/ai/budget';
 import { QuotaExceededError, quotaAllowance } from '@/lib/ai/quota';
 import { SCORE_BATCH } from '@/lib/ai/limiter';
@@ -17,7 +18,7 @@ import { parseAiMeta } from '@/lib/ai/meta';
 import { vacancyKeys } from '@/lib/jobs/dedupe';
 import { trackerVerdict } from '@/lib/tracker/link';
 import {
-  RUBRIC_SYSTEM, combine, languageScore, levelCap, locationScore, parseAiScores, salaryScore, seniorityScore, type SubScores,
+  FACTS_PROMPT, RUBRIC_SYSTEM, combine, factsVerdict, languageScore, levelCap, scoreSchema, locationScore, parseAiScores, salaryScore, seniorityScore, type SubScores,
 } from './rubric';
 
 const BACKOFF_ROW = 'gemini-backoff';
@@ -85,7 +86,7 @@ function cvDigest(cv: CvLite, i: number, budget: number) {
   return `[${LETTERS[i]}] "${cv.label}"\n${cv.text.replace(/\s+/g, ' ').slice(0, budget)}`;
 }
 
-export function rubricPrompt(profile: Profile, cvs: CvLite[], jobs: Array<{ key: string; job: PoolJob; tier: LocationTier }>, decisions: Decision[] = []) {
+export function rubricPrompt(profile: Profile, cvs: CvLite[], jobs: Array<{ key: string; job: PoolJob; tier: LocationTier }>, decisions: Decision[] = [], extended = false) {
   const per = Math.max(900, Math.floor(4200 / Math.max(1, cvs.length)));
   return `CANDIDATE
 Target roles: ${profile.targetRoles.join(', ') || 'see CVs'}
@@ -102,7 +103,7 @@ ${jobs
   .map(({ key, job, tier }) => `<${key}> ${job.title} — ${job.company || job.source.company} (${job.location || (job.remote ? 'Remote' : 'n/a')}; remote: ${job.remote ? 'yes' : 'no'}; location tier: ${tier})\n${jobDigest(job.description, 1600)}`)
   .join('\n\n')}
 
-Return {"results":[{"id":"<job id>","roleFit":0-100,"skills":0-100,"cv":"letter of best CV","reasons":["2 short concrete reasons"],"redFlags":["0-2 concrete concerns, e.g. missing must-have"],"requirements":[{"text":"short requirement","must":true,"skill":"exact name from Skills or null"}],"gist":["2-3 lines of max 12 words: what the person would actually do day to day; the pay, equity or work format only if the ad states them"]}]} with one entry per job.`;
+Return {"results":[{"id":"<job id>","roleFit":0-100,"skills":0-100,"cv":"letter of best CV","reasons":["2 short concrete reasons"],"redFlags":["0-2 concrete concerns, e.g. missing must-have"],"requirements":[{"text":"short requirement","must":true,"skill":"exact name from Skills or null"}],"gist":["2-3 lines of max 12 words: what the person would actually do day to day; the pay, equity or work format only if the ad states them"]${extended ? ',"minYears":null,"austriaEligible":"yes|no|unclear","remoteCountries":[],"workLanguage":"English","workLanguageLevel":"none|A1-C2|native","workLanguageMandatory":false,"contractType":"employee|contract|freelance|b2b|internship|unknown"' : ''}}]} with one entry per job.${extended ? `\n\n${FACTS_PROMPT}` : ''}`;
 }
 
 export interface ScoreBatchResult {
@@ -133,10 +134,13 @@ export async function scoreJobs(
   const prisma = getPrisma();
   const keyed = items.map((it, i) => ({ ...it, key: `j${i + 1}` }));
   const decisions = await loadDecisions(userId).catch(() => []);
-  const reply = await runAi(userId, 'score', rubricPrompt(profile, cvs, keyed, decisions), {
+  // The owner's Claude scoring also reads years, Austria eligibility, work language and contract type from each ad.
+  const extended = await claudeFor(userId);
+  const reply = await runAi(userId, 'score', rubricPrompt(profile, cvs, keyed, decisions, extended), {
     tier: opts.model ?? 'lite',
     system: RUBRIC_SYSTEM,
     json: true,
+    schema: scoreSchema(extended),
     temperature: 0.1,
     maxTokens: 400 + 440 * items.length,
     maxWaitMs: 8_000,
@@ -162,15 +166,17 @@ export async function scoreJobs(
       language: languageScore(profile.languages, job.description),
       salary: salaryScore(profile, job),
     };
-    const score = Math.min(combine(sub), levelCap(profile, job.description));
+    const score = Math.min(combine(sub), levelCap(profile, job.description, ai.facts?.minYears));
+    // Code decides what the facts mean: a remote role closed to Austria or required German above the candidate's level is out.
+    const out = ai.facts ? factsVerdict(profile, ai.facts) : null;
     const cvIndex = ai.cv ? LETTERS.indexOf(ai.cv[0]) : 0;
     const cv = cvs[cvIndex >= 0 && cvIndex < cvs.length ? cvIndex : 0];
     const data = {
       score,
       reasons: ai.reasons,
-      redFlags: ai.redFlags,
+      redFlags: out ? [out, ...ai.redFlags] : ai.redFlags,
       priority: priorityFromScore(score),
-      filtered: false,
+      filtered: Boolean(out),
       cvId: cv?.id || null,
       locationTier: tier,
       subScores: sub,
@@ -183,8 +189,9 @@ export async function scoreJobs(
       update: data,
     });
     // The card's short "what is this job": merged into aiMeta so letters, agent notes and checks stay.
-    if (ai.gist.length) {
-      await prisma.$executeRaw`update "JobMatch" set "aiMeta" = coalesce("aiMeta", '{}'::jsonb) || jsonb_build_object('gist', ${JSON.stringify(ai.gist)}::jsonb) where "userId" = ${userId} and "jobId" = ${job.id}`;
+    if (ai.gist.length || ai.facts) {
+      const extra = JSON.stringify({ ...(ai.gist.length ? { gist: ai.gist } : {}), ...(ai.facts ? { facts: ai.facts } : {}) });
+      await prisma.$executeRaw`update "JobMatch" set "aiMeta" = coalesce("aiMeta", '{}'::jsonb) || ${extra}::jsonb where "userId" = ${userId} and "jobId" = ${job.id}`;
     }
     stored++;
   }
@@ -279,7 +286,7 @@ export async function scoreUserBatch(
 
   const [unseen, queued, stale] = await Promise.all([
     prisma.job.findMany({ where: { ...where, matches: { none: { userId } } }, include: { source: true }, orderBy: { createdAt: 'desc' }, take: 800 }),
-    prisma.jobMatch.findMany({ where: { userId, filtered: true, redFlags: { has: QUEUED_FLAG }, job: { isActive: true } }, include: { job: { include: { source: true } } }, orderBy: { updatedAt: 'desc' }, take: 300 }),
+    prisma.jobMatch.findMany({ where: { userId, filtered: true, redFlags: { has: QUEUED_FLAG }, job: { isActive: true } }, include: { job: { include: { source: true } } }, orderBy: [{ preScore: { sort: 'desc', nulls: 'last' } }, { updatedAt: 'desc' }], take: 300 }),
     // Shown matches scored before the profile changed (lib/search/rescore.ts): they stay visible until re-scored.
     prisma.jobMatch.findMany({ where: { userId, filtered: false, redFlags: { has: RESCORE_FLAG }, job: { isActive: true } }, include: { job: { include: { source: true } } }, orderBy: { score: 'desc' }, take: 60 }),
   ]);
@@ -356,9 +363,11 @@ export async function scoreUserBatch(
     return result(0, 0, null);
   }
 
+  // The owner on Claude doesn't depend on the Gemini key, budget or backoff (runAi falls back to Gemini on its own).
+  const onClaude = await claudeFor(userId);
   const ownKey = Boolean(await getGeminiKey(userId));
-  if (!ownKey && !hasSharedAi()) { await park(candidates); return result(0, 0, 'no-ai'); }
-  if (!ownKey && (await sharedBackoffUntil())) { await park(candidates); return result(0, 0, 'rate'); }
+  if (!onClaude && !ownKey && !hasSharedAi()) { await park(candidates); return result(0, 0, 'no-ai'); }
+  if (!onClaude && !ownKey && (await sharedBackoffUntil())) { await park(candidates); return result(0, 0, 'rate'); }
 
   const cvs = await userCvs(userId, profile);
   const wantCalls = Math.min(opts.maxCalls, Math.ceil(take.length / SCORE_BATCH));

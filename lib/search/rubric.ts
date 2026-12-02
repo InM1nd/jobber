@@ -5,7 +5,7 @@
  */
 import { LEVEL_INDEX, titleLevel, type LocationTier } from '@/lib/jobs/prefilter';
 import { parseRequirements, type RawRequirement } from './requirements';
-import { languageFit, sections } from './digest';
+import { candidateLevel, languageFit, sections } from './digest';
 import { salaryInEur } from './currency';
 
 export const WEIGHTS = { role: 0.3, skills: 0.3, seniority: 0.15, location: 0.1, language: 0.07, salary: 0.08 } as const;
@@ -123,6 +123,94 @@ export interface AiScore {
   requirements: RawRequirement[];
   /** 2-3 short lines: what you would do, and the offer when the ad states it. */
   gist: string[];
+  /** Asked only on the owner's Claude scoring (extended schema). */
+  facts: JobFacts | undefined;
+}
+
+/** Facts the model reads from the ad (owner's Claude scoring); code decides what they mean (factsVerdict). */
+export interface JobFacts {
+  minYears: number | null;
+  austriaEligible: 'yes' | 'no' | 'unclear';
+  remoteCountries: string[];
+  workLanguage: string;
+  workLanguageLevel: 'none' | 'A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'C2' | 'native';
+  workLanguageMandatory: boolean;
+  contractType: 'employee' | 'contract' | 'freelance' | 'b2b' | 'internship' | 'unknown';
+}
+
+const LEVELS = ['none', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2', 'native'] as const;
+const ELIGIBLE = ['yes', 'no', 'unclear'] as const;
+const CONTRACTS = ['employee', 'contract', 'freelance', 'b2b', 'internship', 'unknown'] as const;
+
+/** The extra return fields the extended prompt asks for. */
+export const FACTS_PROMPT = `Also, per job, read these facts from the ad (code decides what they mean; do not guess):
+"minYears": the minimum years of experience the ad requires, or null if it states none;
+"austriaEligible": "yes" if someone living in Austria can take the job (office in Austria, or remote open to Austria/EU/EEA/Europe/worldwide, or hiring through an employer of record), "no" if the ad limits it to places that exclude Austria, else "unclear";
+"remoteCountries": countries or regions a remote role is limited to, [] if none stated;
+"workLanguage": the main language of the job; "workLanguageLevel": the level the ad asks for in it (none, A1-C2, native); "workLanguageMandatory": true only if the ad states that level as required;
+"contractType": employee, contract, freelance, b2b, internship or unknown.`;
+
+const nullable = (t: object) => ({ anyOf: [t, { type: 'null' }] });
+const strings = { type: 'array', items: { type: 'string' } };
+const scoreItem = (extended: boolean) => {
+  const base = {
+    id: { type: 'string' },
+    roleFit: { type: 'integer' },
+    skills: { type: 'integer' },
+    cv: nullable({ type: 'string' }),
+    reasons: strings,
+    redFlags: strings,
+    requirements: {
+      type: 'array',
+      items: { type: 'object', additionalProperties: false, required: ['text', 'must', 'skill'], properties: { text: { type: 'string' }, must: { type: 'boolean' }, skill: nullable({ type: 'string' }) } },
+    },
+    gist: strings,
+  };
+  const facts = {
+    minYears: nullable({ type: 'integer' }),
+    austriaEligible: { type: 'string', enum: [...ELIGIBLE] },
+    remoteCountries: strings,
+    workLanguage: { type: 'string' },
+    workLanguageLevel: { type: 'string', enum: [...LEVELS] },
+    workLanguageMandatory: { type: 'boolean' },
+    contractType: { type: 'string', enum: [...CONTRACTS] },
+  };
+  const properties = extended ? { ...base, ...facts } : base;
+  return { type: 'object', additionalProperties: false, required: Object.keys(properties), properties };
+};
+
+/** Structured-output schema for one scoring request ({"results": [...]}). */
+export function scoreSchema(extended: boolean) {
+  return { type: 'object', additionalProperties: false, required: ['results'], properties: { results: { type: 'array', items: scoreItem(extended) } } };
+}
+
+export function parseFacts(r: any): JobFacts | undefined {
+  if (!r || !('austriaEligible' in r || 'minYears' in r || 'workLanguage' in r)) return undefined;
+  const pick = <T extends string>(list: readonly T[], v: unknown, d: T): T => (list.includes(v as T) ? (v as T) : d);
+  const years = Number(r.minYears);
+  return {
+    minYears: r.minYears != null && Number.isFinite(years) && years >= 0 && years < 30 ? Math.round(years) : null,
+    austriaEligible: pick(ELIGIBLE, r.austriaEligible, 'unclear'),
+    remoteCountries: (Array.isArray(r.remoteCountries) ? r.remoteCountries : []).map(String).filter(Boolean).slice(0, 12).map((x: string) => x.slice(0, 40)),
+    workLanguage: typeof r.workLanguage === 'string' ? r.workLanguage.trim().slice(0, 30) : '',
+    workLanguageLevel: pick(LEVELS, r.workLanguageLevel, 'none'),
+    workLanguageMandatory: r.workLanguageMandatory === true,
+    contractType: pick(CONTRACTS, r.contractType, 'unknown'),
+  };
+}
+
+/**
+ * What the facts mean for this candidate. Out: a remote role that excludes Austria (for a candidate in Austria),
+ * or German required at B2+ above the candidate's level. The years cap is levelCap's job.
+ */
+export function factsVerdict(p: { country?: string | null; location?: string | null; languages: string[] }, f: JobFacts): string | null {
+  const inAustria = /austria|österreich|osterreich/i.test(`${p.country || ''} ${p.location || ''}`);
+  if (inAustria && f.austriaEligible === 'no') return f.remoteCountries.length ? `Remote only in ${f.remoteCountries.slice(0, 3).join(', ')}` : 'Not open to candidates in Austria';
+  const level = LEVELS.indexOf(f.workLanguageLevel) - 1; // A1 = 0 … C2 = 5, native = 6
+  if (f.workLanguageMandatory && /german|deutsch/i.test(f.workLanguage) && level >= 3 && candidateLevel(p.languages, 'german') < 3) {
+    return `German ${f.workLanguageLevel === 'native' ? 'native' : f.workLanguageLevel} required`;
+  }
+  return null;
 }
 
 export function parseAiScores(raw: unknown): AiScore[] {
@@ -139,6 +227,7 @@ export function parseAiScores(raw: unknown): AiScore[] {
       redFlags: (Array.isArray(r?.redFlags) ? r.redFlags : []).map(String).filter(Boolean).slice(0, 3).map((s: string) => s.slice(0, 160)),
       requirements: parseRequirements(r?.requirements),
       gist: (Array.isArray(r?.gist) ? r.gist : []).map(String).map((s: string) => s.trim()).filter(Boolean).slice(0, 3).map((s: string) => s.slice(0, 120)),
+      facts: parseFacts(r),
     }))
     .filter((r): r is AiScore => Boolean(r.id) && r.roleFit != null && r.skills != null);
 }

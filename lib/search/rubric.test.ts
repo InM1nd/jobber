@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { combine, RUBRIC_SYSTEM, languageScore, levelCap, locationScore, parseAiScores, salaryScore, seniorityScore, yearsRequired } from './rubric';
+import { combine, factsVerdict, RUBRIC_SYSTEM, languageScore, levelCap, locationScore, parseAiScores, scoreSchema, type JobFacts, salaryScore, seniorityScore, yearsRequired } from './rubric';
 import { prefilterJob, locationTier, titleLevel, type PrefilterProfile } from '@/lib/jobs/prefilter';
 import { budgetLeft, pacificDay } from '@/lib/ai/budget';
 import { detectAtsFromUrl } from '@/lib/companies/detect';
@@ -210,5 +210,29 @@ describe('levelCap (mid profile)', () => {
   });
   it('ranks remote clearly below Austria', () => {
     expect(locationScore('country') - locationScore('remote')).toBeGreaterThanOrEqual(25);
+  });
+});
+
+describe('job facts (owner Claude scoring)', () => {
+  const facts = (f: Partial<JobFacts>): JobFacts => ({ minYears: null, austriaEligible: 'yes', remoteCountries: [], workLanguage: 'English', workLanguageLevel: 'C1', workLanguageMandatory: true, contractType: 'employee', ...f });
+  const owner = { country: 'Austria', location: 'Vienna, Austria', languages: ['English (Fluent)', 'German (A2)'] };
+  it('drops a remote role closed to Austria and required German B2+', () => {
+    expect(factsVerdict(owner, facts({ austriaEligible: 'no', remoteCountries: ['Germany', 'Netherlands'] }))).toBe('Remote only in Germany, Netherlands');
+    expect(factsVerdict(owner, facts({ workLanguage: 'German', workLanguageLevel: 'B2' }))).toBe('German B2 required');
+    expect(factsVerdict(owner, facts({ workLanguage: 'German', workLanguageLevel: 'B2', workLanguageMandatory: false }))).toBeNull();
+    expect(factsVerdict(owner, facts({ workLanguage: 'German', workLanguageLevel: 'B1' }))).toBeNull();
+    expect(factsVerdict(owner, facts({ austriaEligible: 'unclear' }))).toBeNull();
+    expect(factsVerdict({ ...owner, country: 'Germany', location: 'Berlin' }, facts({ austriaEligible: 'no' }))).toBeNull();
+  });
+  it('parses facts only when the model sent them, and the schema is strict', () => {
+    const [plain] = parseAiScores({ results: [{ id: 'j1', roleFit: 80, skills: 70 }] });
+    expect(plain.facts).toBeUndefined();
+    const [ext] = parseAiScores({ results: [{ id: 'j1', roleFit: 80, skills: 70, minYears: 6, austriaEligible: 'maybe', workLanguage: 'German', workLanguageLevel: 'B2', workLanguageMandatory: true, contractType: 'b2b' }] });
+    expect(ext.facts).toMatchObject({ minYears: 6, austriaEligible: 'unclear', workLanguageLevel: 'B2', contractType: 'b2b' });
+    const item = (scoreSchema(true) as any).properties.results.items;
+    expect(item.additionalProperties).toBe(false);
+    expect(item.required).toEqual(Object.keys(item.properties));
+    expect(item.required).toContain('austriaEligible');
+    expect((scoreSchema(false) as any).properties.results.items.required).not.toContain('minYears');
   });
 });

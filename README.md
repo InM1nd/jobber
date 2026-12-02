@@ -96,15 +96,21 @@ Flash-lite does everything by default; Flash is used only for the daily double-c
 | Per user, own key | `AI_BYO_DAILY_SCORE_CALLS`=80, `AI_BYO_DAILY_WRITES`=60, `AI_BYO_DAILY_CV_PARSES`=20 |
 | Scoring | `AI_PRESCORE_MIN`=40, `AI_TOP_CANDIDATES`=24 per run, `AI_RESCORE_TOP`=24, `AI_VERIFY_MIN`=70, `AI_VERIFY_TOP`=5 (0 = off) |
 
+### The owner on Claude
+
+With `ANTHROPIC_API_KEY` set, the owner's AI work (and only the owner's) runs on Claude through `runAi` (`lib/ai/claude.ts`): scoring and page parsing on `CLAUDE_MODEL_SCORE` (default `claude-haiku-5-5`, effort `CLAUDE_EFFORT_SCORE`=low), letters, form drafts, CV advice, follow-ups and reply reading on `CLAUDE_MODEL_WRITE` (default `claude-sonnet-5-5`, effort `CLAUDE_EFFORT_WRITE`=medium). Scores come back as structured JSON and also carry the ad's minimum years, whether Austria is eligible, the work language and the contract type; code then caps ads over 5 years and drops remote roles closed to Austria and required German B2+. `/api/cron/owner-score` scores up to `OWNER_SCORE_MAX_JOBS`=300 queued jobs right after each fetch. Any Claude error falls back to Gemini; billing and auth errors pause Claude for an hour. There is no cost table in code: **set a hard monthly spend limit in the Anthropic Console**. Each call logs its token usage (`claude <kind> model=… in=… out=…`).
+
 ## Cron (vercel.json, UTC)
 
 | Time | Route | What |
 | --- | --- | --- |
-| 08:00 | `/api/cron/fetch-jobs` | Fetch due sources, close taken-down jobs, daily digest, Monday source report |
-| 09:00 | `/api/cron/match-jobs` | Filter + score, Flash double-check |
+| 08:00 | `/api/cron/fetch-jobs` | Fetch due sources, close taken-down jobs |
+| 08:10 | `/api/cron/owner-score` | The owner's scoring on Claude (300 s; does nothing without `ANTHROPIC_API_KEY`) |
+| 09:00 | `/api/cron/match-jobs` | Filter + score, Flash double-check, then the daily digest and the Monday source report |
 | 09:40 | `/api/cron/agent-drafts` | Letters for the best new matches (owner) |
 | 10:00 | `/api/cron/follow-ups` | Telegram follow-up reminders |
 | 14:00 | `/api/cron/fetch-jobs?slot=2` | Second fetch |
+| 14:10 | `/api/cron/owner-score?slot=2` | The owner's scoring on Claude |
 | 15:00 | `/api/cron/match-jobs?slot=2` | Score the second fetch |
 
 Every cron route requires `Authorization: Bearer $CRON_SECRET` (Vercel Cron sends it).
@@ -156,6 +162,7 @@ cp .env.example .env.local
 | `AGENT_API_KEY` | Grok Bot's key for `/api/agent/*` (full access) |
 | `AGENT_API_KEY_CLAUDE`, `AGENT_API_KEY_CLAUDE_WRITE`, `MCP_URL_TOKEN` | Claude connector: read-only key, opt-in writes, secret MCP URL |
 | `AGENT_DRAFTS`, `AGENT_DRAFTS_ALL`, `AGENT_DRAFTS_PER_DAY`, `AGENT_DRAFTS_MIN_SCORE` | Morning letter drafts |
+| `ANTHROPIC_API_KEY`, `CLAUDE_MODEL_SCORE`, `CLAUDE_MODEL_WRITE`, `CLAUDE_EFFORT_SCORE`, `CLAUDE_EFFORT_WRITE`, `OWNER_SCORE_MAX_JOBS` | Optional: the owner's AI on Claude (see "The owner on Claude") |
 | `JSEARCH_API_KEY`, `JSEARCH_HOST`, `JSEARCH_MONTHLY_LIMIT`, `JSEARCH_KEYWORDS`, `JSEARCH_SOURCE` | JSearch (owner key; users add their own in Settings) |
 | `ADZUNA_APP_ID`, `ADZUNA_APP_KEY`, `JOOBLE_API_KEY`, `HN_SOURCE` | Optional boards |
 | `OWNER_SCRAPERS`, `SCRAPER_*` | Owner-only Austrian scrapers and their limits |
