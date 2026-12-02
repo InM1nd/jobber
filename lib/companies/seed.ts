@@ -20,6 +20,11 @@ export interface SeedCompany {
 export const SEED_COMPANIES = seed.companies as SeedCompany[];
 export const SEED_VERIFIED_AT = seed.verifiedAt;
 
+/** Seed boards with an Austrian presence (tagged austria/vienna, or with open jobs in Austria): the owner watches all of them. */
+export function austrianCompanies(list: SeedCompany[] = SEED_COMPANIES) {
+  return list.filter((c) => c.tags.some((t) => /^(austria|vienna|wien|graz|linz|salzburg|innsbruck|klagenfurt)$/i.test(t)) || c.countries.includes('Austria'));
+}
+
 export function placeLabel(c: Pick<SeedCompany, 'cities' | 'countries' | 'remoteShare'>) {
   const where = c.cities.slice(0, 2).join(' / ') || c.countries.slice(0, 2).join(' / ');
   return [where, c.remoteShare >= 0.3 ? 'Remote' : null].filter(Boolean).join(' · ') || 'Various';
