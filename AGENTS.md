@@ -30,6 +30,7 @@ One owner (`OWNER_TELEGRAM_ID`) plus invited users. AI runs on a shared Gemini k
   It needs `playwright` (not in `package.json`), writes to `/workspace/jobber-shots`, and exits 1 if a stylesheet fails to load.
 - Live checks, which hit real sites: `npx tsx scripts/verify-sources.mts` (one board per adapter), `npx tsx scripts/verify-scrapers.mts`
   (needs `DATABASE_URL` or `SCRAPER_BUDGET=off`, `lib/scrapers/polite.ts`), `node scripts/verify-seed.mjs` (rewrites `lib/companies/seed.json`).
+- One-off after a `makeDedupeKey` change: `DATABASE_URL=... npx tsx scripts/backfill-job-keys.mts` (dry run; `--apply` writes).
 
 Run the smallest check that proves the change:
 - Pure logic: the matching `*.test.ts`, then `npm test`.
@@ -112,7 +113,7 @@ Run the smallest check that proves the change:
 - Model JSON gets cut off. Use `parseJsonLoose` and `salvageResults`. Jobs without a score stay queued.
 - An empty or capped board result is a hiccup, not a closed company. `closesMissing` never closes jobs then.
 - Generic careers URLs and Hacker News posts hold several roles. `jobUrlKey` returns null for them; don't dedupe on them.
-- Only applied-or-later tracker statuses hide a match, and place words don't count as role overlap (`lib/tracker/link.ts`).
+- A tracker row hides a match in any status only on the same company and exactly the same role; close roles hide only once applied. Place words don't count as role overlap (`trackerVerdict`, `lib/tracker/link.ts`).
 - Vercel stops functions at 60 s. Split long work into steps: `stepSearchRun`, the agent-jobs 38 s ingest budget with `retry: true`, and
   small batches in `scripts/import-sheet.mjs` (dd6ddc9).
 
