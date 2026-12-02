@@ -85,6 +85,8 @@ Run the smallest check that proves the change:
 9. **Never delete jobs.** A posting taken down from a full-list ATS board becomes `isActive: false` (`closesMissing`, `lib/jobs/ingest.ts`).
    Tracker linking never deletes (`lib/tracker/link.ts`). The only delete is Undo of a swipe on an untouched row it created (`lib/tracker/decide.ts`).
 10. **Crons.** Check `Authorization: Bearer ${CRON_SECRET}`, set `maxDuration = 60`, keep an internal deadline of about 50 s and leave the rest for the next run.
+    Claude crons (owner-score, discover-companies, agent-drafts) use 300 s with a 250-280 s deadline. Crons may be called more often than scheduled
+    (local scheduler, `scripts/scheduler/`): guard them with `withCronLock` / `takeDailyRun` (`lib/jobs/cron-lock.ts`) or their own budgets.
     Schedules live in `vercel.json` (UTC, region `dub1`).
 11. **Demo mode keeps working.** Data paths check `isDemoMode()` and use `lib/demo/store.ts`. The screenshot check runs in demo mode.
 
