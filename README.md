@@ -139,6 +139,32 @@ With an Anthropic key saved in Settings (any user), or `ANTHROPIC_API_KEY` for t
 
 Every cron route requires `Authorization: Bearer $CRON_SECRET` (Vercel Cron sends it).
 
+### Local scheduler (more often than Vercel allows)
+
+Vercel's plan limits how often crons run. `scripts/scheduler/` runs them from your own machine (WSL Ubuntu with systemd) with systemd **user** timers; the Vercel crons stay as a fallback. Every endpoint guards itself (a lock per cron, a daily counter for discovery and letters, per-source freshness for fetching), so double calls are harmless.
+
+| Timer (Vienna time) | Calls |
+| --- | --- |
+| `jobber-fetch` 07, 10, 13, 16, 19, 22:00 | `fetch-jobs?due=2` |
+| `jobber-owner-score` +10 min | `owner-score` |
+| `jobber-match` +25 min | `match-jobs` (everyone else; the first run sends the digest) |
+| `jobber-agent-drafts` 08:40 | `agent-drafts` (letters once a day, interview prep) |
+| `jobber-follow-ups` 09:00 | `follow-ups` |
+| `jobber-discover` 08:30, 13:30, 18:30 | `discover-companies` (3 runs a day max) |
+
+```bash
+scripts/scheduler/install.sh                 # copies jobber-cron to ~/.local/bin, units to ~/.config/systemd/user, creates ~/.config/jobber/cron.env (600)
+nano ~/.config/jobber/cron.env               # JOBBER_URL=https://<your app>.vercel.app  and  CRON_SECRET=<the value set on Vercel>
+jobber-cron fetch                            # one manual call to check the URL and secret (expect HTTP 200)
+systemctl --user enable --now jobber-fetch.timer jobber-owner-score.timer jobber-match.timer \
+  jobber-agent-drafts.timer jobber-follow-ups.timer jobber-discover.timer
+systemctl --user list-timers 'jobber-*'      # next runs
+journalctl --user -u 'jobber-cron@*' -f      # output
+loginctl enable-linger "$USER"               # keep user timers running without an open session (WSL itself must be running)
+```
+
+Turn it off with `systemctl --user disable --now 'jobber-*.timer'`. Never commit `cron.env`.
+
 ## Setup
 
 ### 1. Install

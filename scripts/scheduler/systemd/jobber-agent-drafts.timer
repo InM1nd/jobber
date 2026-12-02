@@ -1,0 +1,11 @@
+[Unit]
+Description=Jobber: daily cover-letter drafts and interview prep
+
+[Timer]
+OnCalendar=*-*-* 08:40:00 Europe/Vienna
+Unit=jobber-cron@agent-drafts.service
+Persistent=false
+RandomizedDelaySec=60
+
+[Install]
+WantedBy=timers.target
