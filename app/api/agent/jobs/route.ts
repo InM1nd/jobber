@@ -45,6 +45,7 @@ export async function GET(request: Request) {
  * pool (deduped by link, then company + title + place) and queued for the owner's scoring; it shows up
  * in Matches, not in the tracker. Send title + company + description when you have them: no page fetch,
  * no AI extraction. One scoring request runs right away unless score: false.
+ * A single item answers {jobId, matchId, score, duplicateOf?, skipped?} at the top level, plus the summary.
  */
 export async function POST(request: Request) {
   const denied = checkAgentAuth(request);
@@ -102,7 +103,16 @@ export async function POST(request: Request) {
   if (single) {
     const r = results[0];
     if ('error' in r) return NextResponse.json({ error: r.error, retry: r.retry ?? false }, { status: r.retry ? 503 : 400 });
-    return NextResponse.json({ ...summary, job: r }, { status: r.status === 'created' ? 201 : 200 });
+    // Top level, like "Add job by link": the score after this request's scoring (null while queued or skipped).
+    const now = await getPrisma().jobMatch.findUnique({ where: { id: r.matchId }, select: { score: true, filtered: true, redFlags: true } });
+    const top = {
+      jobId: r.jobId,
+      matchId: r.matchId,
+      score: now && !now.filtered ? now.score : null,
+      ...(now?.filtered && !now.redFlags.includes(QUEUED_FLAG) ? { skipped: now.redFlags[0] ?? 'Filtered' } : {}),
+      ...(r.status === 'duplicate' ? { duplicateOf: r.jobId } : {}),
+    };
+    return NextResponse.json({ ...top, ...summary, job: { ...r, score: top.score } }, { status: r.status === 'created' ? 201 : 200 });
   }
   return NextResponse.json({ ...summary, results });
 }
