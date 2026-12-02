@@ -14,6 +14,7 @@ import { connection } from 'next/server';
 import { countSkipped, getMatch, getMatches, getProfile, getSkipped, isOwner, requireUser, skippedReasons } from '@/lib/data/service';
 import { claudeConnectorOn, claudeLetterUrl } from '@/lib/agent/handoff';
 import { isDemoMode } from '@/lib/demo/mode';
+import { claudeFor } from '@/lib/ai/claude';
 import { MatchDetail } from '@/components/app/match-detail';
 import { getPrisma } from '@/lib/db/prisma';
 import { countDeck } from '@/lib/tracker/deck';
@@ -149,7 +150,7 @@ export default async function MatchesPage({ searchParams }: { searchParams: Prom
     </div>
     {selected && (
       <aside className="sticky top-6 hidden max-h-[calc(100vh-48px)] space-y-6 overflow-y-auto rounded-[var(--radius-card)] border border-line bg-surface p-5 xl:block" aria-label="Selected match">
-        <MatchDetail match={selectedFull || selected} profile={profile} cvs={cvs} claudeUrl={claudeOk ? claudeLetterUrl(selected.id, `${selected.job.title} at ${selected.job.company}`) : null} />
+        <MatchDetail match={selectedFull || selected} profile={profile} cvs={cvs} claudeUrl={claudeOk ? claudeLetterUrl(selected.id, `${selected.job.title} at ${selected.job.company}`) : null} research={!demo && (await claudeFor(user.id))} />
       </aside>
     )}
     </div>
