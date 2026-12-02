@@ -116,6 +116,9 @@ or `POST /api/mcp` with Bearer Claude key. OPTIONS → 204 with CORS. GET/HEAD/D
   20 h + monthly guard, scrapers `SCRAPER_FRESH_HOURS`. fetch-jobs, match-jobs, owner-score and discovery hold a CronJob lock, so overlapping
   calls skip; agent letters run once per UTC day (`takeDailyRun`). `lib/jobs/schedule.test.ts`.
 - V33. MCP `list_matches` never writes: tracker matching is in memory (`dropTracked`); owner-score links applications.
+- V34. Owner-only extra sources: DEVjobs.at technology pages (robots.txt allows path pages) and 'careers' sources from
+  `lib/companies/careers-pages.json`, read at most once a day each through `safeFetchText`; careers pages never close jobs.
+  `lib/scrapers/scrapers.test.ts`, `lib/sources/careers.test.ts`.
 
 ## §T Tasks
 
@@ -146,6 +149,11 @@ or `POST /api/mcp` with Bearer Claude key. OPTIONS → 204 with CORS. GET/HEAD/D
 | T23 | x | UX and visual pass across all screens | ec587bd … d931b7d |
 | T24 | > | `AGENTS.md` and `SPEC.md` for coding agents | branch `docs/agents-spec` |
 | T25 |  | End the temporary `SCRAPER_ALLOW_ALL` and go back to the allowlist | `lib/scrapers/index.ts`, 43f03ea |
+| T26 | > | Match hygiene: tracker by meaning, cross-board dedupe, years cap, JSearch rotation, digest after scoring | branch `feat/match-hygiene` |
+| T27 | > | Claude for the owner (and own Anthropic keys), owner-score cron, job facts | branches `feat/claude-owner`, `feat/coverage` |
+| T28 | > | Search expansion: agent job answers, discovery, karriere.at home office, DEVjobs.at, careers pages | `feat/search-expansion`, `feat/coverage` |
+| T29 | > | Conversion: company brief, interview prep | `feat/conversion` |
+| T30 | > | Local scheduler (systemd user timers), per-run fetch threshold, cron locks | `feat/coverage` |
 
 ## §B Bug log
 
