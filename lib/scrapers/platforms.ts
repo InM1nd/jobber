@@ -46,6 +46,55 @@ function mainText(html: string, selectors: string[]) {
   return pageText(html, selectors);
 }
 
+/** DEVjobs.at has pages per technology only (no role or city pages): the keyword's technology, else JavaScript. */
+export function devjobsTech(keyword: string) {
+  const k = keyword.toLowerCase();
+  if (/react|next/.test(k)) return 'react';
+  if (/typescript|\bts\b/.test(k)) return 'typescript';
+  if (/python/.test(k)) return 'python';
+  if (/java\b/.test(k)) return 'java';
+  return 'javascript';
+}
+
+/** "Ab 80k €", "50k - 70k €", "60.000 €" → yearly EUR. */
+export function devjobsSalary(text: string): { min?: number; max?: number } {
+  const nums = [...text.matchAll(/(\d{1,3}(?:[.,]\d{3})*|\d+)\s*(k)?/gi)].map((m) => Number(m[1].replace(/[.,]/g, '')) * (m[2] ? 1000 : 1)).filter((n) => n >= 10_000 && n < 500_000);
+  if (!nums.length || !/€|eur/i.test(text)) return {};
+  return { min: nums[0], max: nums[1] };
+}
+
+export function parseDevjobs(html: string): RawJob[] {
+  const $ = cheerio.load(html);
+  return $('a[data-cy="jobSearchResultLink"]')
+    .map((_, e) => {
+      const a = $(e);
+      const href = a.attr('href') || '';
+      const id = href.match(/\/job\/([0-9a-f]{16,})/)?.[1];
+      if (!id) return null;
+      const card = a.closest('[data-slot="list-item"], li, article').length ? a.closest('[data-slot="list-item"], li, article') : a.parent().parent().parent();
+      const meta = card.find('[data-slot="list-item-meta"]').first();
+      const company = meta.find('[data-slot="text"]').first().text().trim();
+      const place = meta.clone().children().remove().end().text().replace(/·/g, '').trim();
+      const facts = card.find('[data-slot="fact-line"] li').map((_, li) => $(li).text().trim()).get().filter(Boolean);
+      const pay = devjobsSalary(facts.find((f) => /€/.test(f)) || '');
+      const blurb = card.find('[data-slot="stack"] p').first().text().replace(/\s+/g, ' ').trim();
+      return {
+        externalId: `devjobs:${id}`,
+        company: company || 'Unknown',
+        title: a.text().trim(),
+        location: place,
+        remote: facts.some(remoteish),
+        description: [facts.join(' · '), blurb].filter(Boolean).join('\n'),
+        salaryMin: pay.min,
+        salaryMax: pay.max,
+        currency: pay.min ? 'EUR' : undefined,
+        url: `https://devjobs.at/job/${id}`,
+      } satisfies RawJob;
+    })
+    .get()
+    .filter(Boolean) as RawJob[];
+}
+
 export const PLATFORMS: Platform[] = [
   {
     id: 'karriere',
@@ -145,6 +194,18 @@ export const PLATFORMS: Platform[] = [
     },
     detail: (html) => mainText(html, ['[class*="JobDetail"]', 'article', 'main']),
   },
+  {
+    id: 'devjobs',
+    name: 'DEVjobs.at',
+    status: 'enabled',
+    note: 'robots.txt (checked 2026-12-02) allows path pages for *, disallows /api/ and /jobs/search?. Technology pages (/jobs/react) list Austria-wide cards; job pages carry JobPosting JSON-LD.',
+    searchUrl: (k) => `https://devjobs.at/jobs/${devjobsTech(k)}`,
+    parseList: parseDevjobs,
+    detail: (html) => mainText(html, ['main', 'article']),
+  },
+  // Checked 2026-12-02 and left out: WeAreDevelopers (Vienna listings are mostly /jobs/ext re-posts whose apply
+  // button goes to careerjet, no JSON-LD: duplicates of JSearch/karriere.at with aggregator links) and hokify.at
+  // (allowed by robots.txt, but about 6 web-developer ads Austria-wide; mostly non-tech roles).
   { id: 'ams', name: 'AMS alle jobs / eJob-Room', status: 'robots', note: 'jobs.ams.at robots.txt disallows /public/emps/ for all bots except LinkedInBot; www.ams.at disallows /arbeitssuchende/suche. Search API also needs login.' },
   { id: 'willhaben', name: 'willhaben Jobs', status: 'robots', note: 'robots.txt disallows /jobs/suche?* and /jobs/webapi/ — no allowed search path.' },
   { id: 'indeed', name: 'Indeed AT', status: 'blocked', note: 'Search returns HTTP 403 with a captcha for non-browser clients.' },

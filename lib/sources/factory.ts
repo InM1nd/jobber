@@ -1,3 +1,4 @@
+import { CareersPageSource } from './careers';
 import { JobSource, JobSourceConfig, RawJob } from './types';
 import { GreenhouseSource } from './greenhouse';
 import { AshbySource } from './ashby';
@@ -41,6 +42,7 @@ export const SUPPORTED_SOURCE_TYPES = [
   'join',
   'hackernews',
   'jsearch',
+  'careers',
 ] as const;
 
 export function isSupportedSourceType(type: string): boolean {
@@ -97,6 +99,8 @@ export function createJobSource(config: JobSourceConfig): JobSource {
     case 'bamboohr':
     case 'workday':
       return new MoreSource(config);
+    case 'careers':
+      return new CareersPageSource(config);
     default:
       return new UnsupportedSource();
   }

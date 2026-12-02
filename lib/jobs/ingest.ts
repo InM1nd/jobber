@@ -62,6 +62,8 @@ export async function ingestSource(source: DbSource, maxJobs = 80): Promise<numb
   if (source.sourceType === 'manual' || source.sourceType === 'agent') return 0;
   // JSearch costs the user's monthly requests: once a day is plenty.
   if (source.sourceType === 'jsearch' && source.lastFetchedAt && Date.now() - source.lastFetchedAt.getTime() < JSEARCH_FRESH_MS) return 0;
+  // A company's own careers page: one request a day is polite and enough.
+  if (source.sourceType === 'careers' && source.lastFetchedAt && Date.now() - source.lastFetchedAt.getTime() < JSEARCH_FRESH_MS) return 0;
   try {
     const all = await fetchJobsFromSource({
       company: source.company,
