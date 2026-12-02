@@ -67,6 +67,9 @@ export function MatchRow({ match, now, place = {}, href, selected, compact }: { 
           {match.coverLetter && match.aiMeta?.letter?.cause === 'agent' && (
             <span className="shrink-0 rounded-[4px] bg-surface-2 px-1.5 py-px text-[13px] font-medium text-muted">Letter ready</span>
           )}
+          {match.trackerNote && (
+            <span className="shrink-0 rounded-[4px] bg-surface-2 px-1.5 py-px text-[13px] font-medium text-muted">{match.trackerNote}</span>
+          )}
         </div>
         <p className="mt-0.5 truncate text-[14px] text-muted">
           {match.job.company}

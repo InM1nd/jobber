@@ -5,8 +5,16 @@
       "schedule": "0 8 * * *"
     },
     {
+      "path": "/api/cron/owner-score",
+      "schedule": "10 8 * * *"
+    },
+    {
       "path": "/api/cron/fetch-jobs?slot=2",
       "schedule": "0 14 * * *"
+    },
+    {
+      "path": "/api/cron/owner-score?slot=2",
+      "schedule": "10 14 * * *"
     },
     {
       "path": "/api/cron/match-jobs",
@@ -23,6 +31,10 @@
     {
       "path": "/api/cron/follow-ups",
       "schedule": "0 10 * * *"
+    },
+    {
+      "path": "/api/cron/discover-companies",
+      "schedule": "0 6 * * *"
     }
   ],
   "regions": [

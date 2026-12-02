@@ -1,0 +1,11 @@
+[Unit]
+Description=Jobber: fetch sources every 3 h, 07-22 Vienna time
+
+[Timer]
+OnCalendar=*-*-* 07,10,13,16,19,22:00:00 Europe/Vienna
+Unit=jobber-cron@fetch.service
+Persistent=false
+RandomizedDelaySec=60
+
+[Install]
+WantedBy=timers.target

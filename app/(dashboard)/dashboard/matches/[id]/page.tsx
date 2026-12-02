@@ -8,6 +8,7 @@ import { claudeConnectorOn, claudeLetterUrl } from '@/lib/agent/handoff';
 import { MatchDetail } from '@/components/app/match-detail';
 import { getPrisma } from '@/lib/db/prisma';
 import { isDemoMode } from '@/lib/demo/mode';
+import { claudeFor } from '@/lib/ai/claude';
 
 export const instant = false;
 
@@ -32,7 +33,7 @@ export default async function MatchDetailPage({ params }: { params: Promise<{ id
       <Link href="/dashboard/matches" className="-ml-1 inline-flex min-h-11 items-center gap-0.5 text-[13px] font-medium text-muted hover:text-fg">
         <ChevronLeft className="size-4" /> Matches
       </Link>
-      <MatchDetail match={match} profile={profile} cvs={cvs} claudeUrl={claudeUrl} />
+      <MatchDetail match={match} profile={profile} cvs={cvs} claudeUrl={claudeUrl} research={!isDemoMode() && (await claudeFor(user.id))} />
     </div>
   );
 }

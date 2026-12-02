@@ -1,0 +1,11 @@
+[Unit]
+Description=Jobber: owner scoring on Claude, 10 min after each fetch
+
+[Timer]
+OnCalendar=*-*-* 07,10,13,16,19,22:10:00 Europe/Vienna
+Unit=jobber-cron@owner-score.service
+Persistent=false
+RandomizedDelaySec=60
+
+[Install]
+WantedBy=timers.target

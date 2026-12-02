@@ -1,5 +1,5 @@
 {
- "verifiedAt": "2026-10-11",
+ "verifiedAt": "2026-12-02",
  "companies": [
   {
    "name": "Accor",
@@ -11,15 +11,22 @@
    ],
    "jobs": 100,
    "countries": [
-    "United States",
     "France",
-    "United Kingdom"
+    "United Kingdom",
+    "United States",
+    "Germany",
+    "Australia",
+    "Switzerland"
    ],
    "cities": [
-    "Paris",
-    "New York",
     "London",
-    "Chicago"
+    "Lyon",
+    "Paris",
+    "Sydney",
+    "Boston",
+    "San Francisco",
+    "New York",
+    "ZÜRich"
    ],
    "remoteShare": 0
   },
@@ -54,7 +61,7 @@
     "java",
     "python"
    ],
-   "jobs": 237,
+   "jobs": 247,
    "countries": [
     "United States",
     "Netherlands",
@@ -68,10 +75,10 @@
     "San Francisco",
     "Chicago",
     "New York",
-    "Berlin",
     "London",
     "Tokyo",
-    "Bengaluru"
+    "Berlin",
+    "Stockholm"
    ],
    "remoteShare": 0
   },
@@ -84,20 +91,20 @@
     "python",
     "react"
    ],
-   "jobs": 203,
+   "jobs": 218,
    "countries": [
     "Canada",
-    "United Kingdom",
-    "Spain",
-    "Poland",
     "United States",
-    "Australia"
+    "Poland",
+    "United Kingdom",
+    "Spain"
    ],
    "cities": [
     "San Francisco",
-    "New York"
+    "New York",
+    "London"
    ],
-   "remoteShare": 0.97
+   "remoteShare": 0.96
   },
   {
    "name": "Agicap",
@@ -107,23 +114,21 @@
    "tags": [
     "fintech"
    ],
-   "jobs": 24,
+   "jobs": 22,
    "countries": [
-    "France",
     "Germany",
+    "France",
     "Italy",
-    "United States",
-    "Portugal",
-    "Spain"
+    "Spain",
+    "United States"
    ],
    "cities": [
-    "Lyon",
-    "Milan",
     "Berlin",
+    "Lyon",
     "DÜSseldorf",
-    "Austin",
-    "Lisbon",
-    "Barcelona"
+    "Milan",
+    "Barcelona",
+    "Austin"
    ],
    "remoteShare": 0
   },
@@ -137,26 +142,26 @@
     "react",
     "java"
    ],
-   "jobs": 161,
+   "jobs": 188,
    "countries": [
     "United States",
-    "Canada",
-    "Japan",
-    "India",
+    "France",
     "United Kingdom",
-    "Ireland"
+    "Spain",
+    "India",
+    "Canada"
    ],
    "cities": [
     "San Francisco",
-    "Tokyo",
+    "Paris",
     "London",
-    "Bangalore",
-    "Milan",
-    "Sydney",
-    "Dublin",
-    "Berlin"
+    "Barcelona",
+    "Tokyo",
+    "Berlin",
+    "Toronto",
+    "Dublin"
    ],
-   "remoteShare": 0.13
+   "remoteShare": 0.1
   },
   {
    "name": "Airtable",
@@ -168,13 +173,11 @@
     "typescript",
     "react"
    ],
-   "jobs": 4,
+   "jobs": 8,
    "countries": [
-    "United Kingdom",
-    "United States"
+    "United Kingdom"
    ],
    "cities": [
-    "Austin",
     "London"
    ],
    "remoteShare": 0.5
@@ -189,22 +192,21 @@
     "go",
     "react"
    ],
-   "jobs": 38,
+   "jobs": 27,
    "countries": [
     "France",
     "United Kingdom",
-    "Australia",
     "United States",
     "Netherlands",
-    "Germany"
+    "Germany",
+    "Australia"
    ],
    "cities": [
     "Paris",
     "London",
-    "Sydney",
     "New York"
    ],
-   "remoteShare": 0.18
+   "remoteShare": 0.15
   },
   {
    "name": "Anthropic",
@@ -215,26 +217,47 @@
     "ai",
     "python"
    ],
-   "jobs": 645,
+   "jobs": 644,
    "countries": [
     "United States",
     "United Kingdom",
+    "Australia",
     "Japan",
     "Germany",
-    "Australia",
-    "Singapore"
+    "France"
    ],
    "cities": [
     "San Francisco",
     "New York",
     "Seattle",
     "London",
-    "Tokyo",
-    "Munich",
     "Sydney",
-    "Boston"
+    "Boston",
+    "Tokyo",
+    "Munich"
    ],
    "remoteShare": 0.09
+  },
+  {
+   "name": "Anyline",
+   "ats": "personio",
+   "slug": "anyline-gmbh",
+   "industry": "Software & AI",
+   "tags": [
+    "computer-vision",
+    "ai",
+    "mobile",
+    "vienna",
+    "austria"
+   ],
+   "jobs": 2,
+   "countries": [
+    "Austria"
+   ],
+   "cities": [
+    "Vienna"
+   ],
+   "remoteShare": 0.5
   },
   {
    "name": "Asana",
@@ -245,26 +268,26 @@
     "typescript",
     "react"
    ],
-   "jobs": 102,
+   "jobs": 104,
    "countries": [
     "United States",
     "Poland",
     "Japan",
-    "Ireland",
     "Germany",
-    "United Kingdom"
+    "Ireland",
+    "Australia"
    ],
    "cities": [
-    "San Francisco",
     "Warsaw",
-    "New York",
+    "San Francisco",
     "Chicago",
+    "New York",
     "Tokyo",
-    "Dublin",
     "Munich",
-    "London"
+    "Dublin",
+    "Sydney"
    ],
-   "remoteShare": 0.04
+   "remoteShare": 0.03
   },
   {
    "name": "AstraZeneca",
@@ -290,35 +313,68 @@
     "typescript",
     "react"
    ],
-   "jobs": 36,
+   "jobs": 22,
    "countries": [
     "United Kingdom",
     "United States",
-    "Poland",
-    "Australia"
+    "Poland"
    ],
    "cities": [
     "London",
     "New York",
     "San Francisco"
    ],
-   "remoteShare": 0.97
+   "remoteShare": 0.95
   },
   {
-   "name": "Automattic",
+   "name": "AutoScout24 Austria",
    "ats": "greenhouse",
-   "slug": "automatticcareers",
-   "industry": "Software & AI",
+   "slug": "autoscout24",
+   "industry": "Retail & e-commerce",
    "tags": [
-    "wordpress",
-    "php",
-    "react",
-    "remote"
+    "classifieds",
+    "automotive",
+    "vienna",
+    "austria"
    ],
-   "jobs": 13,
-   "countries": [],
-   "cities": [],
-   "remoteShare": 1
+   "jobs": 33,
+   "countries": [
+    "Germany",
+    "Canada",
+    "Netherlands",
+    "Italy",
+    "Austria"
+   ],
+   "cities": [
+    "Munich",
+    "Berlin",
+    "Toronto",
+    "Amsterdam",
+    "Milan",
+    "DÜSseldorf",
+    "Vienna"
+   ],
+   "remoteShare": 0
+  },
+  {
+   "name": "Bergfex",
+   "ats": "recruitee",
+   "slug": "bergfex",
+   "industry": "Travel",
+   "tags": [
+    "outdoor",
+    "mobile",
+    "graz",
+    "austria"
+   ],
+   "jobs": 1,
+   "countries": [
+    "Austria"
+   ],
+   "cities": [
+    "Graz"
+   ],
+   "remoteShare": 0
   },
   {
    "name": "Bitpanda",
@@ -332,20 +388,41 @@
     "go",
     "kotlin"
    ],
-   "jobs": 27,
+   "jobs": 39,
    "countries": [
     "Austria",
     "Spain",
+    "Romania",
     "Germany",
-    "Romania"
+    "Poland"
    ],
    "cities": [
     "Vienna",
     "Barcelona",
+    "Bucharest",
     "Berlin",
-    "Bucharest"
+    "KrakÓW"
    ],
    "remoteShare": 0
+  },
+  {
+   "name": "bluecode",
+   "ats": "personio",
+   "slug": "bluecode",
+   "industry": "Finance",
+   "tags": [
+    "payments",
+    "mobile",
+    "vienna",
+    "austria"
+   ],
+   "jobs": 4,
+   "countries": [
+    "Austria",
+    "Germany"
+   ],
+   "cities": [],
+   "remoteShare": 0.5
   },
   {
    "name": "Blueground",
@@ -355,18 +432,18 @@
    "tags": [
     "realestate"
    ],
-   "jobs": 9,
+   "jobs": 3,
    "countries": [
-    "Greece",
     "United States",
-    "Austria"
+    "Austria",
+    "Greece"
    ],
    "cities": [
-    "Athens",
     "New York",
-    "Vienna"
+    "Vienna",
+    "Athens"
    ],
-   "remoteShare": 0.11
+   "remoteShare": 0
   },
   {
    "name": "Bosch",
@@ -382,15 +459,18 @@
    "countries": [
     "India",
     "Germany",
-    "Spain"
+    "United States",
+    "Hungary"
    ],
    "cities": [
     "Bangalore",
     "Bengaluru",
-    "Stuttgart",
-    "Madrid"
+    "San Francisco",
+    "Munich",
+    "Budapest",
+    "Stuttgart"
    ],
-   "remoteShare": 0.02
+   "remoteShare": 0.01
   },
   {
    "name": "Brex",
@@ -401,7 +481,7 @@
     "kotlin",
     "react"
    ],
-   "jobs": 277,
+   "jobs": 274,
    "countries": [
     "United States",
     "Canada"
@@ -422,16 +502,18 @@
     "fintech",
     "java"
    ],
-   "jobs": 19,
+   "jobs": 15,
    "countries": [
     "Netherlands",
+    "France",
     "Belgium"
    ],
    "cities": [
     "Amsterdam",
+    "Paris",
     "Brussels"
    ],
-   "remoteShare": 0
+   "remoteShare": 0.07
   },
   {
    "name": "Canonical",
@@ -444,18 +526,16 @@
     "go",
     "remote"
    ],
-   "jobs": 311,
+   "jobs": 318,
    "countries": [
     "United Kingdom",
-    "Canada",
-    "Japan"
+    "Canada"
    ],
    "cities": [
     "London",
-    "Toronto",
-    "Tokyo"
+    "Toronto"
    ],
-   "remoteShare": 0.31
+   "remoteShare": 0.3
   },
   {
    "name": "Celonis",
@@ -467,26 +547,47 @@
     "java",
     "angular"
    ],
-   "jobs": 226,
+   "jobs": 254,
    "countries": [
     "Germany",
-    "India",
     "Spain",
-    "United States",
+    "India",
+    "France",
     "United Kingdom",
-    "Netherlands"
+    "United States"
    ],
    "cities": [
     "Munich",
-    "New York",
-    "Bangalore",
     "Madrid",
+    "Bangalore",
+    "New York",
+    "Paris",
     "London",
     "Amsterdam",
-    "Stockholm",
     "Copenhagen"
    ],
-   "remoteShare": 0.06
+   "remoteShare": 0.08
+  },
+  {
+   "name": "Celum",
+   "ats": "recruitee",
+   "slug": "celumgmbh",
+   "industry": "Software & AI",
+   "tags": [
+    "dam",
+    "saas",
+    "linz",
+    "austria"
+   ],
+   "jobs": 3,
+   "countries": [
+    "Austria"
+   ],
+   "cities": [
+    "Linz",
+    "Vienna"
+   ],
+   "remoteShare": 0
   },
   {
    "name": "Chevron",
@@ -498,16 +599,13 @@
    ],
    "jobs": 20,
    "countries": [
-    "United States",
     "India",
-    "Spain",
-    "United Kingdom"
+    "United States",
+    "Belgium"
    ],
    "cities": [
     "Bengaluru",
-    "Barcelona",
-    "Bangalore",
-    "London"
+    "Seattle"
    ],
    "remoteShare": 0
   },
@@ -543,20 +641,15 @@
     "rust",
     "typescript"
    ],
-   "jobs": 424,
+   "jobs": 551,
    "countries": [
     "Japan",
-    "Portugal",
-    "United States",
-    "Singapore",
-    "India"
+    "Singapore"
    ],
    "cities": [
-    "Tokyo",
-    "Lisbon",
-    "Austin"
+    "Tokyo"
    ],
-   "remoteShare": 0.01
+   "remoteShare": 0
   },
   {
    "name": "Coinbase",
@@ -568,22 +661,22 @@
     "go",
     "react"
    ],
-   "jobs": 222,
+   "jobs": 257,
    "countries": [
     "United States",
     "United Kingdom",
+    "Ireland",
     "India",
     "Canada",
-    "Singapore",
-    "Ireland"
+    "Singapore"
    ],
    "cities": [
     "New York",
     "San Francisco",
-    "Bangalore",
-    "London"
+    "London",
+    "Dublin"
    ],
-   "remoteShare": 0.83
+   "remoteShare": 0.82
   },
   {
    "name": "Contentful",
@@ -596,19 +689,24 @@
     "react",
     "node"
    ],
-   "jobs": 19,
+   "jobs": 48,
    "countries": [
-    "United Kingdom",
     "United States",
-    "Australia",
-    "Germany"
+    "United Kingdom",
+    "Germany",
+    "France",
+    "Ireland",
+    "Netherlands"
    ],
    "cities": [
     "London",
-    "Sydney",
+    "New York",
     "San Francisco",
+    "Paris",
+    "Austin",
+    "Munich",
     "Chicago",
-    "Berlin"
+    "Dublin"
    ],
    "remoteShare": 0
   },
@@ -622,44 +720,32 @@
    ],
    "jobs": 100,
    "countries": [
-    "Austria",
-    "Japan",
-    "India"
+    "Austria"
    ],
    "cities": [
-    "Vienna",
-    "Tokyo",
-    "Bengaluru",
     "Graz"
    ],
-   "remoteShare": 0.02
+   "remoteShare": 0.13
   },
   {
-   "name": "Cursor (Anysphere)",
-   "ats": "ashby",
-   "slug": "cursor",
+   "name": "Cyan Digital Security",
+   "ats": "personio",
+   "slug": "cyan",
    "industry": "Software & AI",
    "tags": [
-    "ai",
-    "typescript"
+    "security",
+    "telco",
+    "vienna",
+    "austria"
    ],
-   "jobs": 137,
+   "jobs": 6,
    "countries": [
-    "United States",
-    "Singapore",
-    "Australia",
-    "United Kingdom",
-    "Japan",
-    "India"
+    "Austria"
    ],
    "cities": [
-    "San Francisco",
-    "New York",
-    "London",
-    "Bengaluru",
-    "Austin"
+    "Vienna"
    ],
-   "remoteShare": 0.42
+   "remoteShare": 0
   },
   {
    "name": "Databricks",
@@ -670,26 +756,26 @@
     "scala",
     "python"
    ],
-   "jobs": 892,
+   "jobs": 881,
    "countries": [
     "United States",
     "India",
     "United Kingdom",
+    "Germany",
     "Japan",
-    "Netherlands",
-    "Germany"
+    "Netherlands"
    ],
    "cities": [
     "San Francisco",
-    "Bengaluru",
     "New York",
+    "Bengaluru",
     "Seattle",
     "London",
     "Tokyo",
     "Amsterdam",
-    "Chicago"
+    "Munich"
    ],
-   "remoteShare": 0.08
+   "remoteShare": 0.09
   },
   {
    "name": "Datadog",
@@ -702,26 +788,26 @@
     "python",
     "react"
    ],
-   "jobs": 435,
+   "jobs": 388,
    "countries": [
     "United States",
-    "France",
     "Japan",
+    "France",
     "Ireland",
-    "United Kingdom",
-    "Netherlands"
+    "Netherlands",
+    "United Kingdom"
    ],
    "cities": [
     "New York",
     "Boston",
-    "Paris",
     "Tokyo",
     "San Francisco",
+    "Paris",
     "Dublin",
     "Amsterdam",
     "London"
    ],
-   "remoteShare": 0.13
+   "remoteShare": 0.15
   },
   {
    "name": "Dataiku",
@@ -739,17 +825,17 @@
     "France",
     "United Kingdom",
     "Japan",
-    "Germany",
-    "Netherlands"
+    "Spain"
    ],
    "cities": [
-    "London",
-    "Tokyo",
     "New York",
     "Paris",
+    "San Francisco",
+    "London",
+    "Tokyo",
     "Chicago"
    ],
-   "remoteShare": 0.59
+   "remoteShare": 0.53
   },
   {
    "name": "DeepL",
@@ -761,20 +847,20 @@
     "python",
     "typescript"
    ],
-   "jobs": 7,
+   "jobs": 10,
    "countries": [
     "United Kingdom",
-    "Austria",
     "United States",
-    "Germany"
+    "Germany",
+    "Japan"
    ],
    "cities": [
     "London",
-    "Vienna",
     "Austin",
-    "Munich"
+    "Munich",
+    "Tokyo"
    ],
-   "remoteShare": 0.43
+   "remoteShare": 0.9
   },
   {
    "name": "Deliveroo",
@@ -785,26 +871,26 @@
     "python",
     "go"
    ],
-   "jobs": 200,
+   "jobs": 202,
    "countries": [
     "United Kingdom",
     "Italy",
     "France",
-    "Ireland",
+    "India",
     "Belgium",
-    "India"
+    "Ireland"
    ],
    "cities": [
     "London",
     "Manchester",
-    "Paris",
     "Milan",
+    "Paris",
     "Rome",
     "Dublin",
     "Edinburgh",
     "Brussels"
    ],
-   "remoteShare": 0.01
+   "remoteShare": 0
   },
   {
    "name": "Delivery Hero (SR)",
@@ -819,23 +905,23 @@
    "jobs": 100,
    "countries": [
     "Spain",
-    "Hungary",
-    "Greece",
-    "Singapore",
     "Germany",
-    "Romania"
+    "Greece",
+    "Romania",
+    "Singapore",
+    "Hungary"
    ],
    "cities": [
     "Barcelona",
-    "Budapest",
-    "Athens",
     "Berlin",
-    "Madrid",
+    "Athens",
     "Bucharest",
+    "Budapest",
+    "Madrid",
     "Milan",
-    "Warsaw"
+    "Vienna"
    ],
-   "remoteShare": 0.01
+   "remoteShare": 0
   },
   {
    "name": "Discord",
@@ -848,17 +934,17 @@
     "python",
     "react"
    ],
-   "jobs": 49,
+   "jobs": 31,
    "countries": [
     "United States",
     "Portugal"
    ],
    "cities": [
     "San Francisco",
-    "Seattle",
+    "New York",
     "Lisbon"
    ],
-   "remoteShare": 0.18
+   "remoteShare": 0.32
   },
   {
    "name": "Docker",
@@ -871,7 +957,7 @@
     "typescript",
     "remote"
    ],
-   "jobs": 62,
+   "jobs": 43,
    "countries": [
     "United States",
     "Canada",
@@ -883,32 +969,7 @@
     "San Francisco",
     "London"
    ],
-   "remoteShare": 0.97
-  },
-  {
-   "name": "Doctolib",
-   "ats": "greenhouse",
-   "slug": "doctolib",
-   "industry": "Healthcare",
-   "tags": [
-    "health",
-    "ruby",
-    "react"
-   ],
-   "jobs": 151,
-   "countries": [
-    "France",
-    "Germany",
-    "Italy"
-   ],
-   "cities": [
-    "Paris",
-    "Berlin",
-    "Milan",
-    "KÖLn",
-    "Munich"
-   ],
-   "remoteShare": 0
+   "remoteShare": 1
   },
   {
    "name": "Dropbox",
@@ -920,16 +981,18 @@
     "python",
     "react"
    ],
-   "jobs": 32,
+   "jobs": 62,
    "countries": [
     "Canada",
-    "Japan",
-    "United Kingdom",
-    "Ireland",
     "Poland",
-    "Australia"
+    "Australia",
+    "United States",
+    "Singapore",
+    "Ireland"
    ],
-   "cities": [],
+   "cities": [
+    "San Francisco"
+   ],
    "remoteShare": 1
   },
   {
@@ -942,19 +1005,44 @@
     "python",
     "react"
    ],
-   "jobs": 58,
+   "jobs": 55,
    "countries": [
     "United States",
     "Japan",
+    "India",
     "United Kingdom"
    ],
    "cities": [
     "New York",
     "Tokyo",
     "London",
-    "Seattle"
+    "Bangalore"
    ],
-   "remoteShare": 0.03
+   "remoteShare": 0
+  },
+  {
+   "name": "ecosio",
+   "ats": "greenhouse",
+   "slug": "ecosio",
+   "industry": "Software & AI",
+   "tags": [
+    "edi",
+    "b2b",
+    "saas",
+    "vienna",
+    "austria"
+   ],
+   "jobs": 4,
+   "countries": [
+    "Austria",
+    "Germany",
+    "United Kingdom",
+    "Spain",
+    "Portugal",
+    "Italy"
+   ],
+   "cities": [],
+   "remoteShare": 1
   },
   {
    "name": "Elastic",
@@ -967,24 +1055,24 @@
     "typescript",
     "remote"
    ],
-   "jobs": 409,
+   "jobs": 371,
    "countries": [
     "United States",
     "Spain",
+    "United Kingdom",
     "Canada",
     "India",
-    "Greece",
-    "United Kingdom"
+    "Greece"
    ],
    "cities": [
     "Bangalore",
-    "San Francisco",
-    "New York",
     "Barcelona",
+    "New York",
     "Tokyo",
-    "Austin",
-    "Toronto",
-    "London"
+    "San Francisco",
+    "Paris",
+    "Sydney",
+    "Austin"
    ],
    "remoteShare": 0
   },
@@ -1000,21 +1088,51 @@
     "react",
     "remote"
    ],
-   "jobs": 124,
+   "jobs": 102,
    "countries": [
     "United Kingdom",
     "United States",
+    "Poland",
+    "Japan",
     "Sweden",
-    "Germany",
-    "Singapore",
-    "India"
+    "Germany"
    ],
    "cities": [
-    "New York",
     "London",
-    "San Francisco"
+    "New York",
+    "San Francisco",
+    "Tokyo"
    ],
-   "remoteShare": 0.85
+   "remoteShare": 0.86
+  },
+  {
+   "name": "Entain (bwin Vienna)",
+   "ats": "smartrecruiters",
+   "slug": "entain",
+   "industry": "Software & AI",
+   "tags": [
+    "igaming",
+    "sports-betting",
+    "vienna",
+    "austria"
+   ],
+   "jobs": 100,
+   "countries": [
+    "United Kingdom",
+    "Canada",
+    "Ireland",
+    "Italy",
+    "Portugal"
+   ],
+   "cities": [
+    "London",
+    "Manchester",
+    "Toronto",
+    "Dublin",
+    "Rome",
+    "Lisbon"
+   ],
+   "remoteShare": 0
   },
   {
    "name": "Figma",
@@ -1027,26 +1145,77 @@
     "react",
     "c++"
    ],
-   "jobs": 150,
+   "jobs": 137,
    "countries": [
     "United States",
     "United Kingdom",
     "Germany",
-    "France",
     "Japan",
-    "Australia"
+    "France",
+    "India"
    ],
    "cities": [
-    "San Francisco",
     "New York",
+    "San Francisco",
     "London",
     "Berlin",
-    "Paris",
     "Tokyo",
-    "Sydney",
-    "Bengaluru"
+    "Paris",
+    "Bengaluru",
+    "Sydney"
    ],
    "remoteShare": 0
+  },
+  {
+   "name": "fiskaly",
+   "ats": "greenhouse",
+   "slug": "fiskaly",
+   "industry": "Software & AI",
+   "tags": [
+    "fintech",
+    "api",
+    "vienna",
+    "austria"
+   ],
+   "jobs": 13,
+   "countries": [
+    "Austria",
+    "Poland",
+    "Germany",
+    "Italy",
+    "Spain"
+   ],
+   "cities": [
+    "Vienna",
+    "Warsaw",
+    "Berlin",
+    "Milan",
+    "Madrid"
+   ],
+   "remoteShare": 0
+  },
+  {
+   "name": "Flinn",
+   "ats": "ashby",
+   "slug": "flinn",
+   "industry": "Healthcare",
+   "tags": [
+    "medtech",
+    "ai",
+    "regulatory",
+    "vienna",
+    "austria"
+   ],
+   "jobs": 8,
+   "countries": [
+    "Austria",
+    "Germany"
+   ],
+   "cities": [
+    "Vienna",
+    "Berlin"
+   ],
+   "remoteShare": 1
   },
   {
    "name": "Flix",
@@ -1058,58 +1227,47 @@
     "java",
     "react"
    ],
-   "jobs": 140,
+   "jobs": 176,
    "countries": [
     "Germany",
+    "Poland",
     "Portugal",
     "India",
-    "Poland",
     "United States",
     "Spain"
    ],
    "cities": [
     "Berlin",
+    "Warsaw",
     "Lisbon",
     "Bangalore",
-    "Warsaw",
     "Munich",
-    "New York",
+    "Hamburg",
     "Frankfurt",
-    "Hamburg"
+    "Cologne"
    ],
    "remoteShare": 0
   },
   {
-   "name": "GetYourGuide",
-   "ats": "greenhouse",
-   "slug": "getyourguide",
-   "industry": "Travel",
+   "name": "Gepardec",
+   "ats": "personio",
+   "slug": "gepardec",
+   "industry": "Software & AI",
    "tags": [
-    "travel",
-    "react",
-    "kotlin",
-    "scala"
+    "java",
+    "software-services",
+    "vienna",
+    "austria"
    ],
-   "jobs": 63,
+   "jobs": 3,
    "countries": [
-    "Germany",
-    "Switzerland",
-    "France",
-    "United States",
-    "Spain",
-    "United Kingdom"
+    "Austria"
    ],
    "cities": [
-    "Berlin",
-    "Zurich",
-    "Paris",
-    "San Francisco",
-    "Barcelona",
-    "London",
-    "Tokyo",
-    "Amsterdam"
+    "Vienna",
+    "Linz"
    ],
-   "remoteShare": 0
+   "remoteShare": 0.33
   },
   {
    "name": "GitLab",
@@ -1123,19 +1281,19 @@
     "vue",
     "remote"
    ],
-   "jobs": 221,
+   "jobs": 242,
    "countries": [
     "United States",
-    "Canada",
     "India",
+    "Canada",
     "United Kingdom",
     "Poland",
-    "Germany"
+    "Ireland"
    ],
    "cities": [
     "Bangalore"
    ],
-   "remoteShare": 0.89
+   "remoteShare": 0.92
   },
   {
    "name": "GoStudent",
@@ -1148,21 +1306,20 @@
     "node",
     "typescript"
    ],
-   "jobs": 26,
+   "jobs": 24,
    "countries": [
     "Austria",
     "Spain",
-    "Germany",
-    "Italy"
+    "Italy",
+    "Germany"
    ],
    "cities": [
     "Vienna",
-    "Milan",
     "Madrid",
-    "Berlin",
-    "Innsbruck"
+    "Milan",
+    "Berlin"
    ],
-   "remoteShare": 0.31
+   "remoteShare": 0.38
   },
   {
    "name": "Grafana Labs",
@@ -1176,17 +1333,66 @@
     "typescript",
     "remote"
    ],
-   "jobs": 106,
+   "jobs": 144,
    "countries": [
     "United States",
-    "Canada",
-    "Sweden",
-    "Spain",
     "Germany",
-    "United Kingdom"
+    "Canada",
+    "United Kingdom",
+    "Spain",
+    "Sweden"
    ],
    "cities": [],
    "remoteShare": 1
+  },
+  {
+   "name": "Gurkerl (Rohlik Group)",
+   "ats": "ashby",
+   "slug": "rohlik",
+   "industry": "Food & delivery",
+   "tags": [
+    "grocery",
+    "e-commerce",
+    "vienna",
+    "austria"
+   ],
+   "jobs": 82,
+   "countries": [
+    "Germany",
+    "Czechia",
+    "Austria",
+    "Hungary"
+   ],
+   "cities": [
+    "Prague",
+    "Frankfurt",
+    "Munich",
+    "Berlin",
+    "Vienna",
+    "Budapest",
+    "Brno"
+   ],
+   "remoteShare": 0.34
+  },
+  {
+   "name": "hello again",
+   "ats": "teamtailor",
+   "slug": "helloagain",
+   "industry": "Software & AI",
+   "tags": [
+    "loyalty",
+    "mobile",
+    "linz",
+    "austria"
+   ],
+   "jobs": 8,
+   "countries": [
+    "Austria"
+   ],
+   "cities": [
+    "Vienna"
+   ],
+   "remoteShare": 0
   },
   {
    "name": "HelloFresh",
@@ -1199,53 +1405,64 @@
     "go",
     "python"
    ],
-   "jobs": 415,
+   "jobs": 354,
    "countries": [
-    "Germany",
     "United States",
+    "Germany",
     "Canada",
+    "Netherlands",
     "United Kingdom",
-    "Poland",
-    "Netherlands"
+    "Australia"
    ],
    "cities": [
     "Berlin",
-    "Toronto",
     "New York",
-    "London",
+    "Toronto",
     "Amsterdam",
     "Sydney",
-    "Dublin",
-    "Paris"
+    "Paris",
+    "London",
+    "Dublin"
    ],
    "remoteShare": 0
   },
   {
-   "name": "Helsing",
-   "ats": "ashby",
-   "slug": "helsing",
-   "industry": "Industry & manufacturing",
+   "name": "Helu.io",
+   "ats": "personio",
+   "slug": "helu",
+   "industry": "Software & AI",
    "tags": [
-    "defence",
-    "ai"
+    "construction",
+    "fintech",
+    "vienna",
+    "austria"
    ],
-   "jobs": 159,
+   "jobs": 1,
    "countries": [
-    "Germany",
-    "United Kingdom",
-    "Spain",
-    "France",
-    "Sweden"
+    "Austria"
+   ],
+   "cities": [],
+   "remoteShare": 0
+  },
+  {
+   "name": "Herold Business Data",
+   "ats": "teamtailor",
+   "slug": "heroldat",
+   "industry": "Media",
+   "tags": [
+    "directory",
+    "marketing",
+    "moedling",
+    "austria"
+   ],
+   "jobs": 10,
+   "countries": [
+    "Austria"
    ],
    "cities": [
-    "Munich",
-    "Berlin",
-    "London",
-    "Barcelona",
-    "Paris",
-    "Stockholm"
+    "Vienna"
    ],
-   "remoteShare": 0.99
+   "remoteShare": 0
   },
   {
    "name": "Hokify",
@@ -1263,25 +1480,6 @@
    ],
    "cities": [
     "Vienna"
-   ],
-   "remoteShare": 0
-  },
-  {
-   "name": "Holidu",
-   "ats": "personio",
-   "slug": "holidu",
-   "industry": "Travel",
-   "tags": [
-    "travel",
-    "react"
-   ],
-   "jobs": 2,
-   "countries": [
-    "Greece",
-    "Italy"
-   ],
-   "cities": [
-    "Athens"
    ],
    "remoteShare": 0
   },
@@ -1311,16 +1509,58 @@
     "python",
     "remote"
    ],
-   "jobs": 6,
+   "jobs": 9,
    "countries": [
-    "France",
-    "United States"
+    "United States",
+    "France"
    ],
    "cities": [
-    "Paris",
-    "New York"
+    "New York",
+    "Paris"
    ],
    "remoteShare": 1
+  },
+  {
+   "name": "Hydrogrid",
+   "ats": "personio",
+   "slug": "hydrogrid",
+   "industry": "Energy",
+   "tags": [
+    "hydropower",
+    "ai",
+    "vienna",
+    "austria"
+   ],
+   "jobs": 1,
+   "countries": [
+    "Austria"
+   ],
+   "cities": [
+    "Vienna"
+   ],
+   "remoteShare": 0
+  },
+  {
+   "name": "ImmoScout24 Austria",
+   "ats": "greenhouse",
+   "slug": "immoscout24",
+   "industry": "Retail & e-commerce",
+   "tags": [
+    "proptech",
+    "classifieds",
+    "vienna",
+    "austria"
+   ],
+   "jobs": 20,
+   "countries": [
+    "Germany",
+    "Austria"
+   ],
+   "cities": [
+    "Berlin",
+    "Vienna"
+   ],
+   "remoteShare": 0
   },
   {
    "name": "Instabee",
@@ -1330,17 +1570,17 @@
    "tags": [
     "logistics"
    ],
-   "jobs": 56,
+   "jobs": 37,
    "countries": [
     "Sweden",
-    "Netherlands",
     "Finland",
+    "Netherlands",
     "Norway"
    ],
    "cities": [
     "Stockholm",
-    "Amsterdam",
     "Helsinki",
+    "Amsterdam",
     "Oslo"
    ],
    "remoteShare": 0
@@ -1354,7 +1594,7 @@
     "ruby",
     "react"
    ],
-   "jobs": 119,
+   "jobs": 93,
    "countries": [
     "United States",
     "Canada"
@@ -1363,7 +1603,25 @@
     "Boston",
     "Chicago"
    ],
-   "remoteShare": 0.96
+   "remoteShare": 0.97
+  },
+  {
+   "name": "Instahelp",
+   "ats": "recruitee",
+   "slug": "instahelp",
+   "industry": "Healthcare",
+   "tags": [
+    "mental-health",
+    "online",
+    "graz",
+    "austria"
+   ],
+   "jobs": 1,
+   "countries": [
+    "Austria"
+   ],
+   "cities": [],
+   "remoteShare": 1
   },
   {
    "name": "Intel",
@@ -1393,23 +1651,24 @@
     "ruby",
     "react"
    ],
-   "jobs": 106,
+   "jobs": 129,
    "countries": [
     "Ireland",
     "United States",
     "United Kingdom",
-    "Australia",
-    "Germany"
+    "Germany",
+    "Australia"
    ],
    "cities": [
     "Dublin",
     "London",
     "San Francisco",
     "Chicago",
-    "Sydney",
-    "Berlin"
+    "Berlin",
+    "New York",
+    "Sydney"
    ],
-   "remoteShare": 0.04
+   "remoteShare": 0.03
   },
   {
    "name": "Jobandtalent",
@@ -1419,16 +1678,65 @@
    "tags": [
     "hr"
    ],
-   "jobs": 29,
+   "jobs": 33,
    "countries": [
-    "United Kingdom",
     "Spain",
-    "Sweden"
+    "United Kingdom",
+    "Sweden",
+    "United States"
    ],
    "cities": [
     "Madrid",
     "Barcelona",
-    "Stockholm"
+    "Stockholm",
+    "Boston"
+   ],
+   "remoteShare": 0
+  },
+  {
+   "name": "Ketryx",
+   "ats": "greenhouse",
+   "slug": "ketryx",
+   "industry": "Healthcare",
+   "tags": [
+    "medtech",
+    "compliance",
+    "devtools",
+    "vienna",
+    "austria"
+   ],
+   "jobs": 25,
+   "countries": [
+    "United States",
+    "Austria"
+   ],
+   "cities": [
+    "Boston",
+    "Vienna"
+   ],
+   "remoteShare": 0
+  },
+  {
+   "name": "Kununu",
+   "ats": "greenhouse",
+   "slug": "kununu",
+   "industry": "HR & services",
+   "tags": [
+    "employer-reviews",
+    "platform",
+    "vienna",
+    "austria"
+   ],
+   "jobs": 9,
+   "countries": [
+    "Austria",
+    "Germany",
+    "Portugal"
+   ],
+   "cities": [
+    "Vienna",
+    "Hamburg",
+    "Porto"
    ],
    "remoteShare": 0
   },
@@ -1445,8 +1753,9 @@
    ],
    "jobs": 31,
    "countries": [
+    "Singapore",
     "United Kingdom",
-    "Singapore"
+    "Australia"
    ],
    "cities": [
     "London"
@@ -1463,24 +1772,24 @@
    ],
    "jobs": 100,
    "countries": [
+    "India",
     "United States",
     "Ireland",
-    "India",
-    "United Kingdom",
     "Singapore",
-    "Sweden"
+    "Canada",
+    "Australia"
    ],
    "cities": [
+    "Bengaluru",
     "Dublin",
     "New York",
-    "Bengaluru",
     "San Francisco",
     "Chicago",
-    "London",
-    "Stockholm",
-    "Berlin"
+    "Toronto",
+    "Sydney",
+    "Amsterdam"
    ],
-   "remoteShare": 0.04
+   "remoteShare": 0.02
   },
   {
    "name": "Lovable",
@@ -1492,7 +1801,7 @@
     "typescript",
     "react"
    ],
-   "jobs": 81,
+   "jobs": 77,
    "countries": [
     "Sweden",
     "United Kingdom",
@@ -1505,7 +1814,28 @@
     "Boston",
     "San Francisco"
    ],
-   "remoteShare": 0.07
+   "remoteShare": 0.1
+  },
+  {
+   "name": "Loxone",
+   "ats": "personio",
+   "slug": "loxone",
+   "industry": "Industry & manufacturing",
+   "tags": [
+    "smart-home",
+    "iot",
+    "linz",
+    "austria"
+   ],
+   "jobs": 6,
+   "countries": [
+    "Germany"
+   ],
+   "cities": [
+    "Munich",
+    "Berlin"
+   ],
+   "remoteShare": 0.17
   },
   {
    "name": "Lunar",
@@ -1515,7 +1845,7 @@
    "tags": [
     "fintech"
    ],
-   "jobs": 23,
+   "jobs": 24,
    "countries": [
     "Sweden"
    ],
@@ -1533,7 +1863,7 @@
     "python",
     "go"
    ],
-   "jobs": 187,
+   "jobs": 142,
    "countries": [
     "Canada",
     "United States"
@@ -1542,8 +1872,7 @@
     "Toronto",
     "San Francisco",
     "New York",
-    "Seattle",
-    "Boston"
+    "Seattle"
    ],
    "remoteShare": 0.01
   },
@@ -1571,6 +1900,28 @@
    "remoteShare": 0
   },
   {
+   "name": "Merkur Versicherung",
+   "ats": "recruitee",
+   "slug": "merkur",
+   "industry": "Finance",
+   "tags": [
+    "insurance",
+    "graz",
+    "austria"
+   ],
+   "jobs": 13,
+   "countries": [
+    "Austria"
+   ],
+   "cities": [
+    "Graz",
+    "Linz",
+    "Salzburg",
+    "Innsbruck"
+   ],
+   "remoteShare": 0
+  },
+  {
    "name": "Miro",
    "ats": "greenhouse",
    "slug": "realtimeboardglobal",
@@ -1581,24 +1932,19 @@
     "typescript",
     "java"
    ],
-   "jobs": 24,
+   "jobs": 14,
    "countries": [
-    "United States",
     "Japan",
-    "Netherlands",
-    "United Kingdom",
-    "Germany"
+    "United States",
+    "Australia",
+    "Singapore"
    ],
    "cities": [
-    "Austin",
     "Tokyo",
-    "New York",
-    "San Francisco",
-    "Amsterdam",
-    "Munich",
-    "London"
+    "Austin",
+    "Sydney"
    ],
-   "remoteShare": 0.13
+   "remoteShare": 0.14
   },
   {
    "name": "MongoDB",
@@ -1610,24 +1956,24 @@
     "typescript",
     "go"
    ],
-   "jobs": 391,
+   "jobs": 425,
    "countries": [
     "United States",
     "Ireland",
     "Germany",
     "India",
     "Canada",
-    "France"
+    "Australia"
    ],
    "cities": [
     "Dublin",
     "New York",
     "Austin",
     "San Francisco",
-    "Chicago",
-    "Toronto",
     "Bengaluru",
-    "Boston"
+    "Boston",
+    "Toronto",
+    "Chicago"
    ],
    "remoteShare": 0
   },
@@ -1640,7 +1986,7 @@
     "fintech",
     "go"
    ],
-   "jobs": 68,
+   "jobs": 64,
    "countries": [
     "United Kingdom",
     "Spain",
@@ -1652,7 +1998,7 @@
     "Dublin",
     "Madrid"
    ],
-   "remoteShare": 0.59
+   "remoteShare": 0.58
   },
   {
    "name": "N26",
@@ -1665,19 +2011,17 @@
     "java",
     "react"
    ],
-   "jobs": 42,
+   "jobs": 22,
    "countries": [
     "Germany",
     "Spain",
-    "France",
-    "Austria"
+    "France"
    ],
    "cities": [
     "Berlin",
-    "Barcelona",
     "Madrid",
     "Paris",
-    "Vienna"
+    "Barcelona"
    ],
    "remoteShare": 0
   },
@@ -1692,18 +2036,20 @@
     "vue",
     "node"
    ],
-   "jobs": 38,
+   "jobs": 88,
    "countries": [
     "Germany",
     "United States",
-    "United Kingdom"
+    "United Kingdom",
+    "Spain",
+    "Netherlands",
+    "Denmark"
    ],
    "cities": [
-    "Berlin",
-    "Boston",
     "New York",
     "London",
-    "San Francisco"
+    "Boston",
+    "Berlin"
    ],
    "remoteShare": 1
   },
@@ -1719,14 +2065,92 @@
     "postgres",
     "remote"
    ],
-   "jobs": 4,
+   "jobs": 1,
+   "countries": [],
+   "cities": [],
+   "remoteShare": 1
+  },
+  {
+   "name": "neoom",
+   "ats": "personio",
+   "slug": "neoom",
+   "industry": "Energy",
+   "tags": [
+    "energy-tech",
+    "iot",
+    "freistadt",
+    "austria"
+   ],
+   "jobs": 5,
    "countries": [
-    "United States"
+    "Austria"
    ],
    "cities": [
-    "New York"
+    "Vienna"
    ],
-   "remoteShare": 0.25
+   "remoteShare": 0.2
+  },
+  {
+   "name": "NETCONOMY",
+   "ats": "recruitee",
+   "slug": "netconomy",
+   "industry": "Software & AI",
+   "tags": [
+    "e-commerce",
+    "consulting",
+    "graz",
+    "austria"
+   ],
+   "jobs": 29,
+   "countries": [
+    "Austria",
+    "Germany"
+   ],
+   "cities": [
+    "Vienna",
+    "Graz",
+    "Berlin"
+   ],
+   "remoteShare": 0
+  },
+  {
+   "name": "Netural",
+   "ats": "recruitee",
+   "slug": "netural",
+   "industry": "Software & AI",
+   "tags": [
+    "digital-agency",
+    "linz",
+    "austria"
+   ],
+   "jobs": 2,
+   "countries": [
+    "Austria"
+   ],
+   "cities": [
+    "Linz"
+   ],
+   "remoteShare": 0
+  },
+  {
+   "name": "niceshops",
+   "ats": "bamboohr",
+   "slug": "niceshops",
+   "industry": "Retail & e-commerce",
+   "tags": [
+    "e-commerce",
+    "graz",
+    "austria"
+   ],
+   "jobs": 7,
+   "countries": [
+    "Austria"
+   ],
+   "cities": [
+    "Graz",
+    "Vienna"
+   ],
+   "remoteShare": 0
   },
   {
    "name": "Notion",
@@ -1738,26 +2162,26 @@
     "typescript",
     "react"
    ],
-   "jobs": 132,
+   "jobs": 178,
    "countries": [
     "United States",
-    "Japan",
     "Ireland",
-    "France",
+    "Japan",
     "United Kingdom",
+    "France",
     "Germany"
    ],
    "cities": [
     "San Francisco",
-    "Tokyo",
     "Dublin",
     "New York",
-    "Paris",
+    "Tokyo",
     "London",
+    "Paris",
     "Munich",
     "Sydney"
    ],
-   "remoteShare": 0.66
+   "remoteShare": 0.59
   },
   {
    "name": "Novartis",
@@ -1799,6 +2223,27 @@
    "remoteShare": 0.05
   },
   {
+   "name": "Nyra Health",
+   "ats": "recruitee",
+   "slug": "nyrahealth",
+   "industry": "Healthcare",
+   "tags": [
+    "neuro",
+    "ai",
+    "vienna",
+    "austria"
+   ],
+   "jobs": 9,
+   "countries": [
+    "Austria",
+    "Germany"
+   ],
+   "cities": [
+    "Vienna"
+   ],
+   "remoteShare": 0.78
+  },
+  {
    "name": "Okta",
    "ats": "greenhouse",
    "slug": "okta",
@@ -1807,26 +2252,26 @@
     "java",
     "react"
    ],
-   "jobs": 378,
+   "jobs": 368,
    "countries": [
-    "India",
     "United States",
+    "India",
     "Canada",
-    "Australia",
-    "United Kingdom",
-    "Ireland"
+    "Ireland",
+    "Japan",
+    "Australia"
    ],
    "cities": [
     "Bengaluru",
-    "Toronto",
     "San Francisco",
+    "Toronto",
     "Chicago",
     "New York",
-    "London",
     "Dublin",
+    "Tokyo",
     "Sydney"
    ],
-   "remoteShare": 0
+   "remoteShare": 0.02
   },
   {
    "name": "OpenAI",
@@ -1837,26 +2282,41 @@
     "ai",
     "python"
    ],
-   "jobs": 815,
+   "jobs": 867,
    "countries": [
     "United States",
-    "Japan",
     "United Kingdom",
-    "Singapore",
+    "Japan",
     "Ireland",
-    "France"
+    "Singapore",
+    "Germany"
    ],
    "cities": [
     "San Francisco",
-    "Tokyo",
-    "London",
-    "Seattle",
     "New York",
+    "London",
+    "Tokyo",
     "Dublin",
-    "Paris",
-    "Munich"
+    "Seattle",
+    "Munich",
+    "Paris"
    ],
-   "remoteShare": 0.66
+   "remoteShare": 0.72
+  },
+  {
+   "name": "Ottobock",
+   "ats": "teamtailor",
+   "slug": "ottobock",
+   "industry": "Healthcare",
+   "tags": [
+    "medtech",
+    "vienna",
+    "austria"
+   ],
+   "jobs": 7,
+   "countries": [],
+   "cities": [],
+   "remoteShare": 0
   },
   {
    "name": "Ottonova",
@@ -1866,7 +2326,7 @@
    "tags": [
     "insurance"
    ],
-   "jobs": 13,
+   "jobs": 15,
    "countries": [
     "Germany"
    ],
@@ -1885,14 +2345,14 @@
     "java",
     "typescript"
    ],
-   "jobs": 309,
+   "jobs": 304,
    "countries": [
     "United States",
     "United Kingdom",
     "Japan",
-    "France",
     "Singapore",
-    "Lithuania"
+    "France",
+    "Poland"
    ],
    "cities": [
     "New York",
@@ -1901,10 +2361,35 @@
     "Chicago",
     "Tokyo",
     "Paris",
-    "Vilnius",
-    "Oslo"
+    "Warsaw",
+    "Vilnius"
    ],
    "remoteShare": 0
+  },
+  {
+   "name": "Parloa",
+   "ats": "ashby",
+   "slug": "parloa",
+   "industry": "Software & AI",
+   "tags": [
+    "ai",
+    "typescript"
+   ],
+   "jobs": 41,
+   "countries": [
+    "Germany",
+    "United States",
+    "France",
+    "United Kingdom"
+   ],
+   "cities": [
+    "Berlin",
+    "New York",
+    "San Francisco",
+    "Paris",
+    "London"
+   ],
+   "remoteShare": 0.34
   },
   {
    "name": "Perplexity",
@@ -1914,19 +2399,17 @@
    "tags": [
     "ai"
    ],
-   "jobs": 132,
+   "jobs": 144,
    "countries": [
     "United States",
-    "United Kingdom",
-    "Germany"
+    "United Kingdom"
    ],
    "cities": [
     "San Francisco",
-    "New York",
     "London",
-    "Berlin"
+    "New York"
    ],
-   "remoteShare": 0.45
+   "remoteShare": 0.47
   },
   {
    "name": "Philips",
@@ -1955,26 +2438,26 @@
     "typescript",
     "react"
    ],
-   "jobs": 141,
+   "jobs": 130,
    "countries": [
     "France",
-    "United States",
     "United Kingdom",
+    "United States",
     "Canada",
     "Germany",
-    "Netherlands"
+    "Sweden"
    ],
    "cities": [
     "Paris",
     "London",
     "New York",
     "Toronto",
-    "San Francisco",
-    "Frankfurt",
     "Austin",
-    "Amsterdam"
+    "Frankfurt",
+    "San Francisco",
+    "Stockholm"
    ],
-   "remoteShare": 0.01
+   "remoteShare": 0.02
   },
   {
    "name": "Pinterest",
@@ -1986,26 +2469,54 @@
     "python",
     "react"
    ],
-   "jobs": 180,
+   "jobs": 152,
    "countries": [
     "United States",
-    "Singapore",
     "Canada",
+    "Singapore",
     "Ireland",
-    "United Kingdom",
-    "Germany"
+    "Japan",
+    "United Kingdom"
    ],
    "cities": [
     "San Francisco",
     "Seattle",
     "New York",
     "Toronto",
-    "Chicago",
     "Dublin",
-    "London",
-    "Zurich"
+    "Chicago",
+    "Tokyo",
+    "London"
    ],
-   "remoteShare": 0.43
+   "remoteShare": 0.47
+  },
+  {
+   "name": "Planet Labs",
+   "ats": "greenhouse",
+   "slug": "planetlabs",
+   "industry": "Software & AI",
+   "tags": [
+    "space",
+    "data",
+    "vienna",
+    "austria"
+   ],
+   "jobs": 118,
+   "countries": [
+    "Germany",
+    "United States",
+    "Netherlands",
+    "Austria",
+    "Canada",
+    "Sweden"
+   ],
+   "cities": [
+    "San Francisco",
+    "Berlin",
+    "Graz",
+    "Stockholm"
+   ],
+   "remoteShare": 0.2
   },
   {
    "name": "Pleo",
@@ -2018,22 +2529,22 @@
     "react",
     "kotlin"
    ],
-   "jobs": 34,
+   "jobs": 20,
    "countries": [
-    "United Kingdom",
     "Portugal",
-    "Spain",
+    "United Kingdom",
+    "Germany",
     "Netherlands",
-    "Denmark",
-    "Germany"
+    "Spain",
+    "Denmark"
    ],
    "cities": [
-    "London",
     "Lisbon",
-    "Madrid",
+    "London",
+    "Berlin",
     "Amsterdam",
-    "Copenhagen",
-    "Berlin"
+    "Madrid",
+    "Copenhagen"
    ],
    "remoteShare": 0.85
   },
@@ -2045,18 +2556,18 @@
    "tags": [
     "automotive"
    ],
-   "jobs": 22,
+   "jobs": 16,
    "countries": [
-    "Germany",
+    "Norway",
     "Belgium",
-    "Austria",
-    "Norway"
+    "Denmark",
+    "Austria"
    ],
    "cities": [
-    "Cologne",
+    "Oslo",
     "Brussels",
-    "Vienna",
-    "Oslo"
+    "Copenhagen",
+    "Vienna"
    ],
    "remoteShare": 0
   },
@@ -2072,15 +2583,12 @@
     "react",
     "remote"
    ],
-   "jobs": 10,
+   "jobs": 9,
    "countries": [
-    "United Kingdom",
-    "United States"
+    "United Kingdom"
    ],
-   "cities": [
-    "San Francisco"
-   ],
-   "remoteShare": 0.9
+   "cities": [],
+   "remoteShare": 1
   },
   {
    "name": "Prewave",
@@ -2092,7 +2600,7 @@
     "python",
     "react"
    ],
-   "jobs": 9,
+   "jobs": 10,
    "countries": [
     "Austria",
     "Ireland"
@@ -2124,33 +2632,6 @@
    "remoteShare": 0
   },
   {
-   "name": "Qonto",
-   "ats": "lever",
-   "slug": "qonto",
-   "industry": "Finance",
-   "tags": [
-    "fintech",
-    "go",
-    "react"
-   ],
-   "jobs": 49,
-   "countries": [
-    "France",
-    "Spain",
-    "Germany",
-    "Italy",
-    "Netherlands"
-   ],
-   "cities": [
-    "Paris",
-    "Barcelona",
-    "Berlin",
-    "Milan",
-    "Amsterdam"
-   ],
-   "remoteShare": 0
-  },
-  {
    "name": "Raisin",
    "ats": "greenhouse",
    "slug": "raisin",
@@ -2160,7 +2641,7 @@
     "java",
     "react"
    ],
-   "jobs": 41,
+   "jobs": 36,
    "countries": [
     "Germany",
     "United Kingdom",
@@ -2172,9 +2653,9 @@
     "Hamburg",
     "Frankfurt",
     "Munich",
+    "New York",
     "London",
-    "Manchester",
-    "Madrid"
+    "Manchester"
    ],
    "remoteShare": 0
   },
@@ -2188,19 +2669,41 @@
     "typescript",
     "react"
    ],
-   "jobs": 165,
+   "jobs": 175,
    "countries": [
     "United States",
     "United Kingdom",
-    "Canada"
+    "Canada",
+    "Sweden"
    ],
    "cities": [
     "New York",
     "London",
     "San Francisco",
-    "Toronto"
+    "Toronto",
+    "Stockholm"
    ],
-   "remoteShare": 0.9
+   "remoteShare": 0.93
+  },
+  {
+   "name": "Ready2order",
+   "ats": "personio",
+   "slug": "ready2order",
+   "industry": "Software & AI",
+   "tags": [
+    "pos",
+    "saas",
+    "vienna",
+    "austria"
+   ],
+   "jobs": 2,
+   "countries": [
+    "Austria"
+   ],
+   "cities": [
+    "Vienna"
+   ],
+   "remoteShare": 0
   },
   {
    "name": "Red Bull",
@@ -2215,21 +2718,21 @@
     "United States",
     "France",
     "Germany",
-    "Romania",
-    "United Kingdom",
-    "Austria"
+    "Austria",
+    "Sweden",
+    "Australia"
    ],
    "cities": [
-    "Munich",
+    "Chicago",
     "Paris",
-    "Bucharest",
-    "Seattle",
-    "London",
-    "New York",
     "Salzburg",
-    "Warsaw"
+    "Sydney",
+    "Austin",
+    "DÜSseldorf",
+    "Madrid",
+    "Oslo"
    ],
-   "remoteShare": 0
+   "remoteShare": 0.01
   },
   {
    "name": "Reddit",
@@ -2241,24 +2744,42 @@
     "go",
     "react"
    ],
-   "jobs": 147,
+   "jobs": 156,
    "countries": [
     "United States",
     "United Kingdom",
     "Canada",
     "Netherlands",
-    "Ireland",
+    "Australia",
     "Germany"
    ],
    "cities": [
-    "San Francisco",
     "New York",
+    "San Francisco",
     "Chicago",
     "London",
     "Amsterdam",
-    "Toronto"
+    "Sydney",
+    "Toronto",
+    "Berlin"
    ],
-   "remoteShare": 0.76
+   "remoteShare": 0.69
+  },
+  {
+   "name": "refurbed",
+   "ats": "greenhouse",
+   "slug": "refurbed",
+   "industry": "Retail & e-commerce",
+   "tags": [
+    "marketplace",
+    "e-commerce",
+    "vienna",
+    "austria"
+   ],
+   "jobs": 12,
+   "countries": [],
+   "cities": [],
+   "remoteShare": 1
   },
   {
    "name": "Replit",
@@ -2268,12 +2789,10 @@
    "tags": [
     "typescript"
    ],
-   "jobs": 69,
+   "jobs": 39,
    "countries": [
-    "Japan",
     "United Kingdom",
-    "Singapore",
-    "United States"
+    "Japan"
    ],
    "cities": [
     "London"
@@ -2292,7 +2811,7 @@
     "nextjs",
     "remote"
    ],
-   "jobs": 14,
+   "jobs": 9,
    "countries": [],
    "cities": [],
    "remoteShare": 1
@@ -2306,21 +2825,49 @@
     "python",
     "react"
    ],
-   "jobs": 182,
+   "jobs": 180,
    "countries": [
     "United States",
     "Canada",
-    "United Kingdom",
-    "Lithuania",
-    "Singapore"
+    "United Kingdom"
    ],
    "cities": [
     "New York",
     "Chicago",
     "Toronto",
-    "London",
-    "Vilnius"
+    "London"
    ],
+   "remoteShare": 0
+  },
+  {
+   "name": "Russmedia",
+   "ats": "personio",
+   "slug": "russmedia",
+   "industry": "Media",
+   "tags": [
+    "publishing",
+    "digital",
+    "schwarzach",
+    "austria"
+   ],
+   "jobs": 15,
+   "countries": [],
+   "cities": [],
+   "remoteShare": 0
+  },
+  {
+   "name": "RZL Software",
+   "ats": "personio",
+   "slug": "rzl",
+   "industry": "Software & AI",
+   "tags": [
+    "accounting-software",
+    "ried",
+    "austria"
+   ],
+   "jobs": 4,
+   "countries": [],
+   "cities": [],
    "remoteShare": 0
   },
   {
@@ -2334,12 +2881,12 @@
    ],
    "jobs": 20,
    "countries": [
-    "United States",
-    "Italy"
+    "United States"
    ],
    "cities": [
     "San Francisco",
-    "Rome"
+    "New York",
+    "Chicago"
    ],
    "remoteShare": 0
   },
@@ -2353,7 +2900,7 @@
     "typescript",
     "react"
    ],
-   "jobs": 36,
+   "jobs": 34,
    "countries": [
     "United Kingdom",
     "United States",
@@ -2362,9 +2909,29 @@
    ],
    "cities": [
     "London",
-    "New York"
+    "New York",
+    "San Francisco"
    ],
    "remoteShare": 1
+  },
+  {
+   "name": "Santander Consumer Bank Austria",
+   "ats": "workday",
+   "slug": "santander:wd3:SantanderCareers",
+   "industry": "Finance",
+   "tags": [
+    "banking",
+    "vienna",
+    "austria"
+   ],
+   "jobs": 20,
+   "countries": [
+    "Austria"
+   ],
+   "cities": [
+    "Vienna"
+   ],
+   "remoteShare": 0
   },
   {
    "name": "Sentry",
@@ -2377,21 +2944,19 @@
     "react",
     "typescript"
    ],
-   "jobs": 46,
+   "jobs": 39,
    "countries": [
     "United States",
     "Canada",
-    "Austria",
-    "Netherlands"
+    "Austria"
    ],
    "cities": [
     "San Francisco",
     "Toronto",
     "Vienna",
-    "Amsterdam",
     "New York"
    ],
-   "remoteShare": 0.98
+   "remoteShare": 0.97
   },
   {
    "name": "Sixt",
@@ -2404,23 +2969,23 @@
    "jobs": 100,
    "countries": [
     "Germany",
-    "Portugal",
     "United States",
-    "Austria",
-    "Italy",
-    "Spain"
+    "Portugal",
+    "United Kingdom",
+    "Spain",
+    "France"
    ],
    "cities": [
     "Munich",
-    "Berlin",
     "Lisbon",
-    "Leipzig",
-    "Boston",
-    "New York",
-    "Innsbruck",
-    "Salzburg"
+    "San Francisco",
+    "Madrid",
+    "Paris",
+    "London",
+    "Frankfurt",
+    "DÜSseldorf"
    ],
-   "remoteShare": 0.01
+   "remoteShare": 0.02
   },
   {
    "name": "Skroutz",
@@ -2431,7 +2996,7 @@
     "ecommerce",
     "ruby"
    ],
-   "jobs": 9,
+   "jobs": 7,
    "countries": [
     "Greece"
    ],
@@ -2455,7 +3020,38 @@
    "cities": [
     "Sydney"
    ],
-   "remoteShare": 0.07
+   "remoteShare": 0.06
+  },
+  {
+   "name": "Sportradar",
+   "ats": "smartrecruiters",
+   "slug": "sportradar",
+   "industry": "Software & AI",
+   "tags": [
+    "sports-data",
+    "linz",
+    "austria"
+   ],
+   "jobs": 100,
+   "countries": [
+    "Austria",
+    "United Kingdom",
+    "United States",
+    "Germany",
+    "Poland",
+    "Greece"
+   ],
+   "cities": [
+    "Vienna",
+    "London",
+    "New York",
+    "Leipzig",
+    "Warsaw",
+    "Munich",
+    "Wroclaw",
+    "Athens"
+   ],
+   "remoteShare": 0.01
   },
   {
    "name": "Spotify",
@@ -2468,22 +3064,24 @@
     "react",
     "python"
    ],
-   "jobs": 85,
+   "jobs": 103,
    "countries": [
     "United Kingdom",
     "United States",
     "Sweden",
     "Canada",
-    "Singapore",
-    "France"
+    "Japan",
+    "Australia"
    ],
    "cities": [
     "London",
     "New York",
     "Stockholm",
     "Toronto",
-    "Paris",
-    "Brussels"
+    "Tokyo",
+    "Sydney",
+    "Berlin",
+    "Paris"
    ],
    "remoteShare": 0
   },
@@ -2496,7 +3094,7 @@
     "java",
     "react"
    ],
-   "jobs": 33,
+   "jobs": 18,
    "countries": [
     "United States",
     "Ireland"
@@ -2505,7 +3103,44 @@
     "New York",
     "Dublin"
    ],
-   "remoteShare": 0.06
+   "remoteShare": 0.11
+  },
+  {
+   "name": "SQUER",
+   "ats": "personio",
+   "slug": "squer",
+   "industry": "Software & AI",
+   "tags": [
+    "software-services",
+    "vienna",
+    "austria"
+   ],
+   "jobs": 20,
+   "countries": [
+    "Austria",
+    "Germany"
+   ],
+   "cities": [
+    "Vienna",
+    "Munich"
+   ],
+   "remoteShare": 0
+  },
+  {
+   "name": "Storyblok",
+   "ats": "greenhouse",
+   "slug": "storyblok",
+   "industry": "Software & AI",
+   "tags": [
+    "cms",
+    "saas",
+    "linz",
+    "austria"
+   ],
+   "jobs": 11,
+   "countries": [],
+   "cities": [],
+   "remoteShare": 1
   },
   {
    "name": "Storytel",
@@ -2515,7 +3150,7 @@
    "tags": [
     "books"
    ],
-   "jobs": 4,
+   "jobs": 1,
    "countries": [
     "Sweden"
    ],
@@ -2535,7 +3170,7 @@
     "react",
     "typescript"
    ],
-   "jobs": 728,
+   "jobs": 763,
    "countries": [
     "United States",
     "Ireland",
@@ -2546,12 +3181,12 @@
    ],
    "cities": [
     "San Francisco",
-    "Seattle",
     "Chicago",
+    "Seattle",
     "New York",
     "Dublin",
-    "London",
     "Toronto",
+    "London",
     "Bengaluru"
    ],
    "remoteShare": 0.15
@@ -2566,7 +3201,7 @@
     "go",
     "react"
    ],
-   "jobs": 347,
+   "jobs": 351,
    "countries": [
     "United Kingdom",
     "Germany",
@@ -2577,15 +3212,15 @@
    ],
    "cities": [
     "Berlin",
-    "London",
     "Barcelona",
+    "London",
     "Dublin",
-    "Vilnius",
     "Cologne",
+    "Milan",
     "Amsterdam",
     "Paris"
    ],
-   "remoteShare": 0
+   "remoteShare": 0.01
   },
   {
    "name": "Supabase",
@@ -2599,18 +3234,18 @@
     "postgres",
     "remote"
    ],
-   "jobs": 54,
+   "jobs": 80,
    "countries": [
     "United States",
     "United Kingdom",
-    "Singapore"
+    "Japan"
    ],
    "cities": [
     "San Francisco",
     "New York",
     "London"
    ],
-   "remoteShare": 1
+   "remoteShare": 0.99
   },
   {
    "name": "Swile",
@@ -2621,7 +3256,7 @@
     "fintech",
     "react"
    ],
-   "jobs": 32,
+   "jobs": 23,
    "countries": [
     "France"
    ],
@@ -2640,20 +3275,20 @@
     "python",
     "react"
    ],
-   "jobs": 46,
+   "jobs": 20,
    "countries": [
     "United Kingdom",
     "United States",
-    "Germany"
+    "Germany",
+    "France"
    ],
    "cities": [
     "London",
     "New York",
-    "Seattle",
     "Austin",
-    "Munich"
+    "Paris"
    ],
-   "remoteShare": 0.96
+   "remoteShare": 1
   },
   {
    "name": "Thermo Fisher",
@@ -2665,15 +3300,12 @@
    ],
    "jobs": 20,
    "countries": [
-    "United States",
-    "Canada",
-    "India"
+    "United States"
    ],
    "cities": [
-    "Boston",
-    "Bengaluru"
+    "Austin"
    ],
-   "remoteShare": 0
+   "remoteShare": 0.3
   },
   {
    "name": "Tibber",
@@ -2683,16 +3315,14 @@
    "tags": [
     "energy"
    ],
-   "jobs": 7,
+   "jobs": 13,
    "countries": [
-    "Germany",
     "Sweden",
-    "Netherlands"
+    "Germany"
    ],
    "cities": [
-    "Berlin",
     "Stockholm",
-    "Amsterdam"
+    "Berlin"
    ],
    "remoteShare": 0
   },
@@ -2705,26 +3335,77 @@
     "java",
     "react"
    ],
-   "jobs": 318,
+   "jobs": 283,
    "countries": [
-    "United States",
     "Ireland",
-    "Canada",
+    "United States",
     "India",
+    "Canada",
     "United Kingdom",
     "Australia"
    ],
    "cities": [
     "Dublin",
     "Boston",
-    "London",
-    "Chicago",
-    "Toronto",
     "Bangalore",
+    "Austin",
+    "London",
     "Bengaluru",
-    "San Francisco"
+    "Seattle",
+    "Sydney"
    ],
-   "remoteShare": 0.17
+   "remoteShare": 0.13
+  },
+  {
+   "name": "Too Good To Go Austria",
+   "ats": "ashby",
+   "slug": "toogoodtogo",
+   "industry": "Food & delivery",
+   "tags": [
+    "food-waste",
+    "vienna",
+    "austria"
+   ],
+   "jobs": 57,
+   "countries": [
+    "Denmark",
+    "United Kingdom",
+    "Poland",
+    "United States",
+    "Japan",
+    "France"
+   ],
+   "cities": [
+    "Copenhagen",
+    "London",
+    "New York",
+    "Warsaw",
+    "Tokyo",
+    "Paris",
+    "Amsterdam",
+    "Toronto"
+   ],
+   "remoteShare": 0.79
+  },
+  {
+   "name": "ToolSense",
+   "ats": "smartrecruiters",
+   "slug": "toolsense",
+   "industry": "Software & AI",
+   "tags": [
+    "asset-management",
+    "iot",
+    "vienna",
+    "austria"
+   ],
+   "jobs": 3,
+   "countries": [
+    "Austria"
+   ],
+   "cities": [
+    "Vienna"
+   ],
+   "remoteShare": 0
   },
   {
    "name": "Trade Republic",
@@ -2736,18 +3417,43 @@
     "kotlin",
     "typescript"
    ],
-   "jobs": 42,
+   "jobs": 40,
    "countries": [
     "Germany",
-    "United Kingdom",
-    "France"
+    "France",
+    "United Kingdom"
    ],
    "cities": [
     "Berlin",
-    "London",
-    "Paris"
+    "Paris",
+    "London"
    ],
    "remoteShare": 0
+  },
+  {
+   "name": "Tricentis",
+   "ats": "workday",
+   "slug": "tricentis:wd1:Tricentis_Careers",
+   "industry": "Software & AI",
+   "tags": [
+    "testing",
+    "devtools",
+    "vienna",
+    "austria"
+   ],
+   "jobs": 20,
+   "countries": [
+    "Czechia",
+    "United States",
+    "Singapore",
+    "Sweden"
+   ],
+   "cities": [
+    "Prague",
+    "Austin",
+    "Stockholm"
+   ],
+   "remoteShare": 0.1
   },
   {
    "name": "Trivago",
@@ -2759,7 +3465,7 @@
     "php",
     "react"
    ],
-   "jobs": 16,
+   "jobs": 17,
    "countries": [
     "Germany"
    ],
@@ -2779,17 +3485,19 @@
     "typescript",
     "remote"
    ],
-   "jobs": 144,
+   "jobs": 110,
    "countries": [
     "India",
-    "Ireland",
     "United Kingdom",
+    "Ireland",
+    "Singapore",
     "Canada",
-    "Estonia",
-    "Singapore"
+    "Japan"
    ],
-   "cities": [],
-   "remoteShare": 1
+   "cities": [
+    "Bengaluru"
+   ],
+   "remoteShare": 0.99
   },
   {
    "name": "Typeform",
@@ -2801,17 +3509,37 @@
     "react",
     "typescript"
    ],
-   "jobs": 13,
+   "jobs": 6,
    "countries": [
     "United Kingdom",
+    "Germany",
     "Netherlands",
     "Ireland",
-    "Spain",
     "Portugal",
-    "Germany"
+    "Spain"
    ],
    "cities": [],
    "remoteShare": 1
+  },
+  {
+   "name": "Ubimet",
+   "ats": "recruitee",
+   "slug": "ubimet",
+   "industry": "Software & AI",
+   "tags": [
+    "weather",
+    "data",
+    "vienna",
+    "austria"
+   ],
+   "jobs": 9,
+   "countries": [
+    "Austria"
+   ],
+   "cities": [
+    "Vienna"
+   ],
+   "remoteShare": 0
   },
   {
    "name": "Ubisoft",
@@ -2825,21 +3553,41 @@
    "jobs": 100,
    "countries": [
     "France",
-    "Romania",
-    "Germany",
     "Spain",
+    "Romania",
     "Canada",
-    "Singapore"
+    "Germany"
    ],
    "cities": [
     "Paris",
-    "Bucharest",
-    "Berlin",
     "Barcelona",
+    "Bucharest",
+    "Toronto",
     "Lyon",
-    "Toronto"
+    "DÜSseldorf"
    ],
    "remoteShare": 0
+  },
+  {
+   "name": "Unisys Austria",
+   "ats": "workday",
+   "slug": "unisys:wd5:External",
+   "industry": "Software & AI",
+   "tags": [
+    "it-services",
+    "vienna",
+    "austria"
+   ],
+   "jobs": 20,
+   "countries": [
+    "India",
+    "United States"
+   ],
+   "cities": [
+    "Bangalore",
+    "Chicago"
+   ],
+   "remoteShare": 0.2
   },
   {
    "name": "Vanta",
@@ -2850,21 +3598,23 @@
     "security",
     "typescript"
    ],
-   "jobs": 83,
+   "jobs": 58,
    "countries": [
     "United Kingdom",
     "Ireland",
     "Canada",
     "Japan",
+    "Australia",
     "United States"
    ],
    "cities": [
     "London",
     "Dublin",
     "Tokyo",
-    "Austin"
+    "San Francisco",
+    "Sydney"
    ],
-   "remoteShare": 0.93
+   "remoteShare": 0.91
   },
   {
    "name": "Vapi",
@@ -2875,7 +3625,7 @@
     "ai",
     "typescript"
    ],
-   "jobs": 24,
+   "jobs": 5,
    "countries": [
     "United States"
    ],
@@ -2883,7 +3633,7 @@
     "San Francisco",
     "New York"
    ],
-   "remoteShare": 0.92
+   "remoteShare": 1
   },
   {
    "name": "Veepee",
@@ -2893,20 +3643,23 @@
    "tags": [
     "ecommerce"
    ],
-   "jobs": 96,
+   "jobs": 79,
    "countries": [
-    "Spain",
     "France",
+    "Spain",
     "Italy",
     "Belgium",
-    "United Kingdom"
+    "United Kingdom",
+    "Netherlands"
    ],
    "cities": [
-    "Barcelona",
     "Paris",
+    "Barcelona",
     "Milan",
     "Brussels",
-    "London"
+    "London",
+    "Amsterdam",
+    "Warsaw"
    ],
    "remoteShare": 0
   },
@@ -2922,13 +3675,12 @@
     "typescript",
     "remote"
    ],
-   "jobs": 89,
+   "jobs": 84,
    "countries": [
     "United States",
     "United Kingdom",
     "Germany",
-    "Australia",
-    "India"
+    "Australia"
    ],
    "cities": [
     "San Francisco",
@@ -2938,7 +3690,7 @@
     "Berlin",
     "Sydney"
    ],
-   "remoteShare": 0.09
+   "remoteShare": 0.05
   },
   {
    "name": "Visa",
@@ -2951,14 +3703,48 @@
    "jobs": 20,
    "countries": [
     "United States",
-    "India",
-    "Singapore",
-    "Canada"
+    "Canada",
+    "Poland",
+    "United Kingdom"
    ],
    "cities": [
+    "Austin",
     "San Francisco",
-    "Bengaluru",
-    "Toronto"
+    "Toronto",
+    "New York",
+    "Warsaw"
+   ],
+   "remoteShare": 0.05
+  },
+  {
+   "name": "waterdrop",
+   "ats": "teamtailor",
+   "slug": "waterdrop-1732181682",
+   "industry": "Retail & e-commerce",
+   "tags": [
+    "d2c",
+    "e-commerce",
+    "vienna",
+    "austria"
+   ],
+   "jobs": 57,
+   "countries": [
+    "Austria",
+    "Germany",
+    "France",
+    "Netherlands",
+    "United Kingdom",
+    "Czechia"
+   ],
+   "cities": [
+    "Vienna",
+    "Paris",
+    "Hamburg",
+    "Amsterdam",
+    "Berlin",
+    "London",
+    "DÜSseldorf",
+    "Salzburg"
    ],
    "remoteShare": 0
   },
@@ -2972,41 +3758,41 @@
     "python",
     "react"
    ],
-   "jobs": 19,
+   "jobs": 13,
    "countries": [
     "Ireland",
+    "Germany",
     "United Kingdom",
-    "Australia",
-    "Germany"
+    "Australia"
    ],
    "cities": [
     "Dublin",
+    "Berlin",
     "London",
-    "Sydney",
-    "Berlin"
+    "Sydney"
    ],
-   "remoteShare": 0.89
+   "remoteShare": 0.92
   },
   {
-   "name": "Webflow",
-   "ats": "greenhouse",
-   "slug": "webflow",
-   "industry": "Software & AI",
+   "name": "willhaben",
+   "ats": "personio",
+   "slug": "willhaben",
+   "industry": "Retail & e-commerce",
    "tags": [
-    "typescript",
-    "react"
+    "marketplace",
+    "classifieds",
+    "vienna",
+    "austria"
    ],
-   "jobs": 23,
+   "jobs": 7,
    "countries": [
-    "United Kingdom",
-    "United States"
+    "Germany"
    ],
    "cities": [
-    "London",
-    "Chicago",
-    "San Francisco"
+    "Munich",
+    "Berlin"
    ],
-   "remoteShare": 0.78
+   "remoteShare": 0.14
   },
   {
    "name": "Wise",
@@ -3022,20 +3808,20 @@
    "countries": [
     "United Kingdom",
     "Estonia",
-    "United States",
     "Singapore",
+    "United States",
     "Hungary",
-    "Japan"
+    "Belgium"
    ],
    "cities": [
     "London",
     "Tallinn",
     "Austin",
     "Budapest",
-    "New York",
+    "Brussels",
     "Tokyo"
    ],
-   "remoteShare": 0.03
+   "remoteShare": 0.05
   },
   {
    "name": "Wolt",
@@ -3048,26 +3834,46 @@
     "kotlin",
     "react"
    ],
-   "jobs": 222,
+   "jobs": 200,
    "countries": [
     "Germany",
     "Finland",
     "Hungary",
     "Greece",
-    "Poland",
+    "Czechia",
     "United Kingdom"
    ],
    "cities": [
-    "Helsinki",
     "Berlin",
+    "Helsinki",
     "Budapest",
     "Athens",
-    "Warsaw",
     "London",
-    "Tallinn",
-    "Stockholm"
+    "Prague",
+    "Stockholm",
+    "Warsaw"
    ],
    "remoteShare": 0.01
+  },
+  {
+   "name": "Woom",
+   "ats": "bamboohr",
+   "slug": "woom",
+   "industry": "Retail & e-commerce",
+   "tags": [
+    "bikes",
+    "e-commerce",
+    "vienna",
+    "austria"
+   ],
+   "jobs": 6,
+   "countries": [
+    "Austria"
+   ],
+   "cities": [
+    "Vienna"
+   ],
+   "remoteShare": 0
   },
   {
    "name": "Workday",
@@ -3094,6 +3900,30 @@
    "remoteShare": 0
   },
   {
+   "name": "XUND",
+   "ats": "greenhouse",
+   "slug": "xund",
+   "industry": "Healthcare",
+   "tags": [
+    "healthtech",
+    "ai",
+    "vienna",
+    "austria"
+   ],
+   "jobs": 2,
+   "countries": [
+    "Germany",
+    "Austria",
+    "Hungary"
+   ],
+   "cities": [
+    "Berlin",
+    "Vienna",
+    "Budapest"
+   ],
+   "remoteShare": 0
+  },
+  {
    "name": "Zapier",
    "ats": "ashby",
    "slug": "zapier",
@@ -3104,8 +3934,10 @@
     "react",
     "remote"
    ],
-   "jobs": 11,
-   "countries": [],
+   "jobs": 9,
+   "countries": [
+    "India"
+   ],
    "cities": [],
    "remoteShare": 1
   },
@@ -3118,14 +3950,13 @@
     "robotics",
     "c++"
    ],
-   "jobs": 239,
+   "jobs": 244,
    "countries": [
     "United States",
     "United Kingdom"
    ],
    "cities": [
     "Boston",
-    "Seattle",
     "San Francisco"
    ],
    "remoteShare": 0
@@ -3138,14 +3969,14 @@
    "tags": [
     "security"
    ],
-   "jobs": 378,
+   "jobs": 379,
    "countries": [
     "United States",
     "India",
     "Japan",
     "United Kingdom",
     "Germany",
-    "Singapore"
+    "Australia"
    ],
    "cities": [
     "Bangalore",
@@ -3153,11 +3984,11 @@
     "New York",
     "London",
     "Sydney",
-    "Boston",
-    "Madrid",
-    "Paris"
+    "Paris",
+    "Munich",
+    "Frankfurt"
    ],
-   "remoteShare": 0.42
+   "remoteShare": 0.33
   }
  ]
 }

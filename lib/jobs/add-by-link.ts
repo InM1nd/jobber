@@ -7,6 +7,7 @@ import { makeDedupeKey } from './dedupe';
 import { jobFromHeuristics, jobFromJsonLd, looksBlocked, pageText, type ExtractedJob } from './extract';
 import { scrubPersonal, SCRAPER_UA } from '@/lib/scrapers/polite';
 import { safeFetchText, UnsafeUrlError } from '@/lib/net/safe-fetch';
+import { parseAshbyJobs } from '@/lib/sources/ashby';
 
 export class NeedTextError extends Error {}
 
@@ -40,6 +41,28 @@ export async function fetchJobPage(url: URL): Promise<string> {
   if (looksBlocked(res.status, html)) throw new NeedTextError('This site does not let us open the page (login or bot check).');
   if (!res.ok) throw new NeedTextError(`The site answered with an error (${res.status}).`);
   return html;
+}
+
+/** Ashby exposes remote eligibility beyond the primary office in JSON-LD. */
+export async function extractJobFromUrl(userId: string, url: URL): Promise<ExtractedJob> {
+  const parts = url.pathname.split('/').filter(Boolean);
+  if (url.hostname === 'jobs.ashbyhq.com' && parts.length >= 2) {
+    try {
+      const org = decodeURIComponent(parts[0]);
+      const id = decodeURIComponent(parts[1]);
+      const res = await safeFetchText(`https://api.ashbyhq.com/posting-api/job-board/${encodeURIComponent(org)}`, { timeoutMs: 8_000 });
+      if (res.ok) {
+        const job = parseAshbyJobs(JSON.parse(res.text), org).find((j) => j.externalId === id);
+        if (job?.title && job.description.length >= 80) {
+          // The board API has no display name; "The-Flex" → "The Flex".
+          return { ...job, company: job.company || org.replace(/[-_]+/g, ' '), location: job.location || '' };
+        }
+      }
+    } catch {
+      // Missing/invalid API data: keep the existing page extraction fallback.
+    }
+  }
+  return extractJob(userId, { html: await fetchJobPage(url) });
 }
 
 const AiJob = z.object({

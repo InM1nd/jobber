@@ -346,7 +346,7 @@ export async function sendDailyDigest(userId: string) {
   const fresh = user ? (await dropTracked(userId, user.matches)).slice(0, 10) : [];
   if (!user?.telegramId || fresh.length === 0) return;
 
-  const lines = fresh.map((match) => `${match.score} · ${match.job.title} — ${match.job.company || match.job.source.company}`);
+  const lines = fresh.map((match) => `${match.score} · ${match.job.title} — ${match.job.company || match.job.source.company}${match.trackerNote ? ` (${match.trackerNote})` : ''}`);
   const base = process.env.NEXT_PUBLIC_APP_URL || '';
   await sendTelegramButtons(
     user.telegramId,

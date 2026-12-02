@@ -58,18 +58,23 @@ or `POST /api/mcp` with Bearer Claude key. OPTIONS → 204 with CORS. GET/HEAD/D
 
 ## §V Invariants
 
-- V1. Dedupe key is company | title | first place word, ignoring case, accents, legal suffixes and gender markers. Tested in `lib/jobs/dedupe.test.ts`.
+- V1. Dedupe key is company | title | first place word, ignoring case, accents, legal suffixes, Group/Services/Holding/Österreich, gender markers
+  (with or without parentheses), title tails naming the place, remote or the company, and postcodes; Wien = Vienna. Tested in `lib/jobs/dedupe.test.ts`.
 - V2. URL key drops www, tracking parameters and hash. It is null for generic careers pages, search URLs, HN and manual jobs. `dedupe.test.ts`.
 - V3. Ingest stores a posting once across all sources, by `dedupeKey` or `urlKey` (`lib/jobs/ingest.ts`). No test.
-- V4. Jobs are never deleted. Missing jobs close (`isActive=false`) only for `FULL_LIST_TYPES` when 0 < seen < max. `lib/search/quality.test.ts` (`closesMissing`).
-- V5. A match is hidden only by a tracker row with status applied, interview, on_hold, offer or rejected that has the same URL or company + role,
-  or when its job is inactive (`notTracked`, `dropTracked` in `lib/tracker/link.ts`). No test.
+- V4. Jobs are never deleted. Missing jobs close (`isActive=false`) only for `FULL_LIST_TYPES` when 0 < seen (whole reply) < the board's page size.
+  A source's newer copy of a posting another source stored first closes too (`pickNewerTwins`). `lib/search/quality.test.ts`.
+- V5. A match is hidden when its job is inactive, when a tracker row has the same company and exactly the same role (any status), or when a row
+  with status applied, interview, on_hold, offer or rejected has the same URL or a close company + role. A hidden copy hides its copies
+  from other boards. Copies of one vacancy (same link or company + title) show once, the copy closest to the employer. Another role at a
+  tracked company shows with a note (`trackerVerdict`, `filterTracked`, `notTracked` in `lib/tracker/link.ts`). `lib/tracker/link.test.ts`.
 - V6. The pre-filter drops, before any AI call: excluded companies, avoid words, old ads, internships and part-time, non-engineering titles,
   titles that miss the target roles, seniority more than one level off, German-required ads for non-German users, region-locked remote,
   and location tiers the user does not accept. `lib/jobs/prefilter.test.ts`, `lib/search/rubric.test.ts`.
 - V7. Only jobs with `preScore` ≥ `AI_PRESCORE_MIN` (40) go to AI, except agent picks. At most `AI_TOP_CANDIDATES` (24) per run, 12 per request (`lib/search/score.ts`). No test.
 - V8. Score weights are role .30, skills .30, seniority .15, location .10, language .07, salary .08.
-  Role < 40 caps the total at role + 12. Skills < 30 caps it at skills + 20. `rubric.test.ts`.
+  Role < 40 caps the total at role + 12. Skills < 30 caps it at skills + 20. For a mid or junior profile, an ad asking more than 5 years
+  caps the total at 65 (`levelCap`); up to 5 years is fine at any title. Location: city 100, country 85, remote 78 (55 for the owner, `REMOTE_SCORE`). `rubric.test.ts`.
 - V9. Code decides requirement coverage; the model cannot add a skill the CV lacks. `lib/search/requirements.test.ts`.
 - V10. A truncated AI reply keeps its complete results; the other jobs stay queued. `quality.test.ts` (`salvageResults`).
 - V11. Shared budget per Pacific day, defaults: lite 480 for onboarding and 400 for everything else; Flash 18. `rubric.test.ts` ("keeps a reserve").
@@ -90,8 +95,8 @@ or `POST /api/mcp` with Bearer Claude key. OPTIONS → 204 with CORS. GET/HEAD/D
 - V21. Telegram initData must carry a valid HMAC, be at most 24 h old and at most 5 min in the future. `lib/telegram/init-data.test.ts`.
 - V22. Bot login tokens are signed, single-use and expire after 5 min. `lib/auth/bot-login.test.ts`.
 - V23. Encryption is AES-256-GCM with a fresh IV each time; tampered data fails to decrypt. `lib/crypto/encryption.test.ts`.
-- V24. The digest goes out once per UTC day, only from the scheduled fetch, only to users with `alertFrequency` "daily". It includes untracked matches
-  from the last 24 h with score ≥ `alertThreshold` (default 70), at most 10 (`app/api/cron/fetch-jobs/route.ts`, `lib/telegram/bot.ts`). No test.
+- V24. The digest goes out once per UTC day, from the first match-jobs run after scoring, only to users with `alertFrequency` "daily". It includes
+  untracked matches from the last 24 h with score ≥ `alertThreshold` (default 70), at most 10 (`lib/telegram/digests.ts`, `lib/telegram/bot.ts`). No test.
 - V25. Moving to applied without dates sets `appliedAt` to now and `followUpAt` to +7 days (`followUpDates`). Each due `applied` row
   gets one reminder; `followUpSent` blocks repeats (`app/api/cron/follow-ups/route.ts`). No test.
 - V26. The Review deck shows undecided cards, and "later" cards only once their time comes (3 days). `lib/tracker/deck.test.ts`.
@@ -99,6 +104,21 @@ or `POST /api/mcp` with Bearer Claude key. OPTIONS → 204 with CORS. GET/HEAD/D
 - V27. For employer replies, code decides any status change. An application id is trusted only if the company matches. `lib/replies/classify.test.ts`.
 - V28. Scrapers run only with `OWNER_SCRAPERS` plus the allowlist (or `SCRAPER_ALLOW_ALL`), and scraped text is scrubbed. `lib/scrapers/scrapers.test.ts`.
 - V29. The onboarding search plan keeps only companies from the verified seed list. `lib/ai/cv-profile.test.ts`.
+- V30. Claude runs inside `runAi` for a user with their own Anthropic key (ApiKey `anthropic`, own-key quota), else for the owner with
+  `ANTHROPIC_API_KEY`: score model for score/parse, write model for writes; no sampling params;
+  structured JSON for scores; any API error or refusal falls back to Gemini, billing/auth errors pause Claude for an hour (`lib/ai/claude.ts`).
+  Code applies the facts: over 5 years caps, a remote role closed to Austria and required German B2+ (candidate below B2) are filtered.
+  `lib/ai/claude.test.ts`, `lib/ai/run.test.ts`, `rubric.test.ts`.
+- V31. Company briefs and interview prep run only on Claude for the owner. A brief uses at most 5 web searches and is stored in `aiMeta.brief`;
+  letters get it as research, never as a fact source. A prep pack is written once per application (CronJob `prep:<id>`) and appended to its
+  notes with fact-guard flags. `lib/apply/brief.test.ts`, `lib/tracker/interview-prep.test.ts`.
+- V32. Each fetch-jobs run refetches sources older than `?due=` / `FETCH_DUE_HOURS` (default 4 h, 1-48 h; `dueAfterMs`). JSearch keeps its
+  20 h + monthly guard, scrapers `SCRAPER_FRESH_HOURS`. fetch-jobs, match-jobs, owner-score and discovery hold a CronJob lock, so overlapping
+  calls skip; agent letters run once per UTC day (`takeDailyRun`). `lib/jobs/schedule.test.ts`.
+- V33. MCP `list_matches` never writes: tracker matching is in memory (`dropTracked`); owner-score links applications.
+- V34. Owner-only extra sources: DEVjobs.at technology pages (robots.txt allows path pages) and 'careers' sources from
+  `lib/companies/careers-pages.json`, read at most once a day each through `safeFetchText`; careers pages never close jobs.
+  `lib/scrapers/scrapers.test.ts`, `lib/sources/careers.test.ts`.
 
 ## §T Tasks
 
@@ -129,6 +149,11 @@ or `POST /api/mcp` with Bearer Claude key. OPTIONS → 204 with CORS. GET/HEAD/D
 | T23 | x | UX and visual pass across all screens | ec587bd … d931b7d |
 | T24 | > | `AGENTS.md` and `SPEC.md` for coding agents | branch `docs/agents-spec` |
 | T25 |  | End the temporary `SCRAPER_ALLOW_ALL` and go back to the allowlist | `lib/scrapers/index.ts`, 43f03ea |
+| T26 | > | Match hygiene: tracker by meaning, cross-board dedupe, years cap, JSearch rotation, digest after scoring | branch `feat/match-hygiene` |
+| T27 | > | Claude for the owner (and own Anthropic keys), owner-score cron, job facts | branches `feat/claude-owner`, `feat/coverage` |
+| T28 | > | Search expansion: agent job answers, discovery, karriere.at home office, DEVjobs.at, careers pages | `feat/search-expansion`, `feat/coverage` |
+| T29 | > | Conversion: company brief, interview prep | `feat/conversion` |
+| T30 | > | Local scheduler (systemd user timers), per-run fetch threshold, cron locks | `feat/coverage` |
 
 ## §B Bug log
 

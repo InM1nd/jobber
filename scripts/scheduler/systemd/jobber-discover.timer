@@ -1,0 +1,13 @@
+[Unit]
+Description=Jobber: company discovery, 3 runs a day
+
+[Timer]
+OnCalendar=*-*-* 08:30:00 Europe/Vienna
+OnCalendar=*-*-* 13:30:00 Europe/Vienna
+OnCalendar=*-*-* 18:30:00 Europe/Vienna
+Unit=jobber-cron@discover.service
+Persistent=false
+RandomizedDelaySec=60
+
+[Install]
+WantedBy=timers.target

@@ -1,8 +1,11 @@
-import { NextResponse } from 'next/server';
+import { after, NextResponse } from 'next/server';
 import { requireUser, updateApplication } from '@/lib/data/service';
 import { linkApplications } from '@/lib/tracker/link';
+import { prepareInterview } from '@/lib/tracker/interview-prep';
 
 export const instant = false;
+/** Room for the interview prep pack written after the response (owner on Claude). */
+export const maxDuration = 120;
 
 export async function PATCH(request: Request, context: { params: Promise<{ id: string }> }) {
   const user = await requireUser();
@@ -27,5 +30,9 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
 
   if (!updated) return NextResponse.json({ error: 'Not found' }, { status: 404 });
   await linkApplications(user.id, { applicationIds: [id] }).catch(() => []);
+  // Moved to interview: write the prep pack into the notes once, after answering (lib/tracker/interview-prep.ts).
+  if (data.status === 'interview') {
+    after(() => prepareInterview(user.id, id).catch((e) => console.warn('interview prep', e instanceof Error ? e.message : e)));
+  }
   return NextResponse.json({ application: updated });
 }

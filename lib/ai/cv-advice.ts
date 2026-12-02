@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { parseJsonLoose } from './gemini';
 import { runAi } from './run';
-import { mentions } from '@/lib/search/requirements';
+import { mentions, sameSkill } from '@/lib/search/requirements';
 
 const items = (max: number) =>
   z.array(z.unknown()).catch([]).transform((a) =>
@@ -47,15 +47,22 @@ const norm = (s: string) => s.toLowerCase().replace(/[\s"“”'’.,;:()\-–�
 
 /**
  * Trust nothing the model says about the CV: a "reword" must quote a real CV phrase,
- * "missing keywords" must really be missing, and the requirement gaps that code found
- * always land in "don't claim".
+ * "missing keywords" must really be missing, and requirement gaps stay in "don't claim"
+ * unless a profile skill is backed by one of the user's CVs.
  */
-export function validateAdvice(advice: CvAdvice, cvText: string, gaps: string[] = []): CvAdvice {
+export interface AdviceEvidence {
+  skills: string[];
+  cvTexts: string[];
+}
+
+export function validateAdvice(advice: CvAdvice, cvText: string, gaps: string[] = [], evidence: AdviceEvidence = { skills: [], cvTexts: [] }): CvAdvice {
   const cv = norm(cvText);
   const seen = new Set<string>();
   const doNotClaim = [...advice.doNotClaim, ...gaps].filter((g) => {
     const k = norm(g);
     if (!k || seen.has(k)) return false;
+    const skill = evidence.skills.find((s) => sameSkill(s, g));
+    if (skill && evidence.cvTexts.some((text) => mentions(text, skill))) return false;
     seen.add(k);
     return true;
   }).slice(0, 8);
@@ -67,7 +74,7 @@ export function validateAdvice(advice: CvAdvice, cvText: string, gaps: string[] 
   };
 }
 
-export async function adviseCv(userId: string, cvText: string, job: JobForAdvice, gaps: string[] = []): Promise<CvAdvice> {
+export async function adviseCv(userId: string, cvText: string, job: JobForAdvice, gaps: string[] = [], evidence: AdviceEvidence = { skills: [], cvTexts: [] }): Promise<CvAdvice> {
   const reply = await runAi(userId, 'write', 
     `CV:\n"""\n${cvText.slice(0, 12_000)}\n"""\n\nJob: ${job.title} at ${job.company}\n<job>\n${job.description.slice(0, 6_000)}\n</job>\n
 Return JSON:
@@ -79,7 +86,7 @@ Return JSON:
  "doNotClaim": job requirements the CV does not support — do not claim these}`,
     { tier: 'smart', system: `You are a careful CV coach.\n${RULES}`, json: true, temperature: 0.2, maxTokens: 4096, maxWaitMs: 25_000 },
   );
-  return validateAdvice(parseCvAdvice(reply), cvText, gaps);
+  return validateAdvice(parseCvAdvice(reply), cvText, gaps, evidence);
 }
 
 export async function tailorCvText(userId: string, cvText: string, job: JobForAdvice): Promise<string> {

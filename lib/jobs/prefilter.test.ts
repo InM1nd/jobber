@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { prefilterJob, roleTerms, type PrefilterProfile } from './prefilter';
+import { prefilterJob, locationTier, roleTerms, type PrefilterProfile } from './prefilter';
 
 const alex: PrefilterProfile = {
   targetRoles: ['Frontend Engineer', 'Senior React Developer'],
@@ -91,11 +91,37 @@ describe('generic engineering titles', () => {
 });
 
 describe('remote location lists', () => {
-  it('reads "Remote in the United States" and bare place lists as restrictions', () => {
+  it('reads "Remote in the United States" and explicit place lists as restrictions', () => {
     expect(prefilterJob(alex, job({ location: 'Remote in the United States', remote: true })).pass).toBe(false);
-    expect(prefilterJob(alex, job({ location: 'USA, Canada, Mexico', remote: true })).pass).toBe(false);
+    expect(prefilterJob(alex, job({ location: 'Remote (USA, Canada, Mexico)', remote: true })).pass).toBe(false);
     expect(prefilterJob(alex, job({ location: 'Northern America, LATAM, Europe, APAC', remote: true })).pass).toBe(true);
     expect(prefilterJob(alex, job({ location: 'Vienna, Austria', remote: true })).pass).toBe(true);
     expect(prefilterJob(alex, job({ title: 'Product Manager (ex-product engineer)', remote: true, location: 'Remote' })).pass).toBe(false);
   });
+});
+
+
+describe('remote office versus eligibility', () => {
+  it.each(['Work from anywhere. We care about outcomes, not hours.', 'Anywhere in Europe.', 'Anywhere in EU/EMEA/CET.', 'Fully remote.', 'Location-independent.', 'Remote-first team working anywhere.', ''])('ignores a bare remote office: %s', (description) => {
+    expect(locationTier(alex, job({ location: 'Paris, France', remote: true, description })).tier).toBe('remote');
+  });
+  it.each(['Remote (Poland, Serbia)', 'Remote - US only', 'Remote from Poland', 'Poland - Remote'])('keeps explicit restrictions: %s', (location) => {
+    expect(locationTier(alex, job({ location, remote: true })).tier).toBe('other');
+  });
+  it.each(['Must be based in Poland.', 'Only candidates in Serbia.', 'Residents of Poland.', 'Poland only.', 'Work from anywhere. Must be based in Poland.'])('keeps description restrictions: %s', (description) => {
+    expect(locationTier(alex, job({ location: 'Paris, France', remote: true, description })).tier).toBe('other');
+  });
+  it.each(['Full-time only.', 'Applications in English only.', 'We welcome residents of all countries.', 'Senior candidates only.'])('ignores non-place "only" phrases: %s', (description) => {
+    expect(locationTier(alex, job({ location: 'Paris, France', remote: true, description })).tier).toBe('remote');
+  });
+  it('keeps a remote job in the candidate city as city', () => {
+    expect(locationTier(alex, job({ location: 'Vienna, Austria', remote: true })).tier).toBe('city');
+  });
+  it('keeps on-site Berlin as relocation', () => {
+    expect(locationTier(alex, job({ location: 'Berlin, Germany', remote: false })).tier).toBe('relocation');
+  });
+});
+
+it('accepts explicit residence in the candidate country', () => {
+  expect(locationTier(alex, job({ location: 'Paris', remote: true, description: 'Must be based in Austria.' })).tier).toBe('remote');
 });
