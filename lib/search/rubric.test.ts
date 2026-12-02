@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { combine, RUBRIC_SYSTEM, languageScore, locationScore, parseAiScores, salaryScore, seniorityScore, yearsRequired } from './rubric';
+import { combine, RUBRIC_SYSTEM, languageScore, levelCap, locationScore, parseAiScores, salaryScore, seniorityScore, yearsRequired } from './rubric';
 import { prefilterJob, locationTier, titleLevel, type PrefilterProfile } from '@/lib/jobs/prefilter';
 import { budgetLeft, pacificDay } from '@/lib/ai/budget';
 import { detectAtsFromUrl } from '@/lib/companies/detect';
@@ -194,5 +194,21 @@ describe('salary currencies', () => {
     expect(salaryScore({ salaryMin: 70000 }, { salaryMin: 70000 })).toBe(100);
     expect(salaryScore({ salaryMin: 70000 }, { salaryMin: 70000, currency: null })).toBe(100);
     expect(salaryScore({ salaryMin: 70000 }, {})).toBe(70);
+  });
+});
+
+describe('levelCap (mid profile)', () => {
+  it('lets Senior titles asking up to 5 years score normally', () => {
+    expect(levelCap({ seniority: 'mid' }, 'Requirements\n- 5+ years of experience with React')).toBe(100);
+    expect(levelCap({ seniority: 'mid' }, 'Senior role, 3 years of experience')).toBe(100);
+    expect(levelCap({ seniority: 'mid' }, 'No years stated')).toBe(100);
+  });
+  it('caps ads asking more than 5 years, from the text or the model', () => {
+    expect(levelCap({ seniority: 'mid' }, 'Requirements\n- 6+ years of professional experience')).toBe(65);
+    expect(levelCap({ seniority: 'mid' }, 'No years stated', 7)).toBe(65);
+    expect(levelCap({ seniority: 'senior' }, 'Requirements\n- 8+ years of experience')).toBe(100);
+  });
+  it('ranks remote clearly below Austria', () => {
+    expect(locationScore('country') - locationScore('remote')).toBeGreaterThanOrEqual(25);
   });
 });
