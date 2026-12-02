@@ -14,7 +14,8 @@ export type SubScores = Record<keyof typeof WEIGHTS, number>;
 const clamp = (n: number) => Math.max(0, Math.min(100, Math.round(n)));
 
 export function locationScore(tier: LocationTier | null | undefined) {
-  return { city: 100, country: 85, remote: 78, relocation: 45, other: 10 }[tier || 'country'] ?? 70;
+  // Remote-EU applications brought no interviews; Vienna/Austria did. Remote ranks clearly below the country.
+  return { city: 100, country: 85, remote: 55, relocation: 45, other: 10 }[tier || 'country'] ?? 70;
 }
 
 /** German and English: the level the ad asks for (CEFR) against the candidate's (lib/search/digest.ts). */
@@ -48,6 +49,20 @@ export function seniorityScore(p: { seniority?: string | null; stretch?: boolean
     else if (p.yearsExperience >= need) s = Math.max(s, job == null ? 92 : s);
   }
   return clamp(s);
+}
+
+/** A mid (or junior) candidate is out of reach of ads asking more than 5 years: the total is capped at this. */
+export const YEARS_CAP = { over: 5, cap: 65 } as const;
+
+/**
+ * Cap on the total for one job, or 100. Asking up to 5 years is fine at any title (Senior included);
+ * more than 5 years caps a mid or junior profile. `aiYears` is the model's reading of the ad, if any.
+ */
+export function levelCap(p: { seniority?: string | null }, description: string, aiYears?: number | null) {
+  const user = LEVEL_INDEX[(p.seniority || 'mid').toLowerCase()] ?? 2;
+  if (user > LEVEL_INDEX.mid) return 100;
+  const need = Math.max(yearsRequired(description) ?? 0, aiYears ?? 0);
+  return need > YEARS_CAP.over ? YEARS_CAP.cap : 100;
 }
 
 export function salaryScore(p: { salaryMin?: number | null }, job: { salaryMin?: number | null; salaryMax?: number | null; currency?: string | null }) {
