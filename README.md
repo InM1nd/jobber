@@ -130,7 +130,7 @@ With an Anthropic key saved in Settings (any user), or `ANTHROPIC_API_KEY` for t
 | 08:00 | `/api/cron/fetch-jobs` | Fetch due sources, close taken-down jobs |
 | 08:10 | `/api/cron/owner-score` | The owner's scoring on Claude (300 s; does nothing without `ANTHROPIC_API_KEY`) |
 | 09:00 | `/api/cron/match-jobs` | Filter + score, Flash double-check, then the daily digest and the Monday source report |
-| Sun 06:00 | `/api/cron/discover-companies` | New companies for the owner's watch list (Claude + web search; ATS boards only) |
+| 06:00 | `/api/cron/discover-companies` | New companies for the owner's watch list (Claude + web search, ≤10 searches, ATS boards only); up to 3 runs a day with the local scheduler, each a different segment |
 | 09:40 | `/api/cron/agent-drafts` | Letters for the best new matches (owner; on Claude each one researches the company first), then missing interview prep packs |
 | 10:00 | `/api/cron/follow-ups` | Telegram follow-up reminders |
 | 14:00 | `/api/cron/fetch-jobs?slot=2` | Second fetch |
@@ -186,7 +186,7 @@ cp .env.example .env.local
 | `AGENT_API_KEY` | Grok Bot's key for `/api/agent/*` (full access) |
 | `AGENT_API_KEY_CLAUDE`, `AGENT_API_KEY_CLAUDE_WRITE`, `MCP_URL_TOKEN` | Claude connector: read-only key, opt-in writes, secret MCP URL |
 | `AGENT_DRAFTS`, `AGENT_DRAFTS_ALL`, `AGENT_DRAFTS_PER_DAY`, `AGENT_DRAFTS_MIN_SCORE` | Morning letter drafts |
-| `ANTHROPIC_API_KEY`, `CLAUDE_MODEL_SCORE`, `CLAUDE_MODEL_WRITE`, `CLAUDE_EFFORT_SCORE`, `CLAUDE_EFFORT_WRITE`, `OWNER_SCORE_MAX_JOBS`, `DISCOVER_MAX_NEW` | Optional: the owner's AI on Claude (see "The owner on Claude") |
+| `ANTHROPIC_API_KEY`, `CLAUDE_MODEL_SCORE`, `CLAUDE_MODEL_WRITE`, `CLAUDE_EFFORT_SCORE`, `CLAUDE_EFFORT_WRITE`, `OWNER_SCORE_MAX_JOBS`, `DISCOVER_MAX_NEW`, `DISCOVER_MAX_SEARCHES`, `FETCH_DUE_HOURS` | Optional: the owner's AI on Claude (see "The owner on Claude") |
 | `JSEARCH_API_KEY`, `JSEARCH_HOST`, `JSEARCH_MONTHLY_LIMIT`, `JSEARCH_KEYWORDS`, `JSEARCH_SOURCE` | JSearch (owner key; users add their own in Settings) |
 | `ADZUNA_APP_ID`, `ADZUNA_APP_KEY`, `JOOBLE_API_KEY`, `HN_SOURCE` | Optional boards |
 | `OWNER_SCRAPERS`, `SCRAPER_*` | Owner-only Austrian scrapers and their limits |

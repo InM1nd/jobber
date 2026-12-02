@@ -35,8 +35,8 @@ export function countToday(status: string | null | undefined, now = new Date()) 
   return day === now.toISOString().slice(0, 10) ? Number(n) || 0 : 0;
 }
 
-/** Takes one of `max` runs allowed today for `name`; false when today's are used up. */
-export async function takeDailyRun(name: string, max: number): Promise<boolean> {
+/** Takes one of `max` runs allowed today for `name`: today's run number (1…max), or false when they're used up. */
+export async function takeDailyRun(name: string, max: number): Promise<number | false> {
   const prisma = getPrisma();
   const key = `runs:${name}`;
   const row = await prisma.cronJob.findUnique({ where: { name: key } });
@@ -44,5 +44,5 @@ export async function takeDailyRun(name: string, max: number): Promise<boolean> 
   if (used >= max) return false;
   const lastStatus = `${new Date().toISOString().slice(0, 10)}:${used + 1}`;
   await prisma.cronJob.upsert({ where: { name: key }, create: { name: key, lastStatus, lastRunAt: new Date() }, update: { lastStatus, lastRunAt: new Date() } });
-  return true;
+  return used + 1;
 }
