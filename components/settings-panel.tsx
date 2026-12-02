@@ -10,6 +10,7 @@ import { SectionNav } from '@/components/ui/section-nav';
 import { Button } from '@/components/ui/button';
 import { Group, Notice, Row, sectionHeadingClass } from '@/components/ui/kit';
 import { GeminiKeyCard } from '@/components/gemini-key';
+import { AnthropicKeyCard } from '@/components/anthropic-key';
 import { JSearchKeyCard, type JSearchState } from '@/components/jsearch-key';
 import { insideTelegram } from '@/components/telegram-ui';
 import type { LinkedAccounts } from '@/lib/data/service';
@@ -20,6 +21,7 @@ const MEMBER_SECTIONS = SETTINGS_SECTIONS.slice(0, 3);
 export function SettingsPanel({
   usage,
   geminiKey,
+  anthropicKey = null,
   shared,
   accounts,
   botUsername,
@@ -29,6 +31,7 @@ export function SettingsPanel({
 }: {
   usage: { limits: { score: number; write: number; parse: number }; used: { score: number; write: number; parse: number } };
   geminiKey: { addedAt: string } | null;
+  anthropicKey?: { addedAt: string } | null;
   shared: { left: number };
   accounts: LinkedAccounts;
   botUsername: string;
@@ -121,6 +124,7 @@ export function SettingsPanel({
 
       <SettingsSection id="ai" title="AI & keys">
       <GeminiKeyCard initial={geminiKey} />
+      <AnthropicKeyCard initial={anthropicKey} />
       {jsearch && <JSearchKeyCard initial={jsearch} />}
 
       <Group

@@ -59,7 +59,7 @@ Run the smallest check that proves the change:
    calls `markForRescore`, which only sets flags. Never write another prompt that sets `score`.
 2. **One AI entry point.** Every model call goes through `runAi` (`lib/ai/run.ts`) or `userChatClient` (`lib/ai/shared-client.ts`). They pick
    the user's own key or the shared pool and apply the per-user quota (`lib/ai/quota.ts`), the shared daily budget (`lib/ai/budget.ts`) and the
-   per-model limiter (`lib/ai/gemini.ts`). The owner with `ANTHROPIC_API_KEY` runs on Claude inside `runAi` (`lib/ai/claude.ts`, the only file that
+   per-model limiter (`lib/ai/gemini.ts`). A user's own Anthropic key (Settings), else the owner with `ANTHROPIC_API_KEY`, runs on Claude inside `runAi` (`lib/ai/claude.ts`, the only file that
    imports the Anthropic SDK), falling back to Gemini on any Claude error. Do not call `gemini()` or `claude()` from features. Do not import a model SDK elsewhere.
    Claude: no `temperature`/`top_p`, no `thinking: disabled`, no forced `tool_choice`; JSON through `schema` (structured outputs). Return AI failures with
    `aiErrorResponse` (`lib/ai/errors.ts`). Use tier `lite` by default. `verify` (Flash) is only for `verifyTop`.

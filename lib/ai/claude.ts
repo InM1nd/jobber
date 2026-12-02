@@ -1,9 +1,11 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { getPrisma } from '@/lib/db/prisma';
 import { isUnlimited } from './quota';
+import { getAnthropicKey } from '@/lib/data/keys';
 
 /**
- * Claude for the owner only (OWNER_TELEGRAM_ID + ANTHROPIC_API_KEY). Everyone else stays on Gemini.
+ * Claude for users who added their own Anthropic key in Settings, and for the owner (OWNER_TELEGRAM_ID) with
+ * ANTHROPIC_API_KEY. Everyone else stays on Gemini.
  * runAi (lib/ai/run.ts) is the only caller; features never import this file.
  *
  * - Scoring and parsing use CLAUDE_MODEL_SCORE (default Haiku 5.5, effort low); writing uses
@@ -40,28 +42,67 @@ export class ClaudeUnavailableError extends Error {
 }
 
 const BACKOFF_ROW = 'claude-backoff';
-let cached: Anthropic | null = null;
-const client = () => (cached ??= new Anthropic({ maxRetries: 1 }));
+/** The pause row for a key: the shared env key, or one user's own key. */
+const backoffRow = (userId?: string) => (userId ? `${BACKOFF_ROW}:${userId}` : BACKOFF_ROW);
+let testClient: Anthropic | null = null;
+const clients = new Map<string, Anthropic>();
+function client(apiKey?: string) {
+  if (testClient) return testClient;
+  const id = apiKey || 'env';
+  if (!clients.has(id)) clients.set(id, new Anthropic({ maxRetries: 1, ...(apiKey ? { apiKey } : {}) }));
+  return clients.get(id)!;
+}
 
 /** Test hook: swap the SDK client. */
 export function setClaudeClient(c: Anthropic | null) {
-  cached = c;
+  testClient = c;
 }
 
-/** Whether this user's AI work goes to Claude now: the owner, a key, and no pause after a billing/auth error. */
+/** Whose Claude a user runs on: their own key (Settings), else the owner's ANTHROPIC_API_KEY. */
+export interface ClaudeAccess {
+  /** The user's own key; undefined = the env key. */
+  apiKey?: string;
+  own: boolean;
+  /** Pause row owner for billing/auth errors. */
+  pauseFor?: string;
+}
+
+async function paused(row: string) {
+  const r = await getPrisma().cronJob.findUnique({ where: { name: row } }).catch(() => null);
+  return Boolean(r?.lastRunAt && r.lastRunAt > new Date());
+}
+
+/** Claude for this user now, or null: their own key, else the owner with ANTHROPIC_API_KEY; not while that key is paused. */
+export async function claudeAccess(userId: string): Promise<ClaudeAccess | null> {
+  const own = await getAnthropicKey(userId).catch(() => null);
+  if (own) return (await paused(backoffRow(userId))) ? null : { apiKey: own, own: true, pauseFor: userId };
+  if (!process.env.ANTHROPIC_API_KEY?.trim()) return null;
+  if (!(await isUnlimited(userId))) return null;
+  return (await paused(backoffRow())) ? null : { own: false };
+}
+
+/** Whether this user's AI work goes to Claude now (see claudeAccess). */
 export async function claudeFor(userId: string): Promise<boolean> {
-  if (!process.env.ANTHROPIC_API_KEY?.trim()) return false;
-  if (!(await isUnlimited(userId))) return false;
-  const row = await getPrisma().cronJob.findUnique({ where: { name: BACKOFF_ROW } }).catch(() => null);
-  return !(row?.lastRunAt && row.lastRunAt > new Date());
+  return Boolean(await claudeAccess(userId));
 }
 
-async function pause(ms: number, reason: string) {
+/** Checks a key with a free call (models.list); never stores or logs it. */
+export async function checkAnthropicKey(apiKey: string): Promise<boolean> {
+  try {
+    await (testClient ?? new Anthropic({ apiKey, maxRetries: 0, timeout: 10_000 })).models.list({ limit: 1 });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+async function pause(ms: number, reason: string, userId?: string) {
   const until = new Date(Date.now() + ms);
+  const name = backoffRow(userId);
   await getPrisma()
     .cronJob.upsert({
-      where: { name: BACKOFF_ROW },
-      create: { name: BACKOFF_ROW, lastRunAt: until, lastStatus: 'backoff', lastError: reason.slice(0, 300) },
+      where: { name },
+      create: { name, lastRunAt: until, lastStatus: 'backoff', lastError: reason.slice(0, 300) },
       update: { lastRunAt: until, lastStatus: 'backoff', lastError: reason.slice(0, 300) },
     })
     .catch(() => {});
@@ -80,6 +121,8 @@ export interface ClaudeOptions {
   moreEffort?: boolean;
   /** For the usage log line. */
   label?: string;
+  /** From claudeAccess: the user's own key (else the env key). */
+  access?: ClaudeAccess;
 }
 
 /** One Claude request; returns the final text (JSON text when a schema was given). */
@@ -102,7 +145,7 @@ export async function claude(prompt: string, opts: ClaudeOptions): Promise<strin
     let text = '';
     // A server tool (web search) may pause a long turn; send the partial answer back to let it continue.
     for (let turn = 0; turn < 4; turn++) {
-      const msg = await client().beta.messages.stream({ ...params, messages }).finalMessage();
+      const msg = await client(opts.access?.apiKey).beta.messages.stream({ ...params, messages }).finalMessage();
       const u = msg.usage;
       console.log(
         `claude ${opts.label || opts.purpose} model=${msg.model} in=${u.input_tokens} out=${u.output_tokens} cache_read=${u.cache_read_input_tokens ?? 0} cache_write=${u.cache_creation_input_tokens ?? 0} searches=${u.server_tool_use?.web_search_requests ?? 0} stop=${msg.stop_reason}`,
@@ -122,8 +165,8 @@ export async function claude(prompt: string, opts: ClaudeOptions): Promise<strin
       const status = e.status;
       // Billing ("credit balance", spend limit), auth and permission problems won't fix themselves within minutes.
       const billing = e instanceof Anthropic.BadRequestError && /credit|billing|spend|limit/i.test(e.message);
-      if (status === 401 || status === 403 || billing) await pause(60 * 60_000, `${status}: ${e.message}`);
-      else if (status === 429) await pause(60_000, `429: ${e.message}`);
+      if (status === 401 || status === 403 || billing) await pause(60 * 60_000, `${status}: ${e.message}`, opts.access?.pauseFor);
+      else if (status === 429) await pause(60_000, `429: ${e.message}`, opts.access?.pauseFor);
       console.warn(`claude ${opts.label || opts.purpose} failed (${status ?? 'network'}): ${e.message.slice(0, 200)}`);
       throw new ClaudeUnavailableError(`Claude unavailable (${status ?? 'network'})`);
     }
