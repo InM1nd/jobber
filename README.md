@@ -71,16 +71,39 @@ The owner's agent sends what it finds to the **job pool**, not the tracker; Jobb
 - `GET /api/agent/jobs?jobIds=…` — queued / skipped (+ reason) / scored (+ score) for jobs sent earlier.
 - `GET|POST /api/agent/applications`, `GET|PATCH /api/agent/applications/<id>` — read the tracker, change status on real events (`skipReason` supported).
 
-Auth: `Authorization: Bearer $AGENT_API_KEY`. Full request examples: [`mcp/README.md`](mcp/README.md). The same file sets up the Claude MCP connector (stdio server in `mcp/`, or the remote endpoint `/api/mcp`).
+Auth: `Authorization: Bearer $AGENT_API_KEY`. Full request examples: [`mcp/README.md`](mcp/README.md).
+
+A single item answers `{jobId, matchId, score, duplicateOf?, skipped?}` at the top level (score is `null` while the job waits in the queue).
+
+Prompt snippet for the Grok desktop bot (paste into its instructions; keep the key in its secret settings, not in the prompt):
+
+```text
+When you find a job posting that fits me (Vienna or Austria hybrid; remote only if Austria/EU is eligible, also via EOR;
+mid-level frontend / product / full-stack engineer, TypeScript, React, Next.js; English; German A2; contract/B2B is fine),
+send it to Jobber, one request per job:
+
+POST https://<jobber-host>/api/agent/jobs
+Authorization: Bearer <AGENT_API_KEY>
+Content-Type: application/json
+{"url": "<the employer's own posting link if you have it, else the board link>",
+ "title": "<job title>", "company": "<company>", "location": "<city/remote as stated>",
+ "description": "<the full ad text, copied, at least a few paragraphs>",
+ "note": "<one line: why it fits me>"}
+
+If you only have the link, send {"url": "...", "note": "..."}; if the page is blocked, send {"text": "<the whole ad>", "url": "...", "note": "..."}.
+The reply has jobId, matchId and score (0-100, or null if still queued); duplicateOf means Jobber already had it.
+Never apply anywhere and never send anything to the employer.
+``` The same file sets up the Claude MCP connector (stdio server in `mcp/`, or the remote endpoint `/api/mcp`).
 
 ## Features at a glance
 
 - Telegram sign-in from Mini App `initData` (HMAC with the bot token, 24 h max age), signed-cookie session; web sign-in through the bot; email magic link still works.
 - CV-first onboarding: PDF or text → structured profile (zod-validated) → editable "Here's what I understood" card → search plan built only from verified boards (`lib/companies/seed.json`) → first fetch + score in small serverless-safe steps with a progress card.
 - Guided profile form (source of truth), several CVs, "Facts about me", writing rules, company watch list with ATS auto-detection.
-- Sources: Greenhouse, Lever, Ashby, Workable, Personio, Recruitee, SmartRecruiters, Teamtailor/RSS, BambooHR, Workday; keyword boards Remotive, Jobicy, Himalayas, Arbeitnow, RemoteOK, We Work Remotely, Working Nomads, The Muse, Bundesagentur, Adzuna, Jooble, HN "Who is hiring?"; JSearch (Google for Jobs: LinkedIn, Indeed…) with each user's own key; owner-only Austrian scrapers (karriere.at, StepStone, derStandard); Grok Bot.
+- Sources: Greenhouse, Lever, Ashby, Workable, Personio, Recruitee, SmartRecruiters, Teamtailor/RSS, BambooHR, Workday; keyword boards Remotive, Jobicy, Himalayas, Arbeitnow, RemoteOK, We Work Remotely, Working Nomads, The Muse, Bundesagentur, Adzuna, Jooble, HN "Who is hiring?"; JSearch (Google for Jobs: LinkedIn, Indeed…) with each user's own key; owner-only Austrian scrapers (karriere.at incl. Austria-wide home office, StepStone, derStandard, DEVjobs.at) and a daily check of Austrian companies' own careers pages (`lib/companies/careers-pages.json`, JSON-LD or job links); Grok Bot. LinkedIn is not scraped (ToS): it arrives through JSearch and LinkedIn alert emails forwarded to `/api/agent/jobs`.
 - Matches: score with breakdown, requirement coverage, red flags, best CV, "via LinkedIn" / "found by Grok", Flash double-check note.
 - Writing: cover letters with versions, paragraph rewrites and refine chips; tailored-CV advice that only quotes the real CV; application-form drafts from real ATS questions; a fact guard flags names, numbers and links nothing backs up. Agent drafts write letters for the best new matches each morning (never sent).
+- Company research (owner on Claude): a "Research" button on a match brings product, recent news, stack and who hires from a few web searches; letters use it for "why this company". When an application moves to interview, a prep pack (likely questions mapped to your own stories, questions to ask) is appended to its notes once.
 - Replies: forward an employer email to the bot → status, note, next step and interview time are updated (with Undo) and a draft answer comes back; interviews to Google Calendar / `.ics`.
 - Weekly source-health report to the owner (Mondays): sources that fail, went stale or have no open jobs.
 - SSRF-safe fetching of user links; AES-256-GCM for stored keys; demo mode without Supabase.
@@ -96,18 +119,51 @@ Flash-lite does everything by default; Flash is used only for the daily double-c
 | Per user, own key | `AI_BYO_DAILY_SCORE_CALLS`=80, `AI_BYO_DAILY_WRITES`=60, `AI_BYO_DAILY_CV_PARSES`=20 |
 | Scoring | `AI_PRESCORE_MIN`=40, `AI_TOP_CANDIDATES`=24 per run, `AI_RESCORE_TOP`=24, `AI_VERIFY_MIN`=70, `AI_VERIFY_TOP`=5 (0 = off) |
 
+### The owner on Claude
+
+With an Anthropic key saved in Settings (any user), or `ANTHROPIC_API_KEY` for the owner, AI work runs on Claude through `runAi` (`lib/ai/claude.ts`): scoring and page parsing on `CLAUDE_MODEL_SCORE` (default `claude-haiku-5-5`, effort `CLAUDE_EFFORT_SCORE`=low), letters, form drafts, CV advice, follow-ups and reply reading on `CLAUDE_MODEL_WRITE` (default `claude-sonnet-5-5`, effort `CLAUDE_EFFORT_WRITE`=medium). Scores come back as structured JSON and also carry the ad's minimum years, whether Austria is eligible, the work language and the contract type; code then caps ads over 5 years and drops remote roles closed to Austria and required German B2+. `/api/cron/owner-score` scores up to `OWNER_SCORE_MAX_JOBS`=300 queued jobs right after each fetch. Any Claude error falls back to Gemini; billing and auth errors pause Claude for an hour. There is no cost table in code: **set a hard monthly spend limit in the Anthropic Console**. Each call logs its token usage (`claude <kind> model=… in=… out=…`).
+
 ## Cron (vercel.json, UTC)
 
 | Time | Route | What |
 | --- | --- | --- |
-| 08:00 | `/api/cron/fetch-jobs` | Fetch due sources, close taken-down jobs, daily digest, Monday source report |
-| 09:00 | `/api/cron/match-jobs` | Filter + score, Flash double-check |
-| 09:40 | `/api/cron/agent-drafts` | Letters for the best new matches (owner) |
+| 08:00 | `/api/cron/fetch-jobs` | Fetch due sources, close taken-down jobs |
+| 08:10 | `/api/cron/owner-score` | The owner's scoring on Claude (300 s; does nothing without `ANTHROPIC_API_KEY`) |
+| 09:00 | `/api/cron/match-jobs` | Filter + score, Flash double-check, then the daily digest and the Monday source report |
+| 06:00 | `/api/cron/discover-companies` | New companies for the owner's watch list (Claude + web search, ≤10 searches, ATS boards only); up to 3 runs a day with the local scheduler, each a different segment |
+| 09:40 | `/api/cron/agent-drafts` | Letters for the best new matches (owner; on Claude each one researches the company first), then missing interview prep packs |
 | 10:00 | `/api/cron/follow-ups` | Telegram follow-up reminders |
 | 14:00 | `/api/cron/fetch-jobs?slot=2` | Second fetch |
+| 14:10 | `/api/cron/owner-score?slot=2` | The owner's scoring on Claude |
 | 15:00 | `/api/cron/match-jobs?slot=2` | Score the second fetch |
 
 Every cron route requires `Authorization: Bearer $CRON_SECRET` (Vercel Cron sends it).
+
+### Local scheduler (more often than Vercel allows)
+
+Vercel's plan limits how often crons run. `scripts/scheduler/` runs them from your own machine (WSL Ubuntu with systemd) with systemd **user** timers; the Vercel crons stay as a fallback. Every endpoint guards itself (a lock per cron, a daily counter for discovery and letters, per-source freshness for fetching), so double calls are harmless.
+
+| Timer (Vienna time) | Calls |
+| --- | --- |
+| `jobber-fetch` 07, 10, 13, 16, 19, 22:00 | `fetch-jobs?due=2` |
+| `jobber-owner-score` +10 min | `owner-score` |
+| `jobber-match` +25 min | `match-jobs` (everyone else; the first run sends the digest) |
+| `jobber-agent-drafts` 08:40 | `agent-drafts` (letters once a day, interview prep) |
+| `jobber-follow-ups` 09:00 | `follow-ups` |
+| `jobber-discover` 08:30, 13:30, 18:30 | `discover-companies` (3 runs a day max) |
+
+```bash
+scripts/scheduler/install.sh                 # copies jobber-cron to ~/.local/bin, units to ~/.config/systemd/user, creates ~/.config/jobber/cron.env (600)
+nano ~/.config/jobber/cron.env               # JOBBER_URL=https://<your app>.vercel.app  and  CRON_SECRET=<the value set on Vercel>
+jobber-cron fetch                            # one manual call to check the URL and secret (expect HTTP 200)
+systemctl --user enable --now jobber-fetch.timer jobber-owner-score.timer jobber-match.timer \
+  jobber-agent-drafts.timer jobber-follow-ups.timer jobber-discover.timer
+systemctl --user list-timers 'jobber-*'      # next runs
+journalctl --user -u 'jobber-cron@*' -f      # output
+loginctl enable-linger "$USER"               # keep user timers running without an open session (WSL itself must be running)
+```
+
+Turn it off with `systemctl --user disable --now 'jobber-*.timer'`. Never commit `cron.env`.
 
 ## Setup
 
@@ -156,6 +212,7 @@ cp .env.example .env.local
 | `AGENT_API_KEY` | Grok Bot's key for `/api/agent/*` (full access) |
 | `AGENT_API_KEY_CLAUDE`, `AGENT_API_KEY_CLAUDE_WRITE`, `MCP_URL_TOKEN` | Claude connector: read-only key, opt-in writes, secret MCP URL |
 | `AGENT_DRAFTS`, `AGENT_DRAFTS_ALL`, `AGENT_DRAFTS_PER_DAY`, `AGENT_DRAFTS_MIN_SCORE` | Morning letter drafts |
+| `ANTHROPIC_API_KEY`, `CLAUDE_MODEL_SCORE`, `CLAUDE_MODEL_WRITE`, `CLAUDE_EFFORT_SCORE`, `CLAUDE_EFFORT_WRITE`, `OWNER_SCORE_MAX_JOBS`, `DISCOVER_MAX_NEW`, `DISCOVER_MAX_SEARCHES`, `FETCH_DUE_HOURS` | Optional: the owner's AI on Claude (see "The owner on Claude") |
 | `JSEARCH_API_KEY`, `JSEARCH_HOST`, `JSEARCH_MONTHLY_LIMIT`, `JSEARCH_KEYWORDS`, `JSEARCH_SOURCE` | JSearch (owner key; users add their own in Settings) |
 | `ADZUNA_APP_ID`, `ADZUNA_APP_KEY`, `JOOBLE_API_KEY`, `HN_SOURCE` | Optional boards |
 | `OWNER_SCRAPERS`, `SCRAPER_*` | Owner-only Austrian scrapers and their limits |
@@ -194,7 +251,7 @@ Web sign-in uses the bot too: "Sign in with Telegram" opens `t.me/<bot>?start=lo
 
 ### 7. AI keys
 
-Nothing to paste for users: the shared `GEMINI_API_KEY` runs everything within the quotas above. In **Settings**, a user can add their own free Gemini key (checked with `models.list`, stored AES-256-GCM encrypted) for bigger limits, and a JSearch key for LinkedIn/Indeed results.
+Nothing to paste for users: the shared `GEMINI_API_KEY` runs everything within the quotas above. In **Settings**, a user can add their own free Gemini key (checked with `models.list`, stored AES-256-GCM encrypted) for bigger limits, their own Anthropic key (checked with `models.list`; scoring, letters, company research and interview prep then run on Claude with the own-key limits — set a spend limit in the Claude Console), and a JSearch key for LinkedIn/Indeed results. The owner can paste their key there too, which makes `ANTHROPIC_API_KEY` optional.
 
 ### 8. Vercel
 

@@ -9,12 +9,49 @@ import { JSEARCH_FRESH_MS } from '@/lib/sources/jsearch';
  * Company ATS boards return every open job in one response, so a job missing from it was taken down.
  * Keyword boards, aggregators and scrapers return search results: a missing job there means nothing.
  */
-export const FULL_LIST_TYPES = ['greenhouse', 'ashby', 'lever', 'workable', 'personio', 'recruitee', 'teamtailor', 'bamboohr'];
+export const FULL_LIST_TYPES = ['greenhouse', 'ashby', 'lever', 'workable', 'personio', 'recruitee', 'teamtailor', 'bamboohr', 'smartrecruiters'];
+/** Boards whose one response stops at a page size: a reply that fills the page may be partial. */
+const PAGE_SIZE: Record<string, number> = { smartrecruiters: 100 };
+/** Closing checks the whole reply, not the first `maxJobs` stored, up to this size. */
+export const CLOSE_CAP = 1000;
 
 /** Whether a fetch result is complete enough to close the jobs it no longer lists. */
-export function closesMissing(sourceType: string, seen: number, maxJobs: number) {
+export function closesMissing(sourceType: string, seen: number, cap = CLOSE_CAP) {
   // Zero is more often a hiccup (API change, block) than a company with no openings; a capped list is partial.
-  return FULL_LIST_TYPES.includes(sourceType.toLowerCase()) && seen > 0 && seen < maxJobs;
+  const type = sourceType.toLowerCase();
+  return FULL_LIST_TYPES.includes(type) && seen > 0 && seen < Math.min(cap, PAGE_SIZE[type] ?? Infinity);
+}
+
+/**
+ * urlKey has no unique index, and the fetch cron runs several sources at once, so two sources can store the
+ * same posting in the same second (or an update can rewrite a row's keys onto another job's). Of copies
+ * that share a key, the oldest active one stays; this source's newer copies are returned to be closed.
+ */
+async function newerTwins(sourceId: string, keys: string[]): Promise<Set<string>> {
+  if (!keys.length) return new Set();
+  const list = [...new Set(keys)];
+  const jobs = await getPrisma().job.findMany({
+    where: { isActive: true, OR: [{ urlKey: { in: list } }, { dedupeKey: { in: list } }] },
+    select: { id: true, sourceId: true, externalId: true, urlKey: true, dedupeKey: true, createdAt: true },
+  });
+  return pickNewerTwins(sourceId, jobs);
+}
+
+type TwinRow = { id: string; sourceId: string; externalId: string; urlKey: string | null; dedupeKey: string | null; createdAt: Date };
+/** Pure part of newerTwins: externalIds of `sourceId`'s rows that share a key with an older row. */
+export function pickNewerTwins(sourceId: string, jobs: TwinRow[]): Set<string> {
+  const oldest = new Map<string, TwinRow>();
+  const byAge = [...jobs].sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime() || a.id.localeCompare(b.id));
+  const out = new Set<string>();
+  for (const j of byAge) {
+    for (const k of [j.urlKey, j.dedupeKey]) {
+      if (!k) continue;
+      const first = oldest.get(k);
+      if (!first) oldest.set(k, j);
+      else if (first.id !== j.id && j.sourceId === sourceId) out.add(j.externalId);
+    }
+  }
+  return out;
 }
 
 /** Fetches one source and upserts its jobs. Returns how many jobs it saw. */
@@ -25,6 +62,8 @@ export async function ingestSource(source: DbSource, maxJobs = 80): Promise<numb
   if (source.sourceType === 'manual' || source.sourceType === 'agent') return 0;
   // JSearch costs the user's monthly requests: once a day is plenty.
   if (source.sourceType === 'jsearch' && source.lastFetchedAt && Date.now() - source.lastFetchedAt.getTime() < JSEARCH_FRESH_MS) return 0;
+  // A company's own careers page: one request a day is polite and enough.
+  if (source.sourceType === 'careers' && source.lastFetchedAt && Date.now() - source.lastFetchedAt.getTime() < JSEARCH_FRESH_MS) return 0;
   try {
     const all = await fetchJobsFromSource({
       company: source.company,
@@ -81,7 +120,9 @@ export async function ingestSource(source: DbSource, maxJobs = 80): Promise<numb
     if (toCreate.length) {
       await prisma.job.createMany({ data: toCreate.map((r) => ({ sourceId: source.id, externalId: r.externalId, ...r.data })), skipDuplicates: true });
     }
-    const toUpdate = rows.filter((r) => existing.has(r.externalId));
+    const twins = await newerTwins(source.id, rows.flatMap((r) => [r.data.urlKey, r.data.dedupeKey]).filter((k): k is string => Boolean(k)));
+    if (twins.size) await prisma.job.updateMany({ where: { sourceId: source.id, externalId: { in: [...twins] } }, data: { isActive: false } });
+    const toUpdate = rows.filter((r) => existing.has(r.externalId) && !twins.has(r.externalId));
     for (let i = 0; i < toUpdate.length; i += 25) {
       await prisma.$transaction(
         toUpdate.slice(i, i + 25).map((r) =>
@@ -91,9 +132,10 @@ export async function ingestSource(source: DbSource, maxJobs = 80): Promise<numb
     }
 
     // Taken down on the company's board → inactive: out of Matches, digests and drafts; the tracker says so.
-    if (closesMissing(source.sourceType, all.length, maxJobs)) {
+    // Checked against the whole reply, so a board with more than maxJobs openings still closes its old jobs.
+    if (closesMissing(source.sourceType, all.length)) {
       await prisma.job.updateMany({
-        where: { sourceId: source.id, isActive: true, externalId: { notIn: rows.map((r) => r.externalId) } },
+        where: { sourceId: source.id, isActive: true, externalId: { notIn: all.map((j) => j.externalId) } },
         data: { isActive: false },
       });
     }

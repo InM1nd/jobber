@@ -4,7 +4,7 @@ import { getPrisma } from '@/lib/db/prisma';
 import { isDemoMode } from '@/lib/demo/mode';
 import { demoStore } from '@/lib/demo/store';
 import { aiErrorResponse } from '@/lib/ai/errors';
-import { checkUrl, extractJob, fetchJobPage, NeedTextError, saveManualJob } from '@/lib/jobs/add-by-link';
+import { checkUrl, extractJob, extractJobFromUrl, NeedTextError, saveManualJob } from '@/lib/jobs/add-by-link';
 import { scoreOne } from '@/lib/search/score';
 import { adviseCv } from '@/lib/ai/cv-advice';
 import { parseAiMeta, stamp } from '@/lib/ai/meta';
@@ -54,7 +54,7 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
       } catch {
         return NextResponse.json({ error: 'That link can’t be fetched. Paste the job description instead.', code: 'need_text' }, { status: 422 });
       }
-      const job = await extractJob(user.id, { html: await fetchJobPage(url) });
+      const job = await extractJobFromUrl(user.id, url);
       jobId = (await saveManualJob(user.id, { ...job, company: job.company || app.company, title: job.title || app.role }, url.toString())).id;
     }
     if (jobId !== app.jobId) await prisma.application.update({ where: { id }, data: { jobId } });
@@ -69,8 +69,10 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
       const cv = match.cvId ? await prisma.cv.findFirst({ where: { id: match.cvId, userId: user.id } }) : null;
       const cvText = cv?.text || profile.cvText;
       if (cvText) {
+        const cvs = await prisma.cv.findMany({ where: { userId: user.id }, select: { text: true } });
+        const evidence = { skills: profile.skills, cvTexts: [profile.cvText || '', ...cvs.map((c) => c.text)] };
         const gaps = gapNames(parseStoredRequirements(match.requirements), 6);
-        const advice = await adviseCv(user.id, cvText, { title: match.job.title, company: match.job.company || app.company, description: match.job.description }, gaps);
+        const advice = await adviseCv(user.id, cvText, { title: match.job.title, company: match.job.company || app.company, description: match.job.description }, gaps, evidence);
         await prisma.jobMatch.update({ where: { id: match.id }, data: { cvAdvice: advice as object, aiMeta: { ...parseAiMeta(match.aiMeta), advice: stamp('advice') } as object } });
       }
     } catch {}

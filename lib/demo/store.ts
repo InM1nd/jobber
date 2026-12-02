@@ -51,6 +51,8 @@ export interface DemoMatch {
   tailoredCv?: string | null;
   cvId?: string | null;
   cvLabel?: string | null;
+  /** Same company is in the tracker for another role, e.g. "in tracker: rejected 14.10". */
+  trackerNote?: string | null;
   locationTier?: string | null;
   subScores?: Record<string, number> | null;
   requirements?: import('@/lib/search/requirements').RequirementItem[] | null;

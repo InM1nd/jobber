@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { salvageResults } from './score';
 import { scoringChanged } from './rescore';
 import { decisionsFrom, calibrationBlock } from './calibration';
-import { closesMissing } from '@/lib/jobs/ingest';
+import { closesMissing, pickNewerTwins } from '@/lib/jobs/ingest';
 import { unhealthy } from '@/lib/jobs/health';
 import { skipReasonOf, withSkipReason } from '@/lib/tracker/skip';
 import { modelsFor } from '@/lib/ai/gemini';
@@ -26,6 +26,11 @@ describe('closesMissing', () => {
     expect(closesMissing('greenhouse', 80, 80)).toBe(false);
     expect(closesMissing('remotive', 12, 80)).toBe(false);
     expect(closesMissing('scrape:karriere', 12, 80)).toBe(false);
+  });
+  it('checks the whole reply, not the 80 stored, and respects page sizes', () => {
+    expect(closesMissing('greenhouse', 140)).toBe(true);
+    expect(closesMissing('smartrecruiters', 60)).toBe(true);
+    expect(closesMissing('smartrecruiters', 100)).toBe(false);
   });
 });
 
@@ -80,5 +85,18 @@ describe('source health', () => {
 describe('verify tier', () => {
   it('uses Flash only', () => {
     expect(modelsFor('verify')).toEqual([process.env.GEMINI_MODEL || 'gemini-3.5-flash']);
+  });
+});
+
+describe('pickNewerTwins', () => {
+  it('closes this source\'s newer copy of a posting another source stored first', () => {
+    const at = (s: string) => new Date(`2026-11-20T08:00:${s}Z`);
+    const jobs = [
+      { id: 'a', sourceId: 'jobicy-1', externalId: 'x1', urlKey: 'url:jobicy.com/jobs/1', dedupeKey: 'canonical|web engineer|remote', createdAt: at('00') },
+      { id: 'b', sourceId: 'jobicy-2', externalId: 'x1', urlKey: 'url:jobicy.com/jobs/1', dedupeKey: 'canonical|web engineer|remote', createdAt: at('01') },
+      { id: 'c', sourceId: 'jobicy-2', externalId: 'x2', urlKey: 'url:jobicy.com/jobs/2', dedupeKey: 'acme|dev|remote', createdAt: at('02') },
+    ];
+    expect([...pickNewerTwins('jobicy-2', jobs)]).toEqual(['x1']);
+    expect([...pickNewerTwins('jobicy-1', jobs)]).toEqual([]);
   });
 });

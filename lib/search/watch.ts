@@ -1,8 +1,11 @@
 import { PLATFORMS, scraperSourceUrl, scrapersEnabledFor } from '@/lib/scrapers';
 import { getPrisma } from '@/lib/db/prisma';
 import { boardUrl } from '@/lib/companies/seed';
+import careersPages from '@/lib/companies/careers-pages.json';
+
+const CAREERS_PAGES = (careersPages as { companies: Array<{ name: string; careersUrl: string }> }).companies;
 import { ensureBoardSources, ensureSourceRows, sourceSpecs } from './pipeline';
-import { jsearchKeyFor, jsearchSourceUrl } from '@/lib/sources/jsearch';
+import { jsearchKeyFor, jsearchRotatingUrl } from '@/lib/sources/jsearch';
 
 export interface WatchCompany {
   name: string;
@@ -50,25 +53,36 @@ export async function rebuildSources(userId: string, companies?: Array<WatchComp
     companyIds = current.map((c) => c.id);
     names = current.map((c) => c.name);
   }
-  const scraperIds = await ownerScraperSources(userId, keywords, profile.location);
+  const scraperIds = await ownerScraperSources(userId, keywords, profile.location, where.remote);
+  const careersIds = await ownerCareersSources(userId);
   const jsearchIds = await jsearchSources(userId, keywords, where);
   // Keep the user's own "Added by you" source.
   const manual = await prisma.jobSource.findMany({ where: { id: { in: profile.sourceIds }, sector: 'manual' }, select: { id: true } });
-  const sourceIds = [...new Set([...jsearchIds, ...scraperIds, ...companyIds, ...boardIds, ...manual.map((m) => m.id)])];
+  const sourceIds = [...new Set([...jsearchIds, ...scraperIds, ...companyIds, ...boardIds, ...careersIds, ...manual.map((m) => m.id)])];
   await prisma.profile.update({ where: { userId }, data: { sourceIds, watchedCompanies: names } });
   return sourceIds;
 }
 
-/** JSearch (Google for Jobs: LinkedIn, Indeed…) for users with a key: two keywords, one row each, per user. */
+/**
+ * JSearch (Google for Jobs: LinkedIn, Indeed…) for users with a key: two rotating slots that walk the whole
+ * keyword list (a different keyword each day, two requests a day), plus one remote query for jobs open to
+ * the user's country when they accept remote. About 90 requests a month.
+ */
 async function jsearchSources(userId: string, keywords: string[], place: { city: string | null; country: string | null; remote: boolean }) {
   const on = process.env.JSEARCH_SOURCE !== 'off' && Boolean(await jsearchKeyFor(userId));
-  const kws = on ? [...new Set(keywords.map((k) => k.trim().toLowerCase()).filter(Boolean))].slice(0, Number(process.env.JSEARCH_KEYWORDS || 2)) : [];
-  const ids = await ensureSourceRows(kws.map((k) => ({
-    company: `JSearch · ${k}${place.city ? ` · ${place.city}` : ''}`,
+  const kws = on ? [...new Set(keywords.map((k) => k.trim().toLowerCase()).filter(Boolean))] : [];
+  const slots = Math.min(kws.length, Number(process.env.JSEARCH_KEYWORDS || 2));
+  const label = kws.length > slots ? 'rotating' : null;
+  const specs = Array.from({ length: slots }, (_, i) => ({
+    company: `JSearch · ${label ? `${label} ${i + 1}/${slots}` : kws[i]}${place.city ? ` · ${place.city}` : ''}`,
     sourceType: 'jsearch',
-    sourceUrl: jsearchSourceUrl(userId, k, place),
+    sourceUrl: jsearchRotatingUrl(userId, kws, { index: i, of: slots }, place),
     sector: 'board',
-  })));
+  }));
+  if (kws.length && place.remote && place.country) {
+    specs.push({ company: `JSearch · remote · ${place.country}`, sourceType: 'jsearch', sourceUrl: jsearchRotatingUrl(userId, kws, { index: 0, of: 1, remote: true }, place), sector: 'board' });
+  }
+  const ids = await ensureSourceRows(specs);
   // Rows for old keywords or places would keep spending this user's requests: switch them off.
   await deactivateJSearch(userId, ids);
   return ids;
@@ -82,7 +96,7 @@ export async function deactivateJSearch(userId: string, keep: string[] = []) {
 }
 
 /** Allow-listed Austrian platform scrapers (OWNER_SCRAPERS=true + OWNER_TELEGRAM_ID or SCRAPER_TELEGRAM_IDS). */
-async function ownerScraperSources(userId: string, keywords: string[], city?: string | null) {
+async function ownerScraperSources(userId: string, keywords: string[], city?: string | null, remote = true) {
   const user = await getPrisma().user.findUnique({ where: { id: userId }, select: { telegramId: true } });
   if (!scrapersEnabledFor(user)) return [];
   // Normalised so identical keyword+city queries map to ONE shared source row across users.
@@ -96,7 +110,26 @@ async function ownerScraperSources(userId: string, keywords: string[], city?: st
       sector: 'scrape',
     })),
   );
-  return ensureSourceRows(specs);
+  // karriere.at across all of Austria, home-office jobs only: remote roles you can take from Austria.
+  if (remote && PLATFORMS.some((p) => p.id === 'karriere' && p.status === 'enabled')) {
+    const karriere = PLATFORMS.find((p) => p.id === 'karriere')!;
+    for (const k of kws.slice(0, 2)) {
+      specs.push({ company: `${karriere.name} · ${k} · oesterreich`, sourceType: 'scrape:karriere', sourceUrl: scraperSourceUrl('karriere', k, 'oesterreich'), sector: 'scrape' });
+    }
+  }
+  // Platforms that ignore the keyword or city (DEVjobs.at pages per technology) would repeat one URL: keep it once.
+  return ensureSourceRows([...new Map(specs.map((x) => [x.sourceUrl, x])).values()]);
+}
+
+/**
+ * Austrian companies whose careers page has no public ATS board (lib/companies/careers-pages.json, built by
+ * scripts/build-company-lists.mjs): one 'careers' source each, read once a day. Owner only, like the scrapers;
+ * sector 'scrape' keeps them out of the watch-list UI.
+ */
+async function ownerCareersSources(userId: string) {
+  const user = await getPrisma().user.findUnique({ where: { id: userId }, select: { telegramId: true } });
+  if (!scrapersEnabledFor(user) || process.env.CAREERS_PAGES === 'off') return [];
+  return ensureSourceRows(CAREERS_PAGES.map((c) => ({ company: c.name, sourceType: 'careers', sourceUrl: c.careersUrl, sector: 'scrape' })));
 }
 
 export { boardUrl };

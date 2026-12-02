@@ -39,7 +39,9 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
   try {
     if (switched && !isDemoMode()) await getPrisma().jobMatch.update({ where: { id }, data: { cvId, cvAdvice: Prisma.DbNull, tailoredCv: null } });
     if (kind === 'advice') {
-      const advice = await adviseCv(user.id, cvText, job, gapNames(match.requirements, 6));
+      const cvs = isDemoMode() ? [] : await getPrisma().cv.findMany({ where: { userId: user.id }, select: { text: true } });
+      const evidence = { skills: profile.skills, cvTexts: [profile.cvText || '', ...cvs.map((c) => c.text)] };
+      const advice = await adviseCv(user.id, cvText, job, gapNames(match.requirements, 6), evidence);
       const meta = stamp('advice');
       await saveMatchExtras(user.id, id, { cvAdvice: advice }, { advice: meta });
       return NextResponse.json({ advice, meta });

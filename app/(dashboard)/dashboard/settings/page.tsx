@@ -3,7 +3,7 @@ import { PageHeader } from '@/components/ui/kit';
 import { isOwner, linkedAccounts, requireUser } from '@/lib/data/service';
 import { isDemoMode } from '@/lib/demo/mode';
 import { usageSummary } from '@/lib/ai/quota';
-import { geminiKeyInfo } from '@/lib/data/keys';
+import { anthropicKeyInfo, geminiKeyInfo } from '@/lib/data/keys';
 import { budgetLeft, sharedUsageToday } from '@/lib/ai/budget';
 import { LITE_MODEL } from '@/lib/ai/gemini';
 import { jsearchKeyFor, jsearchKeyInfo, jsearchUsage } from '@/lib/sources/jsearch';
@@ -18,9 +18,9 @@ export default async function SettingsPage() {
   await connection();
   const user = await requireUser();
   if (!user) return null;
-  const geminiKey = await geminiKeyInfo(user.id);
+  const [geminiKey, anthropicKey] = await Promise.all([geminiKeyInfo(user.id), anthropicKeyInfo(user.id)]);
   const [usage, owner, shared, jsearch] = await Promise.all([
-    usageSummary(user.id, Boolean(geminiKey)),
+    usageSummary(user.id, Boolean(geminiKey || anthropicKey)),
     isDemoMode() ? Promise.resolve(true) : isOwner(user),
     sharedUsageToday(),
     isDemoMode()
@@ -36,6 +36,7 @@ export default async function SettingsPage() {
       <SettingsPanel
         usage={usage}
         geminiKey={geminiKey}
+        anthropicKey={anthropicKey}
         shared={{ left: budgetLeft(lite?.used ?? 0, LITE_MODEL(), false) }}
         accounts={linkedAccounts(user)}
         botUsername={bot}

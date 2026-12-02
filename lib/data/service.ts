@@ -158,12 +158,13 @@ function loadMatchRows(userId: string, where: object, take: number, withDescript
   });
 }
 
-async function shapeMatches(userId: string, matches: MatchRowDb[]) {
+async function shapeMatches(userId: string, matches: Array<MatchRowDb & { trackerNote?: string | null }>) {
   const cvIds = [...new Set(matches.map((m) => m.cvId).filter((v): v is string => Boolean(v)))];
   const cvs = cvIds.length ? await getPrisma().cv.findMany({ where: { id: { in: cvIds }, userId }, select: { id: true, label: true } }) : [];
   const cvLabel = new Map(cvs.map((c) => [c.id, c.label]));
   return matches.map((match) => ({
     cvLabel: match.cvId ? cvLabel.get(match.cvId) ?? null : null,
+    trackerNote: match.trackerNote ?? null,
     id: match.id,
     score: match.score,
     priority: match.priority as 'high' | 'medium' | 'low',

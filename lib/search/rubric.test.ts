@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { combine, languageScore, locationScore, parseAiScores, salaryScore, seniorityScore, yearsRequired } from './rubric';
+import { combine, factsVerdict, REMOTE_SCORE, RUBRIC_SYSTEM, languageScore, levelCap, locationScore, parseAiScores, scoreSchema, type JobFacts, salaryScore, seniorityScore, yearsRequired } from './rubric';
 import { prefilterJob, locationTier, titleLevel, type PrefilterProfile } from '@/lib/jobs/prefilter';
 import { budgetLeft, pacificDay } from '@/lib/ai/budget';
 import { detectAtsFromUrl } from '@/lib/companies/detect';
@@ -81,7 +81,7 @@ describe('rubric', () => {
     expect(locationScore('city')).toBeGreaterThan(locationScore('remote'));
     expect(languageScore(['English (Fluent)'], 'German is a plus')).toBe(75);
     expect(yearsRequired('You have 5+ years of experience')).toBe(5);
-    expect(seniorityScore({ seniority: 'mid', yearsExperience: 2 }, 'Frontend Engineer', '6+ years')).toBeLessThan(60);
+    expect(seniorityScore({ seniority: 'mid', yearsExperience: 2 }, 'Frontend Engineer', '6+ years of experience')).toBeLessThan(60);
     expect(seniorityScore({ seniority: 'mid', stretch: true }, 'Senior Frontend Engineer', '')).toBe(72);
     expect(salaryScore({ salaryMin: 60000 }, { salaryMax: 45000 })).toBe(20);
   });
@@ -144,5 +144,96 @@ describe('AI reply validation', () => {
     const got = parseAiScores(salvageResults(reply));
     expect(got.map((g) => g.id)).toEqual(['j1']);
     expect(parseAiScores({ results: [{ id: 'j3', roleFit: 'abc', skills: 3 }] })).toEqual([]);
+  });
+});
+
+
+describe('role fit calibration', () => {
+  it('separates work and responsibility from stack and optional domain familiarity', () => {
+    expect(RUBRIC_SYSTEM).toContain('role family, daily work, ownership, seniority of scope');
+    expect(RUBRIC_SYSTEM).toContain('Do NOT lower roleFit for tech stack or industry domain');
+    expect(RUBRIC_SYSTEM).toContain('stack belongs only in skills; domain only if the ad requires domain experience');
+    expect(RUBRIC_SYSTEM).toContain('Product Engineer (React, TypeScript, Python/FastAPI or similar), short-term rental startup": roleFit 82, skills 62');
+  });
+});
+
+
+describe('experience requirements', () => {
+  it.each([
+    ['Requirements\n5+ years experience in frontend development.\nBenefits\nVisa sponsorship option for relocation to NYC within 2+ years.', 5],
+    ['3-5 years of experience', 3],
+    ['3–5 years of experience', 3],
+    ['Founded 10 years ago.', null],
+    ['Relocate within 2+ years. In 3 years we plan to expand.', null],
+    ['At least 4 years.', 4],
+    ['5 Jahre Erfahrung', 5],
+    ['3+ years of experience and 7 years of frontend experience.', 7],
+    ['About us\nOur team has 12 years of experience.\nRequirements\n5+ years frontend experience.', 5],
+    ['About us\nFounded 10 years ago.\nRequirements\nReact and TypeScript.', null],
+    ['Requirements\n5+ years in React and TypeScript.', 5],
+    ['Minimum of 4 years in frontend.', 4],
+    ['Mindestens 3 Jahre Berufserfahrung', 3],
+  ])('extracts experience from %s', (text, expected) => {
+    expect(yearsRequired(text)).toBe(expected);
+  });
+});
+
+
+describe('salary currencies', () => {
+  it('compares USD compensation with the EUR profile floor after conversion', () => {
+    expect(salaryScore({ salaryMin: 70000 }, { salaryMin: 70000, salaryMax: 75000, currency: 'USD' })).toBe(80);
+    expect(salaryScore({ salaryMin: 70000 }, { salaryMax: 70000, currency: 'USD' })).toBe(20);
+  });
+  it('converts GBP and CHF, with unknown currencies neutral', () => {
+    expect(salaryScore({ salaryMin: 70000 }, { salaryMin: 65000, currency: 'GBP' })).toBe(100);
+    expect(salaryScore({ salaryMin: 70000 }, { salaryMin: 65000, currency: 'CHF' })).toBe(100);
+    expect(salaryScore({ salaryMin: 70000 }, { salaryMax: 10000, currency: 'JPY' })).toBe(70);
+  });
+  it('preserves EUR and missing-currency behaviour', () => {
+    expect(salaryScore({ salaryMin: 70000 }, { salaryMin: 70000, currency: 'EUR' })).toBe(100);
+    expect(salaryScore({ salaryMin: 70000 }, { salaryMin: 70000 })).toBe(100);
+    expect(salaryScore({ salaryMin: 70000 }, { salaryMin: 70000, currency: null })).toBe(100);
+    expect(salaryScore({ salaryMin: 70000 }, {})).toBe(70);
+  });
+});
+
+describe('levelCap (mid profile)', () => {
+  it('lets Senior titles asking up to 5 years score normally', () => {
+    expect(levelCap({ seniority: 'mid' }, 'Requirements\n- 5+ years of experience with React')).toBe(100);
+    expect(levelCap({ seniority: 'mid' }, 'Senior role, 3 years of experience')).toBe(100);
+    expect(levelCap({ seniority: 'mid' }, 'No years stated')).toBe(100);
+  });
+  it('caps ads asking more than 5 years, from the text or the model', () => {
+    expect(levelCap({ seniority: 'mid' }, 'Requirements\n- 6+ years of professional experience')).toBe(65);
+    expect(levelCap({ seniority: 'mid' }, 'No years stated', 7)).toBe(65);
+    expect(levelCap({ seniority: 'senior' }, 'Requirements\n- 8+ years of experience')).toBe(100);
+  });
+  it('ranks remote clearly below Austria for the owner; others keep 78', () => {
+    expect(locationScore('country') - locationScore('remote', REMOTE_SCORE.owner)).toBeGreaterThanOrEqual(25);
+    expect(locationScore('remote')).toBe(78);
+  });
+});
+
+describe('job facts (owner Claude scoring)', () => {
+  const facts = (f: Partial<JobFacts>): JobFacts => ({ minYears: null, austriaEligible: 'yes', remoteCountries: [], workLanguage: 'English', workLanguageLevel: 'C1', workLanguageMandatory: true, contractType: 'employee', ...f });
+  const owner = { country: 'Austria', location: 'Vienna, Austria', languages: ['English (Fluent)', 'German (A2)'] };
+  it('drops a remote role closed to Austria and required German B2+', () => {
+    expect(factsVerdict(owner, facts({ austriaEligible: 'no', remoteCountries: ['Germany', 'Netherlands'] }))).toBe('Remote only in Germany, Netherlands');
+    expect(factsVerdict(owner, facts({ workLanguage: 'German', workLanguageLevel: 'B2' }))).toBe('German B2 required');
+    expect(factsVerdict(owner, facts({ workLanguage: 'German', workLanguageLevel: 'B2', workLanguageMandatory: false }))).toBeNull();
+    expect(factsVerdict(owner, facts({ workLanguage: 'German', workLanguageLevel: 'B1' }))).toBeNull();
+    expect(factsVerdict(owner, facts({ austriaEligible: 'unclear' }))).toBeNull();
+    expect(factsVerdict({ ...owner, country: 'Germany', location: 'Berlin' }, facts({ austriaEligible: 'no' }))).toBeNull();
+  });
+  it('parses facts only when the model sent them, and the schema is strict', () => {
+    const [plain] = parseAiScores({ results: [{ id: 'j1', roleFit: 80, skills: 70 }] });
+    expect(plain.facts).toBeUndefined();
+    const [ext] = parseAiScores({ results: [{ id: 'j1', roleFit: 80, skills: 70, minYears: 6, austriaEligible: 'maybe', workLanguage: 'German', workLanguageLevel: 'B2', workLanguageMandatory: true, contractType: 'b2b' }] });
+    expect(ext.facts).toMatchObject({ minYears: 6, austriaEligible: 'unclear', workLanguageLevel: 'B2', contractType: 'b2b' });
+    const item = (scoreSchema(true) as any).properties.results.items;
+    expect(item.additionalProperties).toBe(false);
+    expect(item.required).toEqual(Object.keys(item.properties));
+    expect(item.required).toContain('austriaEligible');
+    expect((scoreSchema(false) as any).properties.results.items.required).not.toContain('minYears');
   });
 });

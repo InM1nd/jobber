@@ -1,5 +1,6 @@
 import { getPrisma } from '@/lib/db/prisma';
 import { isGenericCareersUrl, normalizeUrl } from '@/lib/agent/api';
+import { collapseDuplicates, vacancyKeys } from '@/lib/jobs/dedupe';
 
 /**
  * Links tracker Applications to Jobs the user has matches for (sets Application.jobId), so Matches,
@@ -103,26 +104,62 @@ export const APPLIED_STATUSES = ['applied', 'interview', 'on_hold', 'offer', 're
 /** Prisma filter: matches whose job is still open and not linked to an application the user already sent. */
 export const notTracked = (userId: string) => ({ job: { isActive: true, applications: { none: { userId, status: { in: APPLIED_STATUSES } } } } });
 
+export type TrackerApp = { company: string; role: string; url: string | null; status: string; updatedAt?: Date | null; appliedAt?: Date | null };
+type JobFace = { url: string | null; title: string; company: string };
+
+/** Same role after normalization (gender markers, place words, aliases), word for word; stricter than sameRole. */
+export function sameRoleExact(a: string, b: string) {
+  const x = roleTokens(a), y = roleTokens(b);
+  return x.size > 0 && x.size === y.size && [...x].every((w) => y.has(w));
+}
+
+const STATUS_LABEL: Record<string, string> = { to_apply: 'to apply', check_listing: 'check listing', on_hold: 'on hold' };
+const ddmm = (d: Date) => `${String(d.getUTCDate()).padStart(2, '0')}.${String(d.getUTCMonth() + 1).padStart(2, '0')}`;
+
+/**
+ * What the tracker says about one job. Hidden: same link as an application already sent; the same company
+ * and exactly the same role in any status (every board's copy, also rejected and skipped ones); or a close
+ * role match that was already sent. A job whose exact link is a not-yet-sent tracker row stays visible.
+ * Same company, other role: visible with a note like "in tracker: rejected 14.10".
+ */
+export function trackerVerdict(apps: TrackerApp[], job: JobFace): { hide: boolean; note: string | null } {
+  const key = normalizeUrl(job.url);
+  const linkOf = (a: TrackerApp) => {
+    const k = normalizeUrl(a.url);
+    return k && !isGenericCareersUrl(k) ? k : null;
+  };
+  const sent = (a: TrackerApp) => APPLIED_STATUSES.includes(a.status);
+  const firm = apps.filter((a) => sameCompany(a.company, job.company));
+  if (key && apps.some((a) => sent(a) && linkOf(a) === key)) return { hide: true, note: null };
+  if (firm.some((a) => sameRoleExact(a.role, job.title))) return { hide: true, note: null };
+  const openLink = key && apps.some((a) => !sent(a) && linkOf(a) === key);
+  if (!openLink && firm.some((a) => sent(a) && sameRole(a.role, job.title))) return { hide: true, note: null };
+  const latest = firm.filter((a) => !(openLink && linkOf(a) === key)).sort((a, b) => (b.updatedAt?.getTime() ?? 0) - (a.updatedAt?.getTime() ?? 0))[0];
+  if (!latest) return { hide: false, note: null };
+  const when = latest.updatedAt ?? latest.appliedAt;
+  return { hide: false, note: `in tracker: ${STATUS_LABEL[latest.status] ?? latest.status}${when ? ` ${ddmm(when)}` : ''}` };
+}
+
+type TrackedRow = { job: { url: string; title: string; company: string | null; source: { company: string } } };
 /**
  * One application can only carry one jobId, but the same posting often arrives from several boards
- * (ATS + karriere.at + derStandard + aggregators). This drops every match that is the same job as an
- * application the user already applied to (APPLIED_STATUSES): same normalized URL, or same
- * company + role. One small indexed query for the user's tracker, then in-memory matching.
+ * (ATS + karriere.at + derStandard + aggregators). Drops every match the tracker already covers
+ * (trackerVerdict), collapses copies of one vacancy into the copy closest to the employer, and sets
+ * `trackerNote` on jobs at a company that is in the tracker for another role.
+ * One small indexed query for the user's tracker, then in-memory matching.
  */
-export async function dropTracked<T extends { job: { url: string; title: string; company: string | null; source: { company: string } } }>(userId: string, rows: T[]): Promise<T[]> {
-  if (!rows.length) return rows;
-  const all = await getPrisma().application.findMany({ where: { userId }, select: { company: true, role: true, url: true, status: true } });
-  const apps = all.filter((a) => APPLIED_STATUSES.includes(a.status));
-  if (!apps.length) return rows;
-  const keys = (list: typeof all) => new Set(list.map((a) => normalizeUrl(a.url)).filter((u): u is string => Boolean(u) && !isGenericCareersUrl(u)));
-  const urls = keys(apps);
-  // A job whose exact URL is a not-yet-applied tracker entry (to_apply etc.) stays visible, even if it looks like a sibling role.
-  const open = keys(all.filter((a) => !APPLIED_STATUSES.includes(a.status)));
-  return rows.filter((r) => {
-    const company = r.job.company || r.job.source.company;
-    const key = normalizeUrl(r.job.url) as string;
-    if (urls.has(key)) return false;
-    if (open.has(key)) return true;
-    return !apps.some((a) => sameCompany(a.company, company) && sameRole(a.role, r.job.title));
-  });
+export async function dropTracked<T extends TrackedRow>(userId: string, rows: T[]): Promise<Array<T & { trackerNote: string | null }>> {
+  if (!rows.length) return [];
+  const apps = await getPrisma().application.findMany({ where: { userId }, select: { company: true, role: true, url: true, status: true, updatedAt: true, appliedAt: true } });
+  return filterTracked(apps, rows);
+}
+
+/** dropTracked without the query (pure, tested). */
+export function filterTracked<T extends TrackedRow>(apps: TrackerApp[], rows: T[]): Array<T & { trackerNote: string | null }> {
+  const face = (r: T) => ({ url: r.job.url, title: r.job.title, company: r.job.company || r.job.source.company });
+  const verdicts = new Map(rows.map((r) => [r, apps.length ? trackerVerdict(apps, face(r)) : { hide: false, note: null }]));
+  // A hidden copy hides its siblings from other boards too.
+  const hidden = new Set(rows.filter((r) => verdicts.get(r)!.hide).flatMap((r) => vacancyKeys(face(r))));
+  const visible = rows.filter((r) => !vacancyKeys(face(r)).some((k) => hidden.has(k)));
+  return collapseDuplicates(visible, face).map((r) => ({ ...r, trackerNote: verdicts.get(r)!.note }));
 }

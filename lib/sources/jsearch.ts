@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { getPrisma } from '@/lib/db/prisma';
 import { decryptApiKey, encryptApiKey } from '@/lib/crypto/encryption';
 import type { JobSource, JobSourceConfig, RawJob } from './types';
+import { urlRank } from '@/lib/jobs/hosts';
 
 /**
  * JSearch: Google for Jobs as an API (LinkedIn, Indeed, Glassdoor, StepStone, karriere.at and
@@ -54,10 +55,15 @@ const jobSchema = z.object({
   job_salary_period: text,
 });
 
-/** The employer's own apply link when there is one, else the board's. */
+/**
+ * The employer's own apply link when there is one; else the option closest to the employer (their ATS,
+ * karriere.at or their own site) before aggregators that re-post other boards (lib/jobs/hosts.ts).
+ */
 export function applyLink(job: z.infer<typeof jobSchema>): string {
   const direct = job.apply_options?.find((o) => o.is_direct && o.apply_link)?.apply_link;
-  return direct || job.job_apply_link || job.apply_options?.find((o) => o.apply_link)?.apply_link || '';
+  if (direct) return direct;
+  const links = [job.job_apply_link, ...(job.apply_options || []).map((o) => o.apply_link)].filter((l): l is string => Boolean(l));
+  return links.reduce((best, l) => (urlRank(l) > urlRank(best) ? l : best), links[0] || '');
 }
 
 import { viaLine } from './via';
@@ -104,6 +110,42 @@ export function jsearchSourceUrl(userId: string, keyword: string, place: { city?
   u.searchParams.set('date_posted', 'week');
   if (place.remote === false) u.searchParams.set('work_from_home', 'false');
   return `${u.toString()}#user=${userId}`;
+}
+
+/**
+ * One rotating slot: the keyword list is stored in the URL and each day's fetch picks a different one, so
+ * two slots walk the whole list at two requests a day. `remote` asks for remote jobs open to the country
+ * (Google for Jobs' work-from-home filter + country), e.g. remote-EU roles that hire in Austria.
+ */
+export function jsearchRotatingUrl(userId: string, keywords: string[], slot: { index: number; of: number; remote?: boolean }, place: { city?: string | null; country?: string | null }) {
+  const country = COUNTRY[(place.country || '').toLowerCase()] || '';
+  const u = new URL('https://jsearch.local/search-v2');
+  u.searchParams.set('kws', keywords.map((k) => k.trim().toLowerCase().replace(/\|/g, ' ')).filter(Boolean).join('|'));
+  u.searchParams.set('slot', `${slot.index}/${slot.of}`);
+  if (slot.remote) u.searchParams.set('work_from_home', 'true');
+  else {
+    const where = [place.city, place.country].filter(Boolean).join(', ');
+    if (where) u.searchParams.set('in', where);
+  }
+  if (country) u.searchParams.set('country', country);
+  u.searchParams.set('date_posted', 'week');
+  return `${u.toString()}#user=${userId}`;
+}
+
+/** Request parameters for one fetch: a rotating URL becomes today's keyword query; a plain URL is used as is. Pure. */
+export function jsearchParams(url: string, now = new Date()): URLSearchParams {
+  const q = new URL(url).searchParams;
+  const kws = q.get('kws');
+  if (kws == null) return q;
+  const list = kws.split('|').filter(Boolean);
+  const [index, of] = (q.get('slot') || '0/1').split('/').map(Number);
+  const day = Math.floor(now.getTime() / 864e5);
+  const keyword = list.length ? list[((day * (of || 1) + (index || 0)) % list.length + list.length) % list.length] : 'software engineer';
+  const out = new URLSearchParams();
+  const where = q.get('in');
+  out.set('query', q.get('work_from_home') === 'true' ? `${keyword} remote` : `${keyword}${where ? ` in ${where}` : ''}`);
+  for (const k of ['country', 'date_posted', 'work_from_home']) if (q.get(k)) out.set(k, q.get(k)!);
+  return out;
 }
 
 // --- keys --------------------------------------------------------------------
@@ -184,7 +226,7 @@ export class JSearchSource implements JobSource {
     await takeRequest(userId);
     const host = HOSTS[creds.host];
     const target = new URL(`${host.base}/search-v2`);
-    new URL(url).searchParams.forEach((v, k) => target.searchParams.set(k, v));
+    jsearchParams(url).forEach((v, k) => target.searchParams.set(k, v));
     const res = await fetch(target, { headers: { ...host.headers(creds.key), accept: 'application/json' }, signal: AbortSignal.timeout(20_000) });
     if (res.status === 401 || res.status === 403) throw new JSearchError('JSearch refused the key (check it in Settings).');
     if (res.status === 429) throw new JSearchError('JSearch plan limit reached for now.');

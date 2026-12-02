@@ -3,7 +3,7 @@ import { requireUser } from '@/lib/data/service';
 import { getPrisma } from '@/lib/db/prisma';
 import { aiErrorResponse } from '@/lib/ai/errors';
 import { isDemoMode } from '@/lib/demo/mode';
-import { checkUrl, extractJob, fetchJobPage, NeedTextError, saveManualJob } from '@/lib/jobs/add-by-link';
+import { checkUrl, extractJob, extractJobFromUrl, NeedTextError, saveManualJob } from '@/lib/jobs/add-by-link';
 import { scoreOne } from '@/lib/search/score';
 
 export const instant = false;
@@ -26,7 +26,7 @@ export async function POST(request: Request) {
   let url: URL | undefined;
   try {
     if (rawUrl) url = checkUrl(rawUrl);
-    const job = text ? await extractJob(user.id, { text }) : await extractJob(user.id, { html: await fetchJobPage(url!) });
+    const job = text ? await extractJob(user.id, { text }) : await extractJobFromUrl(user.id, url!);
     const saved = await saveManualJob(user.id, job, url?.toString());
     let scoreError: string | undefined;
     try {

@@ -1,6 +1,7 @@
 import { describe, expect, it, afterEach } from 'vitest';
 import { PLATFORMS, scrapersEnabledFor } from './index';
 import { scrubPersonal } from './polite';
+import { devjobsSalary, devjobsTech, parseDevjobs } from './platforms';
 import { makeDedupeKey } from '@/lib/jobs/dedupe';
 
 describe('owner scrapers', () => {
@@ -34,5 +35,29 @@ describe('owner scrapers', () => {
   });
   it('documents blocked/robots platforms', () => {
     expect(PLATFORMS.filter((p) => p.status !== 'enabled').map((p) => p.id).sort()).toEqual(['ams', 'indeed', 'willhaben']);
+  });
+});
+
+describe('DEVjobs.at', () => {
+  const card = (id: string, title: string, company: string, place: string, facts: string[]) =>
+    `<li data-slot="list-item"><h2><a data-cy="jobSearchResultLink" href="/job/${id}">${title}</a></h2>` +
+    `<p data-slot="list-item-meta"><span data-slot="text">${company}</span><span data-slot="text-separator" aria-hidden="true">·</span>${place}</p>` +
+    `<div data-slot="fact-line"><ul>${facts.map((f) => `<li><span>${f}</span></li>`).join('')}</ul></div>` +
+    `<div data-slot="stack"><p data-slot="text">Du baust Interfaces mit React.</p></div></li>`;
+  it('reads cards from a technology page', () => {
+    const html = `<ul>${card('73e8bad7db41405889541f7886151b0b', 'Product Engineer', 'Ketryx', 'Wien', ['Ab 80k €', 'Hybrid', 'Vollzeit'])}${card('281f56a9076a43a6fc0e663a340c4693', 'Frontend Developer', 'Acme GmbH', 'Linz', ['50k – 70k €', 'Remote'])}<a href="/job/nothex">x</a></ul>`;
+    const jobs = parseDevjobs(html);
+    expect(jobs).toHaveLength(2);
+    expect(jobs[0]).toMatchObject({ externalId: 'devjobs:73e8bad7db41405889541f7886151b0b', title: 'Product Engineer', company: 'Ketryx', location: 'Wien', remote: false, salaryMin: 80000, currency: 'EUR', url: 'https://devjobs.at/job/73e8bad7db41405889541f7886151b0b' });
+    expect(jobs[1]).toMatchObject({ remote: true, salaryMin: 50000, salaryMax: 70000 });
+    expect(jobs[0].description).toContain('React');
+  });
+  it('maps keywords to the technology pages that exist', () => {
+    expect(devjobsTech('React Developer')).toBe('react');
+    expect(devjobsTech('Next.js engineer')).toBe('react');
+    expect(devjobsTech('TypeScript')).toBe('typescript');
+    expect(devjobsTech('frontend developer')).toBe('javascript');
+    expect(devjobsSalary('Ab 80k €')).toEqual({ min: 80000, max: undefined });
+    expect(devjobsSalary('Vollzeit')).toEqual({});
   });
 });
