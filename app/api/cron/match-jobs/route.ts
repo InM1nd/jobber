@@ -3,6 +3,7 @@ import { getPrisma } from '@/lib/db/prisma';
 import { scoreUserBatch } from '@/lib/search/score';
 import { verifyTop } from '@/lib/search/rescore';
 import { sendDailyDigests } from '@/lib/telegram/digests';
+import { releaseCronLock, takeCronLock } from '@/lib/jobs/cron-lock';
 
 export const maxDuration = 60;
 
@@ -20,6 +21,7 @@ export async function GET(req: NextRequest) {
   }
   const started = Date.now();
   const deadline = started + 50_000;
+  if (!(await takeCronLock('match-jobs', 65_000))) return NextResponse.json({ skipped: 'another match run is running' });
   try {
     const prisma = getPrisma();
     const users = await prisma.user.findMany({
@@ -64,5 +66,7 @@ export async function GET(req: NextRequest) {
   } catch (error) {
     console.error('Match cron error', error instanceof Error ? error.message : error);
     return NextResponse.json({ error: 'Failed to match jobs' }, { status: 500 });
+  } finally {
+    await releaseCronLock('match-jobs');
   }
 }

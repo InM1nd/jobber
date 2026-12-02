@@ -13,9 +13,11 @@ export type SubScores = Record<keyof typeof WEIGHTS, number>;
 
 const clamp = (n: number) => Math.max(0, Math.min(100, Math.round(n)));
 
-export function locationScore(tier: LocationTier | null | undefined) {
-  // Remote-EU applications brought no interviews; Vienna/Austria did. Remote ranks clearly below the country.
-  return { city: 100, country: 85, remote: 55, relocation: 45, other: 10 }[tier || 'country'] ?? 70;
+/** Remote tier: the owner's remote-EU applications brought no interviews (Vienna/Austria did), so remote ranks clearly below the country for them; others keep 78 for now. */
+export const REMOTE_SCORE = { owner: 55, default: 78 } as const;
+
+export function locationScore(tier: LocationTier | null | undefined, remote: number = REMOTE_SCORE.default) {
+  return { city: 100, country: 85, remote, relocation: 45, other: 10 }[tier || 'country'] ?? 70;
 }
 
 /** German and English: the level the ad asks for (CEFR) against the candidate's (lib/search/digest.ts). */

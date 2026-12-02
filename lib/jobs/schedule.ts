@@ -19,3 +19,13 @@ export function planRun<T extends Pick<JobSource, 'sourceType' | 'lastFetchedAt'
   return [...slow, ...sorted.filter((s) => !isSlow(s))];
 }
 
+
+/**
+ * How old a source must be to be fetched again, per run: `?due=<hours>`, else FETCH_DUE_HOURS, else 4 h, kept within
+ * 1-48 h. Each slot (Vercel cron or the local scheduler) refetches what is older than that, so raising the
+ * frequency is a schedule change only. JSearch (monthly budget, 20 h) and scrapers (SCRAPER_FRESH_HOURS) keep their own guards.
+ */
+export function dueAfterMs(param: string | null | undefined, env = process.env.FETCH_DUE_HOURS) {
+  const hours = Number(param || env || 4);
+  return Math.min(48, Math.max(1, Number.isFinite(hours) ? hours : 4)) * 3600 * 1000;
+}

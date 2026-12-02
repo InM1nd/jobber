@@ -5,7 +5,7 @@ import { AiUnavailableError, hasSharedAi, parseJsonLoose, type GeminiTier } from
 import { runAi } from '@/lib/ai/run';
 import { claudeFor } from '@/lib/ai/claude';
 import { BudgetExhaustedError } from '@/lib/ai/budget';
-import { QuotaExceededError, quotaAllowance } from '@/lib/ai/quota';
+import { QuotaExceededError, isUnlimited, quotaAllowance } from '@/lib/ai/quota';
 import { SCORE_BATCH } from '@/lib/ai/limiter';
 import { getGeminiKey } from '@/lib/data/keys';
 import { scrapeDetail } from '@/lib/scrapers';
@@ -18,7 +18,7 @@ import { parseAiMeta } from '@/lib/ai/meta';
 import { vacancyKeys } from '@/lib/jobs/dedupe';
 import { trackerVerdict } from '@/lib/tracker/link';
 import {
-  FACTS_PROMPT, RUBRIC_SYSTEM, combine, factsVerdict, languageScore, levelCap, scoreSchema, locationScore, parseAiScores, salaryScore, seniorityScore, type SubScores,
+  FACTS_PROMPT, REMOTE_SCORE, RUBRIC_SYSTEM, combine, factsVerdict, languageScore, levelCap, scoreSchema, locationScore, parseAiScores, salaryScore, seniorityScore, type SubScores,
 } from './rubric';
 
 const BACKOFF_ROW = 'gemini-backoff';
@@ -136,6 +136,7 @@ export async function scoreJobs(
   const decisions = await loadDecisions(userId).catch(() => []);
   // The owner's Claude scoring also reads years, Austria eligibility, work language and contract type from each ad.
   const extended = await claudeFor(userId);
+  const owner = await isUnlimited(userId);
   const reply = await runAi(userId, 'score', rubricPrompt(profile, cvs, keyed, decisions, extended), {
     tier: opts.model ?? 'lite',
     system: RUBRIC_SYSTEM,
@@ -162,7 +163,7 @@ export async function scoreJobs(
       role: ai.roleFit,
       skills: blendSkills(ai.skills, requirements),
       seniority: seniorityScore(profile, job.title, job.description),
-      location: locationScore(tier),
+      location: locationScore(tier, owner ? REMOTE_SCORE.owner : REMOTE_SCORE.default),
       language: languageScore(profile.languages, job.description),
       salary: salaryScore(profile, job),
     };
