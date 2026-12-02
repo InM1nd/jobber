@@ -39,12 +39,44 @@ export interface OutputMeta {
   detail?: string;
 }
 
+/** An outside agent (Grok bot, Claude) sent this job in via /api/agent/jobs. */
+export interface AgentFind {
+  /** "grok", "claude"… */
+  by: string;
+  at: string;
+  /** The agent's own reason, shown as its opinion, never mixed into Jobber's score. */
+  note?: string;
+  /** The agent's own 0-100 guess. */
+  score?: number;
+}
+
 export interface AiMeta {
   letter?: OutputMeta;
   advice?: OutputMeta;
   tailoredCv?: OutputMeta;
   /** Earlier versions of the cover letter, newest first. */
   letterHistory?: LetterVersion[];
+  agent?: AgentFind;
+  /** Second look by the stronger model: when, and the flash-lite score it replaced. */
+  verified?: { at: string; before: number };
+  /** The user's decision in Review (lib/tracker/decide.ts). */
+  swipe?: SwipeDecision;
+  /** 2-3 short lines from the scorer: what you'd do, the offer if stated (Review card). */
+  gist?: string[];
+}
+
+export interface SwipeDecision {
+  d: 'apply' | 'skip' | 'later';
+  at: string;
+  /** Why it was skipped (lib/tracker/skip.ts reasons). */
+  reason?: string;
+  /** Later: back in the deck after this. */
+  until?: string;
+  /** Apply: the tracker row, and whether the swipe created it (Undo only deletes what it made). */
+  appId?: string;
+  created?: boolean;
+  /** Skip: red flags before, restored by Undo. */
+  prevFlags?: string[];
 }
 
 /** Earlier letter versions kept per match. */
@@ -76,6 +108,31 @@ export function parseAiMeta(raw: unknown): AiMeta {
     if (o) meta[k] = o;
   }
   if (history?.length) meta.letterHistory = history;
+  const gist = strings(r.gist)?.slice(0, 3).map((s) => s.slice(0, 120));
+  if (gist?.length) meta.gist = gist;
+  const sw = r.swipe as Partial<SwipeDecision> | null | undefined;
+  if (sw && (sw.d === 'apply' || sw.d === 'skip' || sw.d === 'later') && typeof sw.at === 'string') {
+    meta.swipe = {
+      d: sw.d,
+      at: sw.at,
+      ...(typeof sw.reason === 'string' ? { reason: sw.reason.slice(0, 60) } : {}),
+      ...(typeof sw.until === 'string' ? { until: sw.until } : {}),
+      ...(typeof sw.appId === 'string' ? { appId: sw.appId } : {}),
+      ...(typeof sw.created === 'boolean' ? { created: sw.created } : {}),
+      ...(strings(sw.prevFlags) ? { prevFlags: strings(sw.prevFlags) } : {}),
+    };
+  }
+  const ver = r.verified as { at?: unknown; before?: unknown } | null | undefined;
+  if (ver && typeof ver.at === 'string' && typeof ver.before === 'number') meta.verified = { at: ver.at, before: ver.before };
+  const a = r.agent as Partial<AgentFind> | null | undefined;
+  if (a && typeof a.by === 'string' && typeof a.at === 'string') {
+    meta.agent = {
+      by: a.by.slice(0, 40),
+      at: a.at,
+      ...(typeof a.note === 'string' && a.note ? { note: a.note.slice(0, 2000) } : {}),
+      ...(typeof a.score === 'number' && Number.isFinite(a.score) ? { score: a.score } : {}),
+    };
+  }
   return meta;
 }
 
