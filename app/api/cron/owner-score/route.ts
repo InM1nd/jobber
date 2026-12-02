@@ -4,6 +4,7 @@ import { claudeFor } from '@/lib/ai/claude';
 import { scoreUserBatch } from '@/lib/search/score';
 import { linkApplications } from '@/lib/tracker/link';
 import { withCronLock } from '@/lib/jobs/cron-lock';
+import { reevaluateOwnerOnce } from '@/lib/search/reevaluate';
 
 /**
  * The owner's scoring pass on Claude, right after each fetch slot (vercel.json). Up to ~300 queued jobs,
@@ -29,7 +30,9 @@ export async function GET(req: NextRequest) {
     // here, so MCP list_matches can stay read-only.
     const r = await withCronLock('owner-score', 305_000, async () => {
       await linkApplications(owner.id).catch(() => []);
-      return scoreUserBatch(owner.id, { maxCalls: Math.ceil(MAX_JOBS / 12), maxJobs: MAX_JOBS, concurrency: 4, deadline: started + DEADLINE_MS });
+      // Matches scored under older code rules get today's pre-filter, facts verdict and total (no AI), once per RULES_VERSION.
+      const reevaluated = await reevaluateOwnerOnce(owner.id, 40_000).catch((e) => ({ error: e instanceof Error ? e.message : String(e) }));
+      return { ...(await scoreUserBatch(owner.id, { maxCalls: Math.ceil(MAX_JOBS / 12), maxJobs: MAX_JOBS, concurrency: 4, deadline: started + DEADLINE_MS })), reevaluated };
     });
     if (!r) return NextResponse.json({ skipped: 'another owner pass is running' });
     return NextResponse.json({ message: 'Owner scoring complete', ...r, ms: Date.now() - started });

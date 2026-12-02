@@ -72,6 +72,11 @@ describe('country-restricted remote', () => {
     expect(prefilterJob(alex, job({ location: 'Spain Remote', remote: true })).pass).toBe(false);
     expect(prefilterJob(alex, job({ location: 'Remote', remote: true })).pass).toBe(true);
   });
+  it('reads the remote part of a multi-part (HN) location', () => {
+    expect(prefilterJob(alex, job({ location: 'Tuscaloosa, AL · REMOTE (US)', remote: true })).reason).toBe('Remote, but only from other countries');
+    expect(prefilterJob(alex, job({ location: 'REMOTE (Americas & Europe)', remote: true })).pass).toBe(true);
+    expect(prefilterJob(alex, job({ location: 'Berlin · Remote', remote: true })).pass).toBe(true);
+  });
   it('ranks local jobs above remote ones', () => {
     const local = prefilterJob(alex, job({}));
     const remote = prefilterJob(alex, job({ location: 'Remote', remote: true }));
