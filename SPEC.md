@@ -58,18 +58,23 @@ or `POST /api/mcp` with Bearer Claude key. OPTIONS → 204 with CORS. GET/HEAD/D
 
 ## §V Invariants
 
-- V1. Dedupe key is company | title | first place word, ignoring case, accents, legal suffixes and gender markers. Tested in `lib/jobs/dedupe.test.ts`.
+- V1. Dedupe key is company | title | first place word, ignoring case, accents, legal suffixes, Group/Services/Holding/Österreich, gender markers
+  (with or without parentheses), title tails naming the place, remote or the company, and postcodes; Wien = Vienna. Tested in `lib/jobs/dedupe.test.ts`.
 - V2. URL key drops www, tracking parameters and hash. It is null for generic careers pages, search URLs, HN and manual jobs. `dedupe.test.ts`.
 - V3. Ingest stores a posting once across all sources, by `dedupeKey` or `urlKey` (`lib/jobs/ingest.ts`). No test.
-- V4. Jobs are never deleted. Missing jobs close (`isActive=false`) only for `FULL_LIST_TYPES` when 0 < seen < max. `lib/search/quality.test.ts` (`closesMissing`).
-- V5. A match is hidden only by a tracker row with status applied, interview, on_hold, offer or rejected that has the same URL or company + role,
-  or when its job is inactive (`notTracked`, `dropTracked` in `lib/tracker/link.ts`). No test.
+- V4. Jobs are never deleted. Missing jobs close (`isActive=false`) only for `FULL_LIST_TYPES` when 0 < seen (whole reply) < the board's page size.
+  A source's newer copy of a posting another source stored first closes too (`pickNewerTwins`). `lib/search/quality.test.ts`.
+- V5. A match is hidden when its job is inactive, when a tracker row has the same company and exactly the same role (any status), or when a row
+  with status applied, interview, on_hold, offer or rejected has the same URL or a close company + role. A hidden copy hides its copies
+  from other boards. Copies of one vacancy (same link or company + title) show once, the copy closest to the employer. Another role at a
+  tracked company shows with a note (`trackerVerdict`, `filterTracked`, `notTracked` in `lib/tracker/link.ts`). `lib/tracker/link.test.ts`.
 - V6. The pre-filter drops, before any AI call: excluded companies, avoid words, old ads, internships and part-time, non-engineering titles,
   titles that miss the target roles, seniority more than one level off, German-required ads for non-German users, region-locked remote,
   and location tiers the user does not accept. `lib/jobs/prefilter.test.ts`, `lib/search/rubric.test.ts`.
 - V7. Only jobs with `preScore` ≥ `AI_PRESCORE_MIN` (40) go to AI, except agent picks. At most `AI_TOP_CANDIDATES` (24) per run, 12 per request (`lib/search/score.ts`). No test.
 - V8. Score weights are role .30, skills .30, seniority .15, location .10, language .07, salary .08.
-  Role < 40 caps the total at role + 12. Skills < 30 caps it at skills + 20. `rubric.test.ts`.
+  Role < 40 caps the total at role + 12. Skills < 30 caps it at skills + 20. For a mid or junior profile, an ad asking more than 5 years
+  caps the total at 65 (`levelCap`); up to 5 years is fine at any title. Location: city 100, country 85, remote 55. `rubric.test.ts`.
 - V9. Code decides requirement coverage; the model cannot add a skill the CV lacks. `lib/search/requirements.test.ts`.
 - V10. A truncated AI reply keeps its complete results; the other jobs stay queued. `quality.test.ts` (`salvageResults`).
 - V11. Shared budget per Pacific day, defaults: lite 480 for onboarding and 400 for everything else; Flash 18. `rubric.test.ts` ("keeps a reserve").
@@ -90,8 +95,8 @@ or `POST /api/mcp` with Bearer Claude key. OPTIONS → 204 with CORS. GET/HEAD/D
 - V21. Telegram initData must carry a valid HMAC, be at most 24 h old and at most 5 min in the future. `lib/telegram/init-data.test.ts`.
 - V22. Bot login tokens are signed, single-use and expire after 5 min. `lib/auth/bot-login.test.ts`.
 - V23. Encryption is AES-256-GCM with a fresh IV each time; tampered data fails to decrypt. `lib/crypto/encryption.test.ts`.
-- V24. The digest goes out once per UTC day, only from the scheduled fetch, only to users with `alertFrequency` "daily". It includes untracked matches
-  from the last 24 h with score ≥ `alertThreshold` (default 70), at most 10 (`app/api/cron/fetch-jobs/route.ts`, `lib/telegram/bot.ts`). No test.
+- V24. The digest goes out once per UTC day, from the first match-jobs run after scoring, only to users with `alertFrequency` "daily". It includes
+  untracked matches from the last 24 h with score ≥ `alertThreshold` (default 70), at most 10 (`lib/telegram/digests.ts`, `lib/telegram/bot.ts`). No test.
 - V25. Moving to applied without dates sets `appliedAt` to now and `followUpAt` to +7 days (`followUpDates`). Each due `applied` row
   gets one reminder; `followUpSent` blocks repeats (`app/api/cron/follow-ups/route.ts`). No test.
 - V26. The Review deck shows undecided cards, and "later" cards only once their time comes (3 days). `lib/tracker/deck.test.ts`.
