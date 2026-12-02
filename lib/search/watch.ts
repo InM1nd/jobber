@@ -2,7 +2,7 @@ import { PLATFORMS, scraperSourceUrl, scrapersEnabledFor } from '@/lib/scrapers'
 import { getPrisma } from '@/lib/db/prisma';
 import { boardUrl } from '@/lib/companies/seed';
 import { ensureBoardSources, ensureSourceRows, sourceSpecs } from './pipeline';
-import { jsearchKeyFor, jsearchSourceUrl } from '@/lib/sources/jsearch';
+import { jsearchKeyFor, jsearchRotatingUrl } from '@/lib/sources/jsearch';
 
 export interface WatchCompany {
   name: string;
@@ -59,16 +59,26 @@ export async function rebuildSources(userId: string, companies?: Array<WatchComp
   return sourceIds;
 }
 
-/** JSearch (Google for Jobs: LinkedIn, Indeed…) for users with a key: two keywords, one row each, per user. */
+/**
+ * JSearch (Google for Jobs: LinkedIn, Indeed…) for users with a key: two rotating slots that walk the whole
+ * keyword list (a different keyword each day, two requests a day), plus one remote query for jobs open to
+ * the user's country when they accept remote. About 90 requests a month.
+ */
 async function jsearchSources(userId: string, keywords: string[], place: { city: string | null; country: string | null; remote: boolean }) {
   const on = process.env.JSEARCH_SOURCE !== 'off' && Boolean(await jsearchKeyFor(userId));
-  const kws = on ? [...new Set(keywords.map((k) => k.trim().toLowerCase()).filter(Boolean))].slice(0, Number(process.env.JSEARCH_KEYWORDS || 2)) : [];
-  const ids = await ensureSourceRows(kws.map((k) => ({
-    company: `JSearch · ${k}${place.city ? ` · ${place.city}` : ''}`,
+  const kws = on ? [...new Set(keywords.map((k) => k.trim().toLowerCase()).filter(Boolean))] : [];
+  const slots = Math.min(kws.length, Number(process.env.JSEARCH_KEYWORDS || 2));
+  const label = kws.length > slots ? 'rotating' : null;
+  const specs = Array.from({ length: slots }, (_, i) => ({
+    company: `JSearch · ${label ? `${label} ${i + 1}/${slots}` : kws[i]}${place.city ? ` · ${place.city}` : ''}`,
     sourceType: 'jsearch',
-    sourceUrl: jsearchSourceUrl(userId, k, place),
+    sourceUrl: jsearchRotatingUrl(userId, kws, { index: i, of: slots }, place),
     sector: 'board',
-  })));
+  }));
+  if (kws.length && place.remote && place.country) {
+    specs.push({ company: `JSearch · remote · ${place.country}`, sourceType: 'jsearch', sourceUrl: jsearchRotatingUrl(userId, kws, { index: 0, of: 1, remote: true }, place), sector: 'board' });
+  }
+  const ids = await ensureSourceRows(specs);
   // Rows for old keywords or places would keep spending this user's requests: switch them off.
   await deactivateJSearch(userId, ids);
   return ids;
