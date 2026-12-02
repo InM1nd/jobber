@@ -123,6 +123,17 @@ export interface ClaudeOptions {
   label?: string;
   /** From claudeAccess: the user's own key (else the env key). */
   access?: ClaudeAccess;
+  /** Token and search counts per request, for callers that log a cost (discovery). */
+  onUsage?: (u: ClaudeUsage) => void;
+}
+
+export interface ClaudeUsage {
+  model: string;
+  input: number;
+  output: number;
+  cacheRead: number;
+  cacheWrite: number;
+  searches: number;
 }
 
 /** One Claude request; returns the final text (JSON text when a schema was given). */
@@ -150,6 +161,7 @@ export async function claude(prompt: string, opts: ClaudeOptions): Promise<strin
       console.log(
         `claude ${opts.label || opts.purpose} model=${msg.model} in=${u.input_tokens} out=${u.output_tokens} cache_read=${u.cache_read_input_tokens ?? 0} cache_write=${u.cache_creation_input_tokens ?? 0} searches=${u.server_tool_use?.web_search_requests ?? 0} stop=${msg.stop_reason}`,
       );
+      opts.onUsage?.({ model: msg.model, input: u.input_tokens, output: u.output_tokens, cacheRead: u.cache_read_input_tokens ?? 0, cacheWrite: u.cache_creation_input_tokens ?? 0, searches: u.server_tool_use?.web_search_requests ?? 0 });
       if (msg.stop_reason === 'refusal') throw new ClaudeUnavailableError(`Claude declined (${msg.stop_details?.category ?? 'refusal'})`);
       text = msg.content.flatMap((b) => (b.type === 'text' ? [b.text] : [])).join('');
       if (msg.stop_reason !== 'pause_turn') {

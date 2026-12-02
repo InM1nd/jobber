@@ -3,7 +3,7 @@ import { takeShared } from './budget';
 import { addUsage, assertQuota } from './quota';
 import type { AiKind } from './limiter';
 import { getGeminiKey } from '@/lib/data/keys';
-import { claude, claudeAccess, ClaudeUnavailableError } from './claude';
+import { claude, claudeAccess, ClaudeUnavailableError, type ClaudeUsage } from './claude';
 
 export type RunAiOptions = Omit<GeminiOptions, 'apiKey' | 'onRequest'> & {
   onboarding?: boolean;
@@ -13,6 +13,8 @@ export type RunAiOptions = Omit<GeminiOptions, 'apiKey' | 'onRequest'> & {
   webSearch?: number;
   /** Claude or nothing: throws ClaudeUnavailableError instead of falling back (work that needs web search). */
   requireClaude?: boolean;
+  /** Claude's token/search counts per request (for cost logs). */
+  onUsage?: (u: ClaudeUsage) => void;
 };
 
 /**
@@ -23,7 +25,7 @@ export type RunAiOptions = Omit<GeminiOptions, 'apiKey' | 'onRequest'> & {
  * - Otherwise the shared key: per-user daily limits + the project-wide daily budget.
  */
 export async function runAi(userId: string, kind: AiKind, prompt: string, opts: RunAiOptions) {
-  const { onboarding, schema, webSearch, requireClaude, ...rest } = opts;
+  const { onboarding, schema, webSearch, requireClaude, onUsage, ...rest } = opts;
   const access = await claudeAccess(userId);
   if (requireClaude && !access) throw new ClaudeUnavailableError('Claude is not available for this user');
   if (access) {
@@ -39,6 +41,7 @@ export async function runAi(userId: string, kind: AiKind, prompt: string, opts: 
         moreEffort: rest.tier === 'verify',
         label: kind,
         access,
+        onUsage,
       });
       await addUsage(userId, kind, 1);
       return text;

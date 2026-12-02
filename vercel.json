@@ -34,7 +34,7 @@
     },
     {
       "path": "/api/cron/discover-companies",
-      "schedule": "0 6 * * 0"
+      "schedule": "0 6 * * *"
     }
   ],
   "regions": [
