@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { jsearchSourceUrl, parseJSearch, usedThisMonth, viaOf } from './jsearch';
+import { jsearchParams, jsearchRotatingUrl, jsearchSourceUrl, parseJSearch, usedThisMonth, viaOf } from './jsearch';
 
 const reply = {
   status: 'OK',
@@ -47,5 +47,39 @@ describe('JSearch', () => {
     expect(usedThisMonth('2026-10:37', now)).toBe(37);
     expect(usedThisMonth('2026-09:180', now)).toBe(0);
     expect(usedThisMonth(null, now)).toBe(0);
+  });
+
+  it('without a direct option, prefers the employer\'s ATS or karriere.at over aggregators', () => {
+    const [job] = parseJSearch({ data: [{
+      job_id: 'agg', job_title: 'Frontend Developer', employer_name: 'Acme', job_apply_link: 'https://www.jobleads.com/at/job/1',
+      apply_options: [
+        { publisher: 'Jobleads', apply_link: 'https://www.jobleads.com/at/job/1', is_direct: false },
+        { publisher: 'Talent.com', apply_link: 'https://at.talent.com/view?id=2', is_direct: false },
+        { publisher: 'Acme', apply_link: 'https://acme.jobs.personio.de/job/3', is_direct: false },
+      ],
+    }] });
+    expect(job.url).toBe('https://acme.jobs.personio.de/job/3');
+    const [k] = parseJSearch({ data: [{ job_id: 'k', job_title: 'Dev', job_apply_link: 'https://www.jobijoba.at/x', apply_options: [{ apply_link: 'https://www.karriere.at/jobs/9' }] }] });
+    expect(k.url).toBe('https://www.karriere.at/jobs/9');
+  });
+
+  it('rotates keywords daily across two slots and asks remote jobs open to the country', () => {
+    const kws = ['frontend developer', 'react developer', 'product engineer', 'full stack developer'];
+    const place = { city: 'Vienna', country: 'Austria' };
+    const day = (n: number) => new Date(Date.UTC(2026, 11, 1) + n * 864e5);
+    const asked = (slot: number, n: number) => jsearchParams(jsearchRotatingUrl('u1', kws, { index: slot, of: 2 }, place).split('#')[0], day(n)).get('query');
+    const seen = new Set([0, 1].flatMap((n) => [asked(0, n), asked(1, n)]));
+    expect(seen.size).toBe(4);
+    expect(asked(0, 0)).toMatch(/ in Vienna, Austria$/);
+    const remote = jsearchParams(jsearchRotatingUrl('u1', kws, { index: 0, of: 1, remote: true }, place).split('#')[0], day(0));
+    expect(remote.get('work_from_home')).toBe('true');
+    expect(remote.get('country')).toBe('at');
+    expect(remote.get('query')).toMatch(/ remote$/);
+    expect(jsearchRotatingUrl('u1', kws, { index: 0, of: 2 }, place).endsWith('#user=u1')).toBe(true);
+  });
+
+  it('uses a plain keyword URL as is', () => {
+    const url = jsearchSourceUrl('u1', 'React Developer', { city: 'Vienna', country: 'Austria' }).split('#')[0];
+    expect(jsearchParams(url).get('query')).toBe('react developer in Vienna, Austria');
   });
 });
