@@ -158,6 +158,7 @@ describe('job source parsers', () => {
   it('knows which source types have an adapter', () => {
     expect(isSupportedSourceType('greenhouse')).toBe(true);
     expect(isSupportedSourceType('html')).toBe(false);
+    expect(isSupportedSourceType('careers')).toBe(true);
     expect(isSupportedSourceType('join')).toBe(true);
   });
 });

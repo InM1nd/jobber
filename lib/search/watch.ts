@@ -1,6 +1,9 @@
 import { PLATFORMS, scraperSourceUrl, scrapersEnabledFor } from '@/lib/scrapers';
 import { getPrisma } from '@/lib/db/prisma';
 import { boardUrl } from '@/lib/companies/seed';
+import careersPages from '@/lib/companies/careers-pages.json';
+
+const CAREERS_PAGES = (careersPages as { companies: Array<{ name: string; careersUrl: string }> }).companies;
 import { ensureBoardSources, ensureSourceRows, sourceSpecs } from './pipeline';
 import { jsearchKeyFor, jsearchRotatingUrl } from '@/lib/sources/jsearch';
 
@@ -51,10 +54,11 @@ export async function rebuildSources(userId: string, companies?: Array<WatchComp
     names = current.map((c) => c.name);
   }
   const scraperIds = await ownerScraperSources(userId, keywords, profile.location, where.remote);
+  const careersIds = await ownerCareersSources(userId);
   const jsearchIds = await jsearchSources(userId, keywords, where);
   // Keep the user's own "Added by you" source.
   const manual = await prisma.jobSource.findMany({ where: { id: { in: profile.sourceIds }, sector: 'manual' }, select: { id: true } });
-  const sourceIds = [...new Set([...jsearchIds, ...scraperIds, ...companyIds, ...boardIds, ...manual.map((m) => m.id)])];
+  const sourceIds = [...new Set([...jsearchIds, ...scraperIds, ...companyIds, ...boardIds, ...careersIds, ...manual.map((m) => m.id)])];
   await prisma.profile.update({ where: { userId }, data: { sourceIds, watchedCompanies: names } });
   return sourceIds;
 }
@@ -113,7 +117,19 @@ async function ownerScraperSources(userId: string, keywords: string[], city?: st
       specs.push({ company: `${karriere.name} · ${k} · oesterreich`, sourceType: 'scrape:karriere', sourceUrl: scraperSourceUrl('karriere', k, 'oesterreich'), sector: 'scrape' });
     }
   }
-  return ensureSourceRows(specs);
+  // Platforms that ignore the keyword or city (DEVjobs.at pages per technology) would repeat one URL: keep it once.
+  return ensureSourceRows([...new Map(specs.map((x) => [x.sourceUrl, x])).values()]);
+}
+
+/**
+ * Austrian companies whose careers page has no public ATS board (lib/companies/careers-pages.json, built by
+ * scripts/build-company-lists.mjs): one 'careers' source each, read once a day. Owner only, like the scrapers;
+ * sector 'scrape' keeps them out of the watch-list UI.
+ */
+async function ownerCareersSources(userId: string) {
+  const user = await getPrisma().user.findUnique({ where: { id: userId }, select: { telegramId: true } });
+  if (!scrapersEnabledFor(user) || process.env.CAREERS_PAGES === 'off') return [];
+  return ensureSourceRows(CAREERS_PAGES.map((c) => ({ company: c.name, sourceType: 'careers', sourceUrl: c.careersUrl, sector: 'scrape' })));
 }
 
 export { boardUrl };

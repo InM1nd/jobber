@@ -72,6 +72,39 @@ export function jobFromJsonLd(html: string): ExtractedJob | null {
   };
 }
 
+/** Every JobPosting in the page's JSON-LD (careers pages list several), with its own link when given. Short descriptions are kept. */
+export function jobsFromJsonLd(html: string): Array<ExtractedJob & { url?: string; id?: string }> {
+  const $ = cheerio.load(html);
+  const found: Record<string, unknown>[] = [];
+  $('script[type="application/ld+json"]').each((_, e) => {
+    try {
+      const data = JSON.parse($(e).text().trim());
+      walk(data, found);
+      // ItemList of postings: { itemListElement: [{ item: {JobPosting} }] }
+      const items = (data as { itemListElement?: unknown[] })?.itemListElement;
+      if (Array.isArray(items)) walk(items.map((i) => (i as { item?: unknown })?.item ?? i), found);
+    } catch {
+      /* broken JSON-LD */
+    }
+  });
+  return found
+    .map((p) => {
+      const org = p.hiringOrganization as { name?: string } | string | undefined;
+      const id = p.identifier as { value?: unknown } | string | undefined;
+      return {
+        title: clean(p.title),
+        company: clean(typeof org === 'string' ? org : org?.name),
+        location: placeOf(p.jobLocation),
+        description: clean(p.description),
+        remote: p.jobLocationType === 'TELECOMMUTE' || /remote|home.?office/i.test(clean(p.title)),
+        postedAt: typeof p.datePosted === 'string' && !Number.isNaN(Date.parse(p.datePosted)) ? new Date(p.datePosted) : undefined,
+        url: typeof p.url === 'string' ? p.url : undefined,
+        id: typeof id === 'string' ? id : id?.value != null ? String(id.value) : undefined,
+      };
+    })
+    .filter((j) => j.title);
+}
+
 /** Readable text of the page body (scripts/nav/footers removed), incl. iframe srcdoc ads. */
 export function pageText(html: string, preferred: string[] = []): string {
   const $ = cheerio.load(html);
