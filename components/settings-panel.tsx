@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Copy, Gauge, Mail, PenLine, Send, Ticket } from 'lucide-react';
+import { Compass, Copy, Gauge, Mail, PenLine, Search, Send, Ticket, Wallet } from 'lucide-react';
 import { EmailLinkForm } from '@/components/email-link-form';
 import { InstallApp } from '@/components/pwa';
 import { ThemeSegmented } from '@/components/theme-toggle';
@@ -14,6 +14,9 @@ import { AnthropicKeyCard } from '@/components/anthropic-key';
 import { JSearchKeyCard, type JSearchState } from '@/components/jsearch-key';
 import { insideTelegram } from '@/components/telegram-ui';
 import type { LinkedAccounts } from '@/lib/data/service';
+import type { SpendSummary } from '@/lib/ai/cost';
+
+const usd = (n: number) => (n > 0 && n < 0.01 ? '<$0.01' : `$${n.toFixed(2)}`);
 
 const SETTINGS_SECTIONS = [{ id: 'ai', label: 'AI & keys' }, { id: 'appearance', label: 'Appearance' }, { id: 'account', label: 'Account' }, { id: 'invites', label: 'Invites' }];
 const MEMBER_SECTIONS = SETTINGS_SECTIONS.slice(0, 3);
@@ -28,6 +31,7 @@ export function SettingsPanel({
   isOwner,
   demo,
   jsearch,
+  spend = null,
 }: {
   usage: { limits: { score: number; write: number; parse: number }; used: { score: number; write: number; parse: number } };
   geminiKey: { addedAt: string } | null;
@@ -38,6 +42,8 @@ export function SettingsPanel({
   isOwner: boolean;
   demo?: boolean;
   jsearch?: JSearchState;
+  /** Estimated Claude spend; null when the user isn't on Claude and spent nothing this month. */
+  spend?: SpendSummary | null;
 }) {
   const router = useRouter();
   const [invite, setInvite] = useState('');
@@ -136,6 +142,16 @@ export function SettingsPanel({
         <Row icon={Gauge} label="Scoring" detail={`Each request scores up to 12 pre-filtered jobs`} trailing={<span className="text-[13px] tabular-nums text-muted">{usage.used.score} / {usage.limits.score < 0 ? '∞' : usage.limits.score}</span>} />
         <Row icon={PenLine} label="Letters & CV advice" trailing={<span className="text-[13px] tabular-nums text-muted">{usage.used.write} / {usage.limits.write < 0 ? '∞' : usage.limits.write}</span>} />
       </Group>
+
+      {spend && (
+        <Group title="Claude spend (estimate)" footer="Estimated from list prices per call (UTC days). The Anthropic Console has the real bill; set a monthly limit there.">
+          <Row icon={Wallet} label="Today / this month" trailing={<span className="text-[13px] font-medium tabular-nums">{usd(spend.today.total)} / {usd(spend.month.total)}</span>} />
+          <Row icon={Gauge} label="Scoring" trailing={<span className="text-[13px] tabular-nums text-muted">{usd(spend.today.byFeature.scoring)} / {usd(spend.month.byFeature.scoring)}</span>} />
+          <Row icon={PenLine} label="Writing" detail="Letters, form drafts, follow-ups, replies" trailing={<span className="text-[13px] tabular-nums text-muted">{usd(spend.today.byFeature.writing)} / {usd(spend.month.byFeature.writing)}</span>} />
+          <Row icon={Search} label="Research" detail="Company briefs, interview prep" trailing={<span className="text-[13px] tabular-nums text-muted">{usd(spend.today.byFeature.research)} / {usd(spend.month.byFeature.research)}</span>} />
+          {isOwner && <Row icon={Compass} label="Discovery" detail="New companies for the watch list" trailing={<span className="text-[13px] tabular-nums text-muted">{usd(spend.today.byFeature.discovery)} / {usd(spend.month.byFeature.discovery)}</span>} />}
+        </Group>
+      )}
 
       </SettingsSection>
 
