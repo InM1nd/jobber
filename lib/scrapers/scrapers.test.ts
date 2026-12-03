@@ -61,3 +61,47 @@ describe('DEVjobs.at', () => {
     expect(devjobsSalary('Vollzeit')).toEqual({});
   });
 });
+
+import { parseWeAreDevelopers, wadDetail } from './platforms';
+describe('WeAreDevelopers (Markdown pages)', () => {
+  const md = `> Markdown version of [/jobs?country=AT](https://www.wearedevelopers.com/jobs?country=AT).
+
+---
+
+# Developer Jobs
+
+## Frontend-Developer:in - Vue.js/ Next.js
+
+- **Company:** Acme Software GmbH
+- **Location:** Wien, Austria (Remote available)
+- **Salary:** €52,000 - €60,000
+- **Contract:** Permanent contract
+- **Published:** November 29, 2026
+- [View job](https://www.wearedevelopers.com/jobs/ext/4912508-frontend-developer-in)
+- [Apply](https://www.karriere.at/jobs/7914008)
+
+## Electronics Engineer
+
+- **Company:** PIDSO GmbH
+- **Location:** Wien, Austria
+- [View job](https://www.wearedevelopers.com/jobs/ext/4912507-electronics-engineer)
+- [Apply](https://careerjet.at/jobad/at030c3f)
+
+## Filter by Country
+
+- [Austria](https://www.wearedevelopers.com/jobs?country=AT)
+`;
+  it('parses list blocks, skips careerjet-only re-posts', () => {
+    const jobs = parseWeAreDevelopers(md);
+    expect(jobs).toHaveLength(1);
+    expect(jobs[0]).toMatchObject({
+      externalId: 'wearedevelopers:4912508', company: 'Acme Software GmbH', title: 'Frontend-Developer:in - Vue.js/ Next.js', location: 'Wien, Austria', remote: true,
+      salaryMin: 52000, salaryMax: 60000, currency: 'EUR', url: 'https://www.wearedevelopers.com/jobs/ext/4912508-frontend-developer-in',
+    });
+    expect(jobs[0].description).toContain('Apply: https://www.karriere.at/jobs/7914008');
+  });
+  it('reads a job page without the site note and the salary widget', () => {
+    const page = '> Markdown version of …\n\n---\n\n# Frontend Dev\n\n- **Company:** Acme\n\n## Description\n\nBuild React apps., Nationaler\nDurchschnitt\nIT-Stellen';
+    expect(wadDetail(page)).toBe('- **Company:** Acme\n\n## Description\n\nBuild React apps.');
+  });
+});

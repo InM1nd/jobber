@@ -112,6 +112,9 @@ const PLACE = new RegExp(`(?<!\\p{L})(?:${PLACE_NAMES.join('|')}|europe|emea|eu|
 /** "Remote (Poland, Serbia)" / "Remote - Germany" → "poland, serbia" / "germany"; null when unrestricted. */
 export function remoteRestriction(location: string): string | null {
   const loc = location.toLowerCase().trim();
+  // HN-style "Tuscaloosa, AL · REMOTE (US)": the remote part may be any segment.
+  const parts = loc.split(/\s+·\s+|\s*\|\s*/).filter(Boolean);
+  if (parts.length > 1) return parts.map(remoteRestriction).find(Boolean) ?? null;
   const paren = loc.match(/^remote\s*\(([^)]+)\)/);
   if (paren) return paren[1];
   const inside = loc.match(/^remote (?:in|from|within) (?:the )?(.+)$/);

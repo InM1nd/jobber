@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { discoveryPrompt, estimateCost, parseDiscovery, SEGMENTS } from './discover';
+import { AUSTRIA_SEGMENTS, REMOTE_SEGMENT, discoveryPrompt, estimateCost, parseDiscovery, segmentFor, SEGMENTS } from './discover';
 
 describe('company discovery', () => {
   it('keeps new companies with https careers links only', () => {
@@ -25,6 +25,16 @@ describe('discovery runs', () => {
     const p = discoveryPrompt({ location: 'Vienna, Austria', targetRoles: [], skills: [] }, [], SEGMENTS[2]);
     expect(p).toContain('employer of record');
     expect(p).toContain('at most 10 searches');
+  });
+  it('makes two of three daily runs Austria-focused, rotating by day', () => {
+    const day1 = new Date('2026-12-03T06:00:00Z'), day2 = new Date('2026-12-04T06:00:00Z');
+    const runs = [1, 2, 3].map((r) => segmentFor(r, day1));
+    expect(runs[2]).toBe(REMOTE_SEGMENT);
+    expect(AUSTRIA_SEGMENTS).toContain(runs[0]);
+    expect(AUSTRIA_SEGMENTS).toContain(runs[1]);
+    expect(runs[0]).not.toBe(runs[1]);
+    expect(segmentFor(1, day2)).not.toBe(runs[0]);
+    expect(discoveryPrompt({ location: 'Vienna, Austria', targetRoles: [], skills: [] }, [], runs[0])).toContain('real Austrian presence');
   });
   it('estimates a run at Sonnet prices plus $10 per 1,000 searches', () => {
     expect(estimateCost({ input: 60_000, output: 4_000, cacheRead: 0, searches: 10 })).toBeCloseTo(0.12 + 0.04 + 0.1, 5);

@@ -2,13 +2,16 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const state = { claude: true, claudeFails: false };
 const gemini = vi.fn(async () => 'from gemini');
-const claude = vi.fn(async () => {
+const claude = vi.fn(async (_p?: string, o?: { onUsage?: (u: object) => void }) => {
+  o?.onUsage?.({ model: 'claude-haiku-5-5', input: 1_000_000, output: 0, cacheRead: 0, cacheWrite: 0, searches: 0 });
   if (state.claudeFails) throw new (await import('./claude')).ClaudeUnavailableError('down');
   return 'from claude';
 });
+const addSpend = vi.fn(async () => {});
+vi.mock('./cost', async (orig) => ({ ...(await orig<typeof import('./cost')>()), addSpend: (...a: unknown[]) => addSpend(...(a as [])) }));
 vi.mock('./claude', async () => {
   class ClaudeUnavailableError extends Error {}
-  return { ClaudeUnavailableError, claudeAccess: async (id: string) => (state.claude ? { own: id === 'byo', ...(id === 'byo' ? { apiKey: 'k' } : {}) } : null), claude: (...a: unknown[]) => claude(...(a as [])) };
+  return { ClaudeUnavailableError, claudeAccess: async (id: string) => (state.claude ? { own: id === 'byo', ...(id === 'byo' ? { apiKey: 'k' } : {}) } : null), claude: (...a: unknown[]) => claude(...(a as [string, object])) };
 });
 vi.mock('./gemini', () => ({ gemini: (...a: unknown[]) => gemini(...(a as [])) }));
 const assertQuota = vi.fn(async () => {});
@@ -56,5 +59,15 @@ describe('runAi', () => {
     assertQuota.mockClear();
     await runAi('owner', 'write', 'p', { tier: 'smart' });
     expect(assertQuota).not.toHaveBeenCalled();
+  });
+  it('records the estimated Claude spend per feature, also when the call fails', async () => {
+    addSpend.mockClear();
+    await runAi('owner', 'score', 'p', { tier: 'lite' });
+    expect(addSpend).toHaveBeenLastCalledWith('owner', 'scoring', 0.1);
+    await runAi('owner', 'write', 'p', { tier: 'smart', feature: 'research' });
+    expect(addSpend).toHaveBeenLastCalledWith('owner', 'research', 0.1);
+    state.claudeFails = true;
+    await runAi('owner', 'write', 'p', { tier: 'smart' });
+    expect(addSpend).toHaveBeenLastCalledWith('owner', 'writing', 0.1);
   });
 });

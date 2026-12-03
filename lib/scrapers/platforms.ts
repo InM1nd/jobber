@@ -20,6 +20,8 @@ export interface Platform {
   fetchList?: (keyword: string, city: string) => Promise<RawJob[]>;
   /** Fills the description from the job page (also a public page). */
   detail?: (html: string) => string;
+  /** The address to read a job page from, when it isn't the job's link (e.g. its Markdown version). */
+  detailUrl?: (url: string) => string;
 }
 
 /** Titles that look like the searched kind of role (tech keywords) — only these get a detail page. */
@@ -203,13 +205,72 @@ export const PLATFORMS: Platform[] = [
     parseList: parseDevjobs,
     detail: (html) => mainText(html, ['main', 'article']),
   },
-  // Checked 2026-12-02 and left out: WeAreDevelopers (Vienna listings are mostly /jobs/ext re-posts whose apply
-  // button goes to careerjet, no JSON-LD: duplicates of JSearch/karriere.at with aggregator links) and hokify.at
-  // (allowed by robots.txt, but about 6 web-developer ads Austria-wide; mostly non-tech roles).
+  {
+    id: 'wearedevelopers',
+    name: 'WeAreDevelopers',
+    status: 'enabled',
+    note: 'robots.txt (checked 2026-12-03) only disallows /admin and /auth; /agents.md invites agents to read the Markdown pages (/jobs.md?q=…&country=AT, /jobs/<id>.md). Many are re-posts of other boards: careerjet ones are skipped, the rest dedupe.',
+    searchUrl: (k) => wadListUrl(k),
+    parseList: parseWeAreDevelopers,
+    fetchList: async (k) => {
+      const out: RawJob[] = [];
+      for (let page = 1; page <= WAD_PAGES; page++) {
+        const md = await politeGet('wearedevelopers', wadListUrl(k, page));
+        out.push(...parseWeAreDevelopers(md));
+        if (!md.includes(`page=${page + 1}`)) break;
+      }
+      return [...new Map(out.map((j) => [j.externalId, j])).values()];
+    },
+    detail: wadDetail,
+    detailUrl: (u) => `${u.split(/[?#]/)[0].replace(/\/$/, '')}.md`,
+  },
+  // Checked 2026-12-02 and left out: hokify.at (allowed by robots.txt, but about 6 web-developer ads Austria-wide; mostly non-tech roles).
   { id: 'ams', name: 'AMS alle jobs / eJob-Room', status: 'robots', note: 'jobs.ams.at robots.txt disallows /public/emps/ for all bots except LinkedInBot; www.ams.at disallows /arbeitssuchende/suche. Search API also needs login.' },
   { id: 'willhaben', name: 'willhaben Jobs', status: 'robots', note: 'robots.txt disallows /jobs/suche?* and /jobs/webapi/ — no allowed search path.' },
   { id: 'indeed', name: 'Indeed AT', status: 'blocked', note: 'Search returns HTTP 403 with a captcha for non-browser clients.' },
 ];
+
+const WAD_PAGES = Number(process.env.SCRAPER_WAD_PAGES || 2);
+const wadListUrl = (k: string, page = 1) => `https://www.wearedevelopers.com/jobs.md?q=${encodeURIComponent(k.trim())}&country=AT${page > 1 ? `&page=${page}` : ''}`;
+/** Re-posts whose apply link goes to careerjet only: no employer link, and the same ad arrives from other boards. */
+const WAD_SKIP_APPLY = /^https?:\/\/(?:[\w-]+\.)*careerjet\./i;
+
+/** WeAreDevelopers job list (Markdown, /jobs.md): "## Title" blocks with Company, Location, Salary, Published, View job, Apply. */
+export function parseWeAreDevelopers(md: string): RawJob[] {
+  const out: RawJob[] = [];
+  for (const block of md.split(/^## /m).slice(1)) {
+    const field = (name: string) => block.match(new RegExp(`^- \\*\\*${name}:\\*\\*\\s*(.+)$`, 'mi'))?.[1].trim();
+    const company = field('Company');
+    const view = block.match(/\[View job\]\((https:\/\/www\.wearedevelopers\.com\/jobs\/[^)\s]+)\)/)?.[1];
+    const id = view?.match(/\/jobs\/(?:ext\/)?(\d+)/)?.[1];
+    const apply = block.match(/\[Apply\]\(([^)\s]+)\)/)?.[1];
+    if (!company || !view || !id || (apply && WAD_SKIP_APPLY.test(apply))) continue;
+    const place = field('Location') || '';
+    const pay = (field('Salary') || '').match(/€\s*([\d,.]+)(?:\s*-\s*€\s*([\d,.]+))?/);
+    const num = (v?: string) => (v ? Number(v.replace(/[,.]/g, '')) : undefined);
+    const published = field('Published');
+    out.push({
+      externalId: `wearedevelopers:${id}`,
+      company,
+      title: block.split('\n')[0].trim(),
+      location: place.replace(/\s*\(remote available\)/i, '').trim() || undefined,
+      remote: /remote/i.test(place),
+      description: [field('Experience'), field('Contract'), field('Salary'), apply ? `Apply: ${apply}` : ''].filter(Boolean).join(' · '),
+      salaryMin: num(pay?.[1]),
+      salaryMax: num(pay?.[2]),
+      currency: pay ? 'EUR' : undefined,
+      postedAt: published && !Number.isNaN(Date.parse(published)) ? new Date(published) : undefined,
+      url: view.split('?')[0],
+    });
+  }
+  return out;
+}
+
+/** A WeAreDevelopers job page (Markdown): the facts list and the ad, without the site note and the salary widget. */
+export function wadDetail(md: string): string {
+  const body = md.split(/\n---\n/).slice(1).join('\n---\n') || md;
+  return body.replace(/^# .*$/m, '').split(/,?\s*(?:Nationaler\s+Durchschnitt|National\s+average)/i)[0].replace(/\n{3,}/g, '\n\n').trim();
+}
 
 /** karriere.at search JSON (same endpoint its "load more" button uses): /jobs/<keyword>/<location>?page=N. */
 export function parseKarriereJson(body: string, opts: { remoteOnly?: boolean } = {}): { jobs: RawJob[]; total: number; hasNext: boolean } {
@@ -258,7 +319,7 @@ const PERSONAL_SAFE = (j: RawJob): RawJob => ({ ...j, description: scrubPersonal
 export async function scrapeDetail(id: string, url: string): Promise<string> {
   const p = PLATFORMS.find((x) => x.id === id);
   if (!p?.detail || p.status !== 'enabled') return '';
-  return scrubPersonal(p.detail(await politeGet(p.id, url))).slice(0, 15000);
+  return scrubPersonal(p.detail(await politeGet(p.id, p.detailUrl ? p.detailUrl(url) : url))).slice(0, 15000);
 }
 
 /** One list page + (optionally) a few detail pages. Search runs pass details: 0 and enrich lazily. */
@@ -276,7 +337,7 @@ export async function scrapePlatform(id: string, keyword: string, city: string, 
   for (const job of wanted.slice(0, n)) {
     if (!p.detail) break;
     try {
-      const text = p.detail(await politeGet(p.id, job.url));
+      const text = p.detail(await politeGet(p.id, p.detailUrl ? p.detailUrl(job.url) : job.url));
       if (text.length > job.description.length) job.description = text.slice(0, 15000);
     } catch (e) {
       if ((e as Error).message.includes('budget') || (e as Error).message.includes('blocked')) break;

@@ -31,7 +31,8 @@ One owner (`OWNER_TELEGRAM_ID`) plus invited users. AI runs on a shared Gemini k
 - Live checks, which hit real sites: `npx tsx scripts/verify-sources.mts` (one board per adapter), `npx tsx scripts/verify-scrapers.mts`
   (needs `DATABASE_URL` or `SCRAPER_BUDGET=off`, `lib/scrapers/polite.ts`), `node scripts/verify-seed.mjs` (rewrites `lib/companies/seed.json`).
 - Company lists: `npx tsx scripts/build-company-lists.mts <companies.json>` (ATS boards → `scripts/seed-candidates.json`, plain careers pages → `lib/companies/careers-pages.json`), then `node scripts/verify-seed.mjs`.
-- One-off after a `makeDedupeKey` change: `DATABASE_URL=... npx tsx scripts/backfill-job-keys.mts` (dry run; `--apply` writes).
+- One-off after a `makeDedupeKey` or `hiringCompany` change: `DATABASE_URL=... npx tsx scripts/backfill-job-keys.mts` (dry run; `--apply` writes).
+- After a code-side scoring rule change, bump `RULES_VERSION` (`lib/search/reevaluate.ts`); by hand: `DATABASE_URL=... OWNER_TELEGRAM_ID=... npx tsx scripts/reevaluate-matches.mts` (dry run; `--apply` writes).
 
 Run the smallest check that proves the change:
 - Pure logic: the matching `*.test.ts`, then `npm test`.

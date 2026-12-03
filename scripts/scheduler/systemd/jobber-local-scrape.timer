@@ -1,0 +1,11 @@
+[Unit]
+Description=Jobber: local scrape twice a day, just before owner-score
+
+[Timer]
+OnCalendar=*-*-* 07,16:02:00 Europe/Vienna
+Unit=jobber-local-scrape.service
+Persistent=false
+RandomizedDelaySec=60
+
+[Install]
+WantedBy=timers.target
