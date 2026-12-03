@@ -29,6 +29,33 @@ export function scraperSourceUrl(platformId: string, keyword: string, city: stri
   return `${p.searchUrl!(keyword, city)}#scrape`;
 }
 
+/**
+ * Pure: the owner's scraper source rows for the first three keywords on every enabled platform, plus karriere.at
+ * Austria-wide for remote. A platform with fixed pages (DEVjobs.at: one per technology) gets one row per distinct
+ * page, labelled with the page and not the keyword, so "frontend" and "javascript" never fetch the same page twice.
+ */
+export function scraperSpecs(keywords: string[], city: string, remote: boolean, platforms = PLATFORMS) {
+  const kws = [...new Set(keywords.map((k) => k.trim().toLowerCase()).filter(Boolean))];
+  const enabled = platforms.filter((p) => p.status === 'enabled' && p.searchUrl);
+  const specs = enabled.flatMap((p) => {
+    const where = p.anyCity ? 'oesterreich' : city;
+    return [...new Set(kws.slice(0, 3).map((k) => p.pageKey?.(k) ?? k))].map((k) => ({
+      company: `${p.name} · ${k} · ${where}`,
+      sourceType: `scrape:${p.id}`,
+      sourceUrl: `${p.searchUrl!(k, where)}#scrape`,
+      sector: 'scrape',
+    }));
+  });
+  // karriere.at across all of Austria, home-office jobs only: remote roles you can take from Austria.
+  const karriere = enabled.find((p) => p.id === 'karriere');
+  if (remote && karriere) {
+    for (const k of kws.slice(0, 2)) {
+      specs.push({ company: `${karriere.name} · ${k} · oesterreich`, sourceType: 'scrape:karriere', sourceUrl: `${karriere.searchUrl!(k, 'oesterreich')}#scrape`, sector: 'scrape' });
+    }
+  }
+  return [...new Map(specs.map((x) => [x.sourceUrl, x])).values()];
+}
+
 /** Adapter for the job-source factory. Refuses to run unless the global flag is on. */
 export class ScraperSource implements JobSource {
   constructor(private config: JobSourceConfig) {}

@@ -1,4 +1,4 @@
-import { PLATFORMS, scraperSourceUrl, scrapersEnabledFor } from '@/lib/scrapers';
+import { scraperSpecs, scrapersEnabledFor } from '@/lib/scrapers';
 import { getPrisma } from '@/lib/db/prisma';
 import { austrianCompanies, boardUrl } from '@/lib/companies/seed';
 import { sameCompany } from '@/lib/tracker/link';
@@ -113,24 +113,14 @@ async function ownerScraperSources(userId: string, keywords: string[], city?: st
   if (!scrapersEnabledFor(user)) return [];
   // Normalised so identical keyword+city queries map to ONE shared source row across users.
   const where = (city?.split(',')[0]?.trim() || 'Wien').toLowerCase().replace(/^vienna$/, 'wien');
-  const kws = [...new Set(keywords.map((k) => k.trim().toLowerCase()).filter(Boolean))];
-  const specs = kws.slice(0, 3).flatMap((k) =>
-    PLATFORMS.filter((p) => p.status === 'enabled').map((p) => ({
-      company: `${p.name} · ${k} · ${where}`,
-      sourceType: `scrape:${p.id}`,
-      sourceUrl: scraperSourceUrl(p.id, k, where),
-      sector: 'scrape',
-    })),
-  );
-  // karriere.at across all of Austria, home-office jobs only: remote roles you can take from Austria.
-  if (remote && PLATFORMS.some((p) => p.id === 'karriere' && p.status === 'enabled')) {
-    const karriere = PLATFORMS.find((p) => p.id === 'karriere')!;
-    for (const k of kws.slice(0, 2)) {
-      specs.push({ company: `${karriere.name} · ${k} · oesterreich`, sourceType: 'scrape:karriere', sourceUrl: scraperSourceUrl('karriere', k, 'oesterreich'), sector: 'scrape' });
-    }
-  }
-  // Platforms that ignore the keyword or city (DEVjobs.at pages per technology) would repeat one URL: keep it once.
-  return ensureSourceRows([...new Map(specs.map((x) => [x.sourceUrl, x])).values()]);
+  const specs = scraperSpecs(keywords, where, remote);
+  const ids = await ensureSourceRows(specs);
+  // Older rows for the same page (labelled by keyword, e.g. "DEVjobs.at · frontend · wien") would fetch it again.
+  await getPrisma().jobSource.updateMany({
+    where: { sourceType: { startsWith: 'scrape:' }, sourceUrl: { in: specs.map((s) => s.sourceUrl) }, id: { notIn: ids }, isActive: true },
+    data: { isActive: false },
+  });
+  return ids;
 }
 
 /**

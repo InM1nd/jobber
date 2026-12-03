@@ -12,7 +12,7 @@ import { profileForFilter } from './score';
 import { parseFacts, REMOTE_SCORE, combine, factsVerdict, languageScore, levelCap, locationScore, salaryScore, seniorityScore, type SubScores } from './rubric';
 
 /** Bump when code-side scoring rules change (tiers, caps, pre-filter, facts verdict): owner-score then re-checks stored matches once. */
-export const RULES_VERSION = '2026-12-03';
+export const RULES_VERSION = '2026-12-03b';
 
 type MatchRow = Pick<JobMatch, 'score' | 'subScores' | 'locationTier' | 'redFlags' | 'aiMeta'>;
 type JobRow = Pick<Job, 'title' | 'company' | 'location' | 'remote' | 'description' | 'postedAt' | 'salaryMin' | 'salaryMax' | 'currency'> & { source: Pick<JobSource, 'company'> };
