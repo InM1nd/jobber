@@ -139,7 +139,7 @@ export const PLATFORMS: Platform[] = [
     id: 'stepstone',
     name: 'StepStone.at',
     status: 'enabled',
-    note: 'robots.txt disallows /jobs/*?* (query URLs) — we use the allowed path form /jobs/{keyword}/in-{city}.',
+    note: 'robots.txt disallows /jobs/*?* (query URLs) — we use the allowed path form /jobs/{keyword}/in-{city}. Never answers Vercel (every fetch timed out, 2026-12-03), so the local runner fetches it (LOCAL_SCRAPE_TYPES).',
     searchUrl: (k, c) => `https://www.stepstone.at/jobs/${slug(k)}/in-${slug(c)}`,
     parseList(html) {
       const $ = cheerio.load(html);

@@ -6,7 +6,7 @@ import careersPages from '@/lib/companies/careers-pages.json';
 
 const CAREERS_PAGES = (careersPages as { companies: Array<{ name: string; careersUrl: string }> }).companies;
 import { ensureBoardSources, ensureSourceRows, sourceSpecs } from './pipeline';
-import { jsearchKeyFor, jsearchRotatingUrl } from '@/lib/sources/jsearch';
+import { jsearchKeyFor, jsearchRotatingUrl, jsearchSlotCount } from '@/lib/sources/jsearch';
 
 export interface WatchCompany {
   name: string;
@@ -69,14 +69,15 @@ export async function rebuildSources(userId: string, companies?: Array<WatchComp
 }
 
 /**
- * JSearch (Google for Jobs: LinkedIn, Indeed…) for users with a key: two rotating slots that walk the whole
- * keyword list (a different keyword each day, two requests a day), plus one remote query for jobs open to
- * the user's country when they accept remote. About 90 requests a month.
+ * JSearch (Google for Jobs: LinkedIn, Indeed…) for users with a key: rotating slots that walk the whole keyword list
+ * (a different keyword each day, one request per slot a day), plus one remote query for jobs open to the user's
+ * country when they accept remote. The slot count follows the monthly limit (jsearchSlotCount: 180 → 4 + remote,
+ * about 155 requests a month) unless JSEARCH_KEYWORDS sets it.
  */
 async function jsearchSources(userId: string, keywords: string[], place: { city: string | null; country: string | null; remote: boolean }) {
   const on = process.env.JSEARCH_SOURCE !== 'off' && Boolean(await jsearchKeyFor(userId));
   const kws = on ? [...new Set(keywords.map((k) => k.trim().toLowerCase()).filter(Boolean))] : [];
-  const slots = Math.min(kws.length, Number(process.env.JSEARCH_KEYWORDS || 2));
+  const slots = jsearchSlotCount(kws.length, Boolean(place.remote && place.country));
   const label = kws.length > slots ? 'rotating' : null;
   const specs = Array.from({ length: slots }, (_, i) => ({
     company: `JSearch · ${label ? `${label} ${i + 1}/${slots}` : kws[i]}${place.city ? ` · ${place.city}` : ''}`,
