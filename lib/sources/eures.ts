@@ -27,8 +27,17 @@ export function euresCountry(country: string | null | undefined): string | null 
 
 /** Unique title words from the user's keywords, at most 10 (one OR query). */
 export function euresWords(keywords: string[]) {
-  return [...new Set(keywords.flatMap((k) => k.toLowerCase().split(/[\s,/]+/)).filter((w) => w.length > 1))].slice(0, 10);
+  const words = keywords.flatMap((k) => {
+    const low = k.toLowerCase();
+    return [...low.split(/[\s,/+]+/), ...(/full[\s-]?stack/.test(low) ? ['fullstack', 'full-stack'] : [])];
+  });
+  return [...new Set(words.filter((w) => w.length > 1 && !GENERIC.has(w)))].slice(0, 10);
 }
+/**
+ * Words that match half the job market when OR'd alone in a title search ("product" → Product Manager Aktivreisen,
+ * "engineer" → Network Systems Engineer): they only make sense next to another word, which EURES can't express.
+ */
+const GENERIC = new Set(['engineer', 'engineering', 'product', 'design', 'designer', 'manager', 'consultant', 'specialist', 'senior', 'junior', 'lead', 'full', 'stack', 'the', 'and', 'of', 'in', 'm/w/d']);
 
 /**
  * Austrian NUTS-2 regions (first four characters of the NUTS-3 code). Matching on the prefix keeps working when the
