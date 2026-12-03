@@ -2077,5 +2077,544 @@
 "wearedevelopers",
 "HR & services",
 "developers,events,vienna,austria"
+],
+[
+"Accenture Austria",
+"workday",
+"accenture:wd103:AccentureCareers",
+"Software & AI",
+"vienna,consulting,digital,austria"
+],
+[
+"AGRANA",
+"workday",
+"agrana:wd3:Careers",
+"Industry & manufacturing",
+"vienna,food-industry,sap,austria"
+],
+[
+"Burgenland Energie",
+"smartrecruiters",
+"oneclick-ui",
+"Energy",
+"eisenstadt,energy,renewables,austria"
+],
+[
+"cargo-partner",
+"lever",
+"cargo-partner",
+"Logistics",
+"vienna,logistics,it,austria"
+],
+[
+"Coface Austria",
+"smartrecruiters",
+"Coface",
+"Finance",
+"vienna,credit-insurance,austria"
+],
+[
+"CompuGroup Medical Austria",
+"workday",
+"cgm:wd3:cgm",
+"Healthcare",
+"vienna,health-it,software,austria"
+],
+[
+"Dedalus HealthCare Austria",
+"workday",
+"dedalus:wd3:External",
+"Healthcare",
+"vienna,health-it,software,austria"
+],
+[
+"Deloitte Austria",
+"smartrecruiters",
+"DeloitteAT",
+"HR & services",
+"vienna,consulting,digital,austria"
+],
+[
+"illwerke vkw",
+"smartrecruiters",
+"ni",
+"Energy",
+"bregenz,energy,utilities,austria"
+],
+[
+"Kyndryl Austria",
+"workday",
+"kyndryl:wd5:KyndrylEarlyCareers",
+"Software & AI",
+"vienna,it-services,cloud,austria"
+],
+[
+"Tieto Austria",
+"smartrecruiters",
+"my-applications",
+"Software & AI",
+"vienna,consulting,software,austria"
+],
+[
+"world4you Internet Services",
+"greenhouse",
+"world4you",
+"Software & AI",
+"linz,hosting,web,austria"
+],
+[
+"Alpine Quantum Technologies (AQT)",
+"bamboohr",
+"aqt",
+"Software & AI",
+"innsbruck,quantum,python,austria"
+],
+[
+"Blackshark.ai",
+"lever",
+"blackshark",
+"Software & AI",
+"graz,geospatial,ai,3d,austria"
+],
+[
+"Blockpit",
+"personio",
+"blockpit",
+"Finance",
+"linz,crypto,java,nodejs,austria"
+],
+[
+"Cisco Austria",
+"workday",
+"cisco:wd5:Cisco_Careers",
+"Software & AI",
+"vienna,networking,backend,austria"
+],
+[
+"Cropster",
+"personio",
+"cropster",
+"Software & AI",
+"innsbruck,vienna,saas,java,austria"
+],
+[
+"Durst Group",
+"personio",
+"durst",
+"Industry & manufacturing",
+"tyrol,printing,software,austria"
+],
+[
+"Fronius",
+"workday",
+"fronius:wd3:Job_Board",
+"Energy",
+"wels,solar,c++,cloud,austria"
+],
+[
+"Gantner Instruments",
+"personio",
+"gantner-electronic",
+"Industry & manufacturing",
+"vorarlberg,measurement,embedded,austria"
+],
+[
+"GE HealthCare Austria",
+"workday",
+"gehc:wd5:GEHC_ExternalSite",
+"Healthcare",
+"upper-austria,ultrasound,c++,medical-software,austria"
+],
+[
+"Genetec",
+"workable",
+"genetec-inc",
+"Software & AI",
+"vienna,security,video,r&d,austria"
+],
+[
+"Huawei Research Center Austria",
+"teamtailor",
+"huaweiresearchcentergermanyaustria",
+"Software & AI",
+"vienna,graz,research,graphics,austria"
+],
+[
+"Lingohub",
+"smartrecruiters",
+"lingohub",
+"Software & AI",
+"linz,saas,localization,austria"
+],
+[
+"Meister (MeisterLabs)",
+"personio",
+"meister",
+"Software & AI",
+"vienna,saas,productivity,austria"
+],
+[
+"ONTEC",
+"join",
+"ontec",
+"Software & AI",
+"vienna,software-house,java,austria"
+],
+[
+"Scalable Capital",
+"smartrecruiters",
+"ScalableGmbH",
+"Finance",
+"vienna,fintech,kotlin,mobile,austria"
+],
+[
+"SWARCO",
+"smartrecruiters",
+"swarco",
+"Public & mobility",
+"tyrol,traffic,typescript,c#,austria"
+],
+[
+"Viewpointsystem",
+"join",
+"viewpointsystem",
+"Software & AI",
+"vienna,smart-glasses,ar,austria"
+],
+[
+"21bitcoin",
+"join",
+"21bitcoin",
+"Finance",
+"salzburg,crypto,devsecops,austria"
+],
+[
+"9amHealth",
+"ashby",
+"join9am",
+"Healthcare",
+"vienna,healthtech,ai,austria"
+],
+[
+"Auvaria",
+"personio",
+"auvaria",
+"Software & AI",
+"vienna,cloud,aws,austria"
+],
+[
+"AVILOO",
+"personio",
+"aviloo-gmbh",
+"Energy",
+"vienna,ev-batteries,frontend,austria"
+],
+[
+"Black Tusk",
+"join",
+"blacktusk",
+"Healthcare",
+"graz,health-data,react,fastapi,austria"
+],
+[
+"Business Beat",
+"personio",
+"business-beat",
+"Software & AI",
+"innsbruck,saas,java,vue,austria"
+],
+[
+"chatarmin",
+"join",
+"chatarmin",
+"Software & AI",
+"vienna,ai,ecommerce,austria"
+],
+[
+"corplife",
+"personio",
+"corplife",
+"HR & services",
+"vienna,benefits-app,react-native,austria"
+],
+[
+"DaphOS",
+"personio",
+"daphos",
+"Healthcare",
+"graz,healthtech,python,austria"
+],
+[
+"Easelink",
+"personio",
+"easelink-gmbh",
+"Energy",
+"graz,ev-charging,embedded,austria"
+],
+[
+"Emmi AI",
+"recruitee",
+"emmiai",
+"Software & AI",
+"vienna,linz,ai,physics,austria"
+],
+[
+"FireStart",
+"personio",
+"firestart-gmbh",
+"Software & AI",
+"vienna,saas,react,typescript,austria"
+],
+[
+"fonio.ai",
+"ashby",
+"fonio",
+"Software & AI",
+"vienna,ai,typescript,react,austria"
+],
+[
+"Graphwise",
+"bamboohr",
+"graphwise",
+"Software & AI",
+"vienna,knowledge-graph,ai,react,austria"
+],
+[
+"Hololight",
+"personio",
+"holo-light-at",
+"Software & AI",
+"innsbruck,xr,streaming,austria"
+],
+[
+"HRworks Austria (Bonrepublic)",
+"join",
+"bonrepublic",
+"HR & services",
+"vienna,hrtech,python,react,austria"
+],
+[
+"Infravisuals",
+"join",
+"infravisualscom",
+"Construction",
+"vienna,infrastructure,react,dotnet,austria"
+],
+[
+"Innerspace",
+"personio",
+"innerspace",
+"Healthcare",
+"innsbruck,vr,medtech,austria"
+],
+[
+"Interad Software",
+"join",
+"interad",
+"Software & AI",
+"graz,react-native,dotnet,austria"
+],
+[
+"ITS Immobilien Treuhand Software",
+"join",
+"its-onat",
+"Construction",
+"graz,proptech,dotnet,ai,austria"
+],
+[
+"Klartext AI",
+"join",
+"klartext-aicom",
+"Software & AI",
+"vienna,ai,nlp,llm,austria"
+],
+[
+"Label Up",
+"join",
+"labelupio",
+"Software & AI",
+"vienna,martech,nodejs,austria"
+],
+[
+"LocalStack",
+"ashby",
+"localstack",
+"Software & AI",
+"vienna,devtools,cloud,python,austria"
+],
+[
+"MALOUM",
+"join",
+"neolime",
+"Media",
+"vienna,creator-platform,react,nestjs,austria"
+],
+[
+"Mavie",
+"personio",
+"mavie",
+"Healthcare",
+"vienna,healthtech,php,austria"
+],
+[
+"medicloud one",
+"join",
+"medicloudone",
+"Healthcare",
+"vienna,healthtech,svelte,go,austria"
+],
+[
+"myflexbox",
+"recruitee",
+"myflexbox",
+"Logistics",
+"salzburg,parcel-lockers,java,austria"
+],
+[
+"myneva",
+"personio",
+"myneva-group",
+"Healthcare",
+"vienna,klagenfurt,care-software,dotnet,austria"
+],
+[
+"Nejo",
+"join",
+"mynejocom",
+"Finance",
+"vienna,fintech,vue,laravel,austria"
+],
+[
+"OE Service",
+"join",
+"oeservice",
+"Software & AI",
+"vienna,saas,react,austria"
+],
+[
+"OPTIMUSE",
+"personio",
+"optimuse",
+"Construction",
+"vienna,proptech,ai,austria"
+],
+[
+"Orpex",
+"ashby",
+"orpex",
+"Software & AI",
+"vienna,ai,founding,austria"
+],
+[
+"OWN3D",
+"personio",
+"own3d",
+"Media",
+"steyr,streaming,flutter,austria"
+],
+[
+"PIDSO",
+"join",
+"pidso",
+"Industry & manufacturing",
+"vienna,antennas,python,austria"
+],
+[
+"reebuild",
+"join",
+"reebuild",
+"Construction",
+"vienna,proptech,vue,austria"
+],
+[
+"SmartStream",
+"workable",
+"smartstream",
+"Finance",
+"vienna,fintech,software,austria"
+],
+[
+"Sprad",
+"join",
+"sprad",
+"HR & services",
+"vienna,hrtech,react,typescript,austria"
+],
+[
+"Springtime Technologies",
+"personio",
+"springtime",
+"Finance",
+"vienna,fintech,python,dotnet,austria"
+],
+[
+"StreamUnlimited",
+"join",
+"streamunlimited",
+"Media",
+"vienna,audio,embedded,austria"
+],
+[
+"Talentir",
+"join",
+"talentir",
+"Finance",
+"vienna,fintech,payouts,fullstack,austria"
+],
+[
+"Ticket Gretchen / Kulturplanner",
+"recruitee",
+"easyconnectundkulturplanner",
+"Media",
+"vienna,ticketing,python,austria"
+],
+[
+"Trever",
+"personio",
+"trever",
+"Software & AI",
+"graz,vienna,saas,austria"
+],
+[
+"Userbrain",
+"workable",
+"userbrain",
+"Software & AI",
+"graz,ux-research,saas,austria"
+],
+[
+"Valutico",
+"workable",
+"valutico-2",
+"Finance",
+"vienna,fintech,saas,austria"
+],
+[
+"Vega International",
+"join",
+"vegatranscom",
+"Logistics",
+"vienna,logistics,typescript,nodejs,austria"
+],
+[
+"wirecube",
+"personio",
+"wirecube-gmbh",
+"Software & AI",
+"graz,fullstack,web,austria"
+],
+[
+"Wohnio",
+"join",
+"wohnio",
+"Energy",
+"vienna,greentech,iot,austria"
+],
+[
+"Zehentmayer Software",
+"join",
+"geq",
+"Software & AI",
+"salzburg,saas,dotnet,austria"
 ]
 ]

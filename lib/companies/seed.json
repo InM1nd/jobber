@@ -1,6 +1,27 @@
 {
- "verifiedAt": "2026-12-02",
+ "verifiedAt": "2026-12-03",
  "companies": [
+  {
+   "name": "9amHealth",
+   "ats": "ashby",
+   "slug": "join9am",
+   "industry": "Healthcare",
+   "tags": [
+    "vienna",
+    "healthtech",
+    "ai",
+    "austria"
+   ],
+   "jobs": 14,
+   "countries": [
+    "United States",
+    "Austria"
+   ],
+   "cities": [
+    "Vienna"
+   ],
+   "remoteShare": 0.93
+  },
   {
    "name": "Accor",
    "ats": "smartrecruiters",
@@ -14,8 +35,8 @@
     "France",
     "United Kingdom",
     "United States",
-    "Germany",
     "Australia",
+    "Germany",
     "Switzerland"
    ],
    "cities": [
@@ -209,6 +230,28 @@
    "remoteShare": 0.15
   },
   {
+   "name": "Alpine Quantum Technologies (AQT)",
+   "ats": "bamboohr",
+   "slug": "aqt",
+   "industry": "Software & AI",
+   "tags": [
+    "innsbruck",
+    "quantum",
+    "python",
+    "austria"
+   ],
+   "jobs": 9,
+   "countries": [
+    "Germany",
+    "Austria"
+   ],
+   "cities": [
+    "Munich",
+    "Innsbruck"
+   ],
+   "remoteShare": 0
+  },
+  {
    "name": "Anthropic",
    "ats": "greenhouse",
    "slug": "anthropic",
@@ -352,6 +395,50 @@
     "Amsterdam",
     "Milan",
     "DÜSseldorf",
+    "Vienna"
+   ],
+   "remoteShare": 0
+  },
+  {
+   "name": "Auvaria",
+   "ats": "personio",
+   "slug": "auvaria",
+   "industry": "Software & AI",
+   "tags": [
+    "vienna",
+    "cloud",
+    "aws",
+    "austria"
+   ],
+   "jobs": 8,
+   "countries": [
+    "Austria",
+    "Germany"
+   ],
+   "cities": [
+    "Vienna",
+    "Hamburg",
+    "Munich"
+   ],
+   "remoteShare": 0.5
+  },
+  {
+   "name": "AVILOO",
+   "ats": "personio",
+   "slug": "aviloo-gmbh",
+   "industry": "Energy",
+   "tags": [
+    "vienna",
+    "ev-batteries",
+    "frontend",
+    "austria"
+   ],
+   "jobs": 19,
+   "countries": [
+    "Austria",
+    "United States"
+   ],
+   "cities": [
     "Vienna"
    ],
    "remoteShare": 0
@@ -538,6 +625,33 @@
    "remoteShare": 0.3
   },
   {
+   "name": "cargo-partner",
+   "ats": "lever",
+   "slug": "cargo-partner",
+   "industry": "Logistics",
+   "tags": [
+    "vienna",
+    "logistics",
+    "it",
+    "austria"
+   ],
+   "jobs": 81,
+   "countries": [
+    "Hungary",
+    "Austria",
+    "United Kingdom",
+    "Greece",
+    "Poland"
+   ],
+   "cities": [
+    "Budapest",
+    "Manchester",
+    "KrakÓW",
+    "Linz"
+   ],
+   "remoteShare": 0
+  },
+  {
    "name": "Celonis",
    "ats": "greenhouse",
    "slug": "celonis",
@@ -641,7 +755,7 @@
     "rust",
     "typescript"
    ],
-   "jobs": 551,
+   "jobs": 552,
    "countries": [
     "Japan",
     "Singapore"
@@ -650,6 +764,57 @@
     "Tokyo"
    ],
    "remoteShare": 0
+  },
+  {
+   "name": "Cloudflight",
+   "ats": "workday",
+   "slug": "cloudflight:wd103:external_career_site",
+   "industry": "Software & AI",
+   "tags": [
+    "software-services",
+    "cloud",
+    "vienna",
+    "austria"
+   ],
+   "jobs": 11,
+   "countries": [
+    "Austria"
+   ],
+   "cities": [
+    "Innsbruck"
+   ],
+   "remoteShare": 0
+  },
+  {
+   "name": "Coface Austria",
+   "ats": "smartrecruiters",
+   "slug": "Coface",
+   "industry": "Finance",
+   "tags": [
+    "vienna",
+    "credit-insurance",
+    "austria"
+   ],
+   "jobs": 100,
+   "countries": [
+    "Singapore",
+    "Spain",
+    "Belgium",
+    "Netherlands",
+    "Sweden",
+    "India"
+   ],
+   "cities": [
+    "Madrid",
+    "Brussels",
+    "Amsterdam",
+    "Stockholm",
+    "Bengaluru",
+    "Bucharest",
+    "Milan",
+    "Budapest"
+   ],
+   "remoteShare": 0.1
   },
   {
    "name": "Coinbase",
@@ -677,6 +842,26 @@
     "Dublin"
    ],
    "remoteShare": 0.82
+  },
+  {
+   "name": "CompuGroup Medical Austria",
+   "ats": "workday",
+   "slug": "cgm:wd3:cgm",
+   "industry": "Healthcare",
+   "tags": [
+    "vienna",
+    "health-it",
+    "software",
+    "austria"
+   ],
+   "jobs": 20,
+   "countries": [
+    "Germany"
+   ],
+   "cities": [
+    "Hamburg"
+   ],
+   "remoteShare": 0
   },
   {
    "name": "Contentful",
@@ -728,6 +913,45 @@
    "remoteShare": 0.13
   },
   {
+   "name": "corplife",
+   "ats": "personio",
+   "slug": "corplife",
+   "industry": "HR & services",
+   "tags": [
+    "vienna",
+    "benefits-app",
+    "react-native",
+    "austria"
+   ],
+   "jobs": 4,
+   "countries": [
+    "Austria"
+   ],
+   "cities": [
+    "Vienna"
+   ],
+   "remoteShare": 0
+  },
+  {
+   "name": "Cropster",
+   "ats": "personio",
+   "slug": "cropster",
+   "industry": "Software & AI",
+   "tags": [
+    "innsbruck",
+    "vienna",
+    "saas",
+    "java",
+    "austria"
+   ],
+   "jobs": 1,
+   "countries": [
+    "United States"
+   ],
+   "cities": [],
+   "remoteShare": 1
+  },
+  {
    "name": "Cyan Digital Security",
    "ats": "personio",
    "slug": "cyan",
@@ -748,6 +972,28 @@
    "remoteShare": 0
   },
   {
+   "name": "DaphOS",
+   "ats": "personio",
+   "slug": "daphos",
+   "industry": "Healthcare",
+   "tags": [
+    "graz",
+    "healthtech",
+    "python",
+    "austria"
+   ],
+   "jobs": 3,
+   "countries": [
+    "Germany",
+    "Austria"
+   ],
+   "cities": [
+    "Munich",
+    "Vienna"
+   ],
+   "remoteShare": 0
+  },
+  {
    "name": "Databricks",
    "ats": "greenhouse",
    "slug": "databricks",
@@ -756,7 +1002,7 @@
     "scala",
     "python"
    ],
-   "jobs": 881,
+   "jobs": 879,
    "countries": [
     "United States",
     "India",
@@ -836,6 +1082,26 @@
     "Chicago"
    ],
    "remoteShare": 0.53
+  },
+  {
+   "name": "Dedalus HealthCare Austria",
+   "ats": "workday",
+   "slug": "dedalus:wd3:External",
+   "industry": "Healthcare",
+   "tags": [
+    "vienna",
+    "health-it",
+    "software",
+    "austria"
+   ],
+   "jobs": 20,
+   "countries": [
+    "Spain"
+   ],
+   "cities": [
+    "Madrid"
+   ],
+   "remoteShare": 0
   },
   {
    "name": "DeepL",
@@ -920,6 +1186,30 @@
     "Madrid",
     "Milan",
     "Vienna"
+   ],
+   "remoteShare": 0
+  },
+  {
+   "name": "Deloitte Austria",
+   "ats": "smartrecruiters",
+   "slug": "DeloitteAT",
+   "industry": "HR & services",
+   "tags": [
+    "vienna",
+    "consulting",
+    "digital",
+    "austria"
+   ],
+   "jobs": 100,
+   "countries": [
+    "Austria"
+   ],
+   "cities": [
+    "Vienna",
+    "Graz",
+    "Salzburg",
+    "Linz",
+    "Innsbruck"
    ],
    "remoteShare": 0
   },
@@ -1021,6 +1311,42 @@
    "remoteShare": 0
   },
   {
+   "name": "Durst Group",
+   "ats": "personio",
+   "slug": "durst",
+   "industry": "Industry & manufacturing",
+   "tags": [
+    "tyrol",
+    "printing",
+    "software",
+    "austria"
+   ],
+   "jobs": 9,
+   "countries": [],
+   "cities": [],
+   "remoteShare": 0
+  },
+  {
+   "name": "Easelink",
+   "ats": "personio",
+   "slug": "easelink-gmbh",
+   "industry": "Energy",
+   "tags": [
+    "graz",
+    "ev-charging",
+    "embedded",
+    "austria"
+   ],
+   "jobs": 1,
+   "countries": [
+    "Austria"
+   ],
+   "cities": [
+    "Graz"
+   ],
+   "remoteShare": 0
+  },
+  {
    "name": "ecosio",
    "ats": "greenhouse",
    "slug": "ecosio",
@@ -1088,7 +1414,7 @@
     "react",
     "remote"
    ],
-   "jobs": 102,
+   "jobs": 100,
    "countries": [
     "United Kingdom",
     "United States",
@@ -1163,6 +1489,27 @@
     "Paris",
     "Bengaluru",
     "Sydney"
+   ],
+   "remoteShare": 0
+  },
+  {
+   "name": "FireStart",
+   "ats": "personio",
+   "slug": "firestart-gmbh",
+   "industry": "Software & AI",
+   "tags": [
+    "vienna",
+    "saas",
+    "react",
+    "typescript",
+    "austria"
+   ],
+   "jobs": 1,
+   "countries": [
+    "Austria"
+   ],
+   "cities": [
+    "Vienna"
    ],
    "remoteShare": 0
   },
@@ -1247,6 +1594,58 @@
     "Cologne"
    ],
    "remoteShare": 0
+  },
+  {
+   "name": "fonio.ai",
+   "ats": "ashby",
+   "slug": "fonio",
+   "industry": "Software & AI",
+   "tags": [
+    "vienna",
+    "ai",
+    "typescript",
+    "react",
+    "austria"
+   ],
+   "jobs": 85,
+   "countries": [
+    "Austria",
+    "Spain",
+    "United States",
+    "Poland",
+    "United Kingdom"
+   ],
+   "cities": [
+    "Vienna",
+    "Barcelona",
+    "New York",
+    "Warsaw",
+    "London"
+   ],
+   "remoteShare": 0.08
+  },
+  {
+   "name": "GE HealthCare Austria",
+   "ats": "workday",
+   "slug": "gehc:wd5:GEHC_ExternalSite",
+   "industry": "Healthcare",
+   "tags": [
+    "upper-austria",
+    "ultrasound",
+    "c++",
+    "medical-software",
+    "austria"
+   ],
+   "jobs": 20,
+   "countries": [
+    "India",
+    "Spain"
+   ],
+   "cities": [
+    "Bengaluru",
+    "Madrid"
+   ],
+   "remoteShare": 0.15
   },
   {
    "name": "Gepardec",
@@ -1344,6 +1743,23 @@
    ],
    "cities": [],
    "remoteShare": 1
+  },
+  {
+   "name": "Graphwise",
+   "ats": "bamboohr",
+   "slug": "graphwise",
+   "industry": "Software & AI",
+   "tags": [
+    "vienna",
+    "knowledge-graph",
+    "ai",
+    "react",
+    "austria"
+   ],
+   "jobs": 6,
+   "countries": [],
+   "cities": [],
+   "remoteShare": 0
   },
   {
    "name": "Gurkerl (Rohlik Group)",
@@ -1494,9 +1910,36 @@
    "jobs": 20,
    "countries": [
     "United States",
+    "India",
     "Canada"
    ],
-   "cities": [],
+   "cities": [
+    "Bengaluru"
+   ],
+   "remoteShare": 0
+  },
+  {
+   "name": "Huawei Research Center Austria",
+   "ats": "teamtailor",
+   "slug": "huaweiresearchcentergermanyaustria",
+   "industry": "Software & AI",
+   "tags": [
+    "vienna",
+    "graz",
+    "research",
+    "graphics",
+    "austria"
+   ],
+   "jobs": 75,
+   "countries": [
+    "Germany",
+    "Austria"
+   ],
+   "cities": [
+    "Munich",
+    "DÜSseldorf",
+    "Vienna"
+   ],
    "remoteShare": 0
   },
   {
@@ -1594,7 +2037,7 @@
     "ruby",
     "react"
    ],
-   "jobs": 93,
+   "jobs": 95,
    "countries": [
     "United States",
     "Canada"
@@ -1651,7 +2094,7 @@
     "ruby",
     "react"
    ],
-   "jobs": 129,
+   "jobs": 130,
    "countries": [
     "Ireland",
     "United States",
@@ -1763,6 +2206,26 @@
    "remoteShare": 1
   },
   {
+   "name": "Lingohub",
+   "ats": "smartrecruiters",
+   "slug": "lingohub",
+   "industry": "Software & AI",
+   "tags": [
+    "linz",
+    "saas",
+    "localization",
+    "austria"
+   ],
+   "jobs": 1,
+   "countries": [
+    "Austria"
+   ],
+   "cities": [
+    "Linz"
+   ],
+   "remoteShare": 1
+  },
+  {
    "name": "LinkedIn",
    "ats": "smartrecruiters",
    "slug": "LinkedIn3",
@@ -1790,6 +2253,30 @@
     "Amsterdam"
    ],
    "remoteShare": 0.02
+  },
+  {
+   "name": "LocalStack",
+   "ats": "ashby",
+   "slug": "localstack",
+   "industry": "Software & AI",
+   "tags": [
+    "vienna",
+    "devtools",
+    "cloud",
+    "python",
+    "austria"
+   ],
+   "jobs": 10,
+   "countries": [
+    "United States",
+    "United Kingdom",
+    "Spain",
+    "Canada"
+   ],
+   "cities": [
+    "San Francisco"
+   ],
+   "remoteShare": 1
   },
   {
    "name": "Lovable",
@@ -1900,6 +2387,47 @@
    "remoteShare": 0
   },
   {
+   "name": "Mavie",
+   "ats": "personio",
+   "slug": "mavie",
+   "industry": "Healthcare",
+   "tags": [
+    "vienna",
+    "healthtech",
+    "php",
+    "austria"
+   ],
+   "jobs": 7,
+   "countries": [
+    "Austria"
+   ],
+   "cities": [
+    "Vienna",
+    "Salzburg"
+   ],
+   "remoteShare": 0
+  },
+  {
+   "name": "Meister (MeisterLabs)",
+   "ats": "personio",
+   "slug": "meister",
+   "industry": "Software & AI",
+   "tags": [
+    "vienna",
+    "saas",
+    "productivity",
+    "austria"
+   ],
+   "jobs": 1,
+   "countries": [
+    "Austria"
+   ],
+   "cities": [
+    "Vienna"
+   ],
+   "remoteShare": 0
+  },
+  {
    "name": "Merkur Versicherung",
    "ats": "recruitee",
    "slug": "merkur",
@@ -1999,6 +2527,29 @@
     "Madrid"
    ],
    "remoteShare": 0.58
+  },
+  {
+   "name": "myflexbox",
+   "ats": "recruitee",
+   "slug": "myflexbox",
+   "industry": "Logistics",
+   "tags": [
+    "salzburg",
+    "parcel-lockers",
+    "java",
+    "austria"
+   ],
+   "jobs": 15,
+   "countries": [
+    "Austria",
+    "Germany"
+   ],
+   "cities": [
+    "Salzburg",
+    "Munich",
+    "Stuttgart"
+   ],
+   "remoteShare": 0.13
   },
   {
    "name": "N26",
@@ -2282,7 +2833,7 @@
     "ai",
     "python"
    ],
-   "jobs": 867,
+   "jobs": 868,
    "countries": [
     "United States",
     "United Kingdom",
@@ -2302,6 +2853,28 @@
     "Paris"
    ],
    "remoteShare": 0.72
+  },
+  {
+   "name": "Orpex",
+   "ats": "ashby",
+   "slug": "orpex",
+   "industry": "Software & AI",
+   "tags": [
+    "vienna",
+    "ai",
+    "founding",
+    "austria"
+   ],
+   "jobs": 7,
+   "countries": [
+    "United States",
+    "Austria"
+   ],
+   "cities": [
+    "San Francisco",
+    "Vienna"
+   ],
+   "remoteShare": 0.14
   },
   {
    "name": "Ottobock",
@@ -2716,16 +3289,16 @@
    "jobs": 100,
    "countries": [
     "United States",
-    "France",
     "Germany",
     "Austria",
+    "France",
     "Sweden",
     "Australia"
    ],
    "cities": [
     "Chicago",
-    "Paris",
     "Salzburg",
+    "Paris",
     "Sydney",
     "Austin",
     "DÜSseldorf",
@@ -2744,7 +3317,7 @@
     "go",
     "react"
    ],
-   "jobs": 156,
+   "jobs": 155,
    "countries": [
     "United States",
     "United Kingdom",
@@ -2934,6 +3507,31 @@
    "remoteShare": 0
   },
   {
+   "name": "Scalable Capital",
+   "ats": "smartrecruiters",
+   "slug": "ScalableGmbH",
+   "industry": "Finance",
+   "tags": [
+    "vienna",
+    "fintech",
+    "kotlin",
+    "mobile",
+    "austria"
+   ],
+   "jobs": 100,
+   "countries": [
+    "Germany",
+    "Austria",
+    "Singapore"
+   ],
+   "cities": [
+    "Munich",
+    "Berlin",
+    "Vienna"
+   ],
+   "remoteShare": 0
+  },
+  {
    "name": "Sentry",
    "ats": "ashby",
    "slug": "sentry",
@@ -3084,6 +3682,27 @@
     "Paris"
    ],
    "remoteShare": 0
+  },
+  {
+   "name": "Springtime Technologies",
+   "ats": "personio",
+   "slug": "springtime",
+   "industry": "Finance",
+   "tags": [
+    "vienna",
+    "fintech",
+    "python",
+    "dotnet",
+    "austria"
+   ],
+   "jobs": 12,
+   "countries": [
+    "Austria"
+   ],
+   "cities": [
+    "Vienna"
+   ],
+   "remoteShare": 0.5
   },
   {
    "name": "Squarespace",
@@ -3248,6 +3867,31 @@
    "remoteShare": 0.99
   },
   {
+   "name": "SWARCO",
+   "ats": "smartrecruiters",
+   "slug": "swarco",
+   "industry": "Public & mobility",
+   "tags": [
+    "tyrol",
+    "traffic",
+    "typescript",
+    "c#",
+    "austria"
+   ],
+   "jobs": 100,
+   "countries": [
+    "Germany",
+    "Ireland"
+   ],
+   "cities": [
+    "Berlin",
+    "Leipzig",
+    "Dublin",
+    "DÜSseldorf"
+   ],
+   "remoteShare": 0.01
+  },
+  {
    "name": "Swile",
    "ats": "lever",
    "slug": "swile",
@@ -3327,6 +3971,26 @@
    "remoteShare": 0
   },
   {
+   "name": "Ticket Gretchen / Kulturplanner",
+   "ats": "recruitee",
+   "slug": "easyconnectundkulturplanner",
+   "industry": "Media",
+   "tags": [
+    "vienna",
+    "ticketing",
+    "python",
+    "austria"
+   ],
+   "jobs": 4,
+   "countries": [
+    "Austria"
+   ],
+   "cities": [
+    "Vienna"
+   ],
+   "remoteShare": 0
+  },
+  {
    "name": "Toast",
    "ats": "greenhouse",
    "slug": "toast",
@@ -3366,7 +4030,7 @@
     "vienna",
     "austria"
    ],
-   "jobs": 57,
+   "jobs": 56,
    "countries": [
     "Denmark",
     "United Kingdom",
@@ -3377,8 +4041,8 @@
    ],
    "cities": [
     "Copenhagen",
-    "London",
     "New York",
+    "London",
     "Warsaw",
     "Tokyo",
     "Paris",
@@ -3427,6 +4091,27 @@
     "Berlin",
     "Paris",
     "London"
+   ],
+   "remoteShare": 0
+  },
+  {
+   "name": "Trever",
+   "ats": "personio",
+   "slug": "trever",
+   "industry": "Software & AI",
+   "tags": [
+    "graz",
+    "vienna",
+    "saas",
+    "austria"
+   ],
+   "jobs": 5,
+   "countries": [
+    "Austria"
+   ],
+   "cities": [
+    "Vienna",
+    "Graz"
    ],
    "remoteShare": 0
   },
@@ -3888,14 +4573,33 @@
     "United States",
     "France",
     "United Kingdom",
-    "Poland",
     "Canada"
    ],
    "cities": [
+    "Boston",
     "Paris",
-    "London",
-    "Austin",
-    "Warsaw"
+    "London"
+   ],
+   "remoteShare": 0.05
+  },
+  {
+   "name": "world4you Internet Services",
+   "ats": "greenhouse",
+   "slug": "world4you",
+   "industry": "Software & AI",
+   "tags": [
+    "linz",
+    "hosting",
+    "web",
+    "austria"
+   ],
+   "jobs": 3,
+   "countries": [
+    "Austria"
+   ],
+   "cities": [
+    "Vienna",
+    "Linz"
    ],
    "remoteShare": 0
   },
@@ -3969,7 +4673,7 @@
    "tags": [
     "security"
    ],
-   "jobs": 379,
+   "jobs": 381,
    "countries": [
     "United States",
     "India",

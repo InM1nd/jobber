@@ -1,6 +1,31 @@
 {
- "verifiedAt": "2026-12-02",
+ "verifiedAt": "2026-12-03",
  "companies": [
+  {
+   "name": "21energy",
+   "city": "Innsbruck",
+   "careersUrl": "https://21energy.com/pages/careers",
+   "industry": "Energy",
+   "tags": [
+    "innsbruck",
+    "energy",
+    "typescript",
+    "nodejs",
+    "austria"
+   ]
+  },
+  {
+   "name": "506.ai",
+   "city": "Linz",
+   "careersUrl": "https://www.506.ai/jobs/",
+   "industry": "Software & AI",
+   "tags": [
+    "linz",
+    "ai",
+    "marketing",
+    "austria"
+   ]
+  },
   {
    "name": "A-Trust",
    "city": "Vienna",
@@ -25,6 +50,29 @@
    ]
   },
   {
+   "name": "ACP Gruppe",
+   "city": "Vienna",
+   "careersUrl": "https://www.acp-gruppe.com/de-at/karriere",
+   "industry": "Software & AI",
+   "tags": [
+    "vienna",
+    "it-services",
+    "cloud",
+    "austria"
+   ]
+  },
+  {
+   "name": "Acredia Versicherung",
+   "city": "Vienna",
+   "careersUrl": "https://acredia.at/karriere/offene-stellen-site",
+   "industry": "Finance",
+   "tags": [
+    "vienna",
+    "credit-insurance",
+    "austria"
+   ]
+  },
+  {
    "name": "Addiko Bank",
    "city": "Vienna",
    "careersUrl": "https://www.addiko.com/de/karriere/",
@@ -37,6 +85,18 @@
    ]
   },
   {
+   "name": "adesso Austria",
+   "city": "Vienna",
+   "careersUrl": "https://www.adesso.at/de_at/jobs-karriere/unsere-stellenangebote/standardseite-187-at.jsp",
+   "industry": "Software & AI",
+   "tags": [
+    "vienna",
+    "consulting",
+    "java",
+    "austria"
+   ]
+  },
+  {
    "name": "Admiral",
    "city": "Vienna",
    "careersUrl": "https://www.admiral.at/karriere",
@@ -44,6 +104,19 @@
    "tags": [
     "sports-betting",
     "vienna",
+    "austria"
+   ]
+  },
+  {
+   "name": "AGILOX",
+   "city": "Linz",
+   "careersUrl": "https://www.agilox.net/en/career/",
+   "industry": "Industry & manufacturing",
+   "tags": [
+    "linz",
+    "robotics",
+    "c++",
+    "amr",
     "austria"
    ]
   },
@@ -60,6 +133,18 @@
    ]
   },
   {
+   "name": "Aitiologic",
+   "city": "Vienna",
+   "careersUrl": "https://aitiologic.com/about/careers",
+   "industry": "Healthcare",
+   "tags": [
+    "vienna",
+    "healthtech",
+    "ai",
+    "austria"
+   ]
+  },
+  {
    "name": "Alfies",
    "city": "Vienna",
    "careersUrl": "https://www.alfies.at/jobs",
@@ -68,6 +153,31 @@
     "grocery",
     "quick-commerce",
     "vienna",
+    "austria"
+   ]
+  },
+  {
+   "name": "allaboutapps",
+   "city": "Vienna",
+   "careersUrl": "https://www.allaboutapps.io/karriere",
+   "industry": "Software & AI",
+   "tags": [
+    "vienna",
+    "agency",
+    "mobile",
+    "apps",
+    "austria"
+   ]
+  },
+  {
+   "name": "ALPLA",
+   "city": "Hard",
+   "careersUrl": "https://career.alpla.com/en",
+   "industry": "Industry & manufacturing",
+   "tags": [
+    "vorarlberg",
+    "packaging",
+    "it",
     "austria"
    ]
   },
@@ -153,6 +263,18 @@
    ]
   },
   {
+   "name": "ASFINAG",
+   "city": "Vienna",
+   "careersUrl": "https://karriere.asfinag.at/",
+   "industry": "Public & mobility",
+   "tags": [
+    "vienna",
+    "roads",
+    "traffic-data",
+    "austria"
+   ]
+  },
+  {
    "name": "AT&S",
    "city": "Graz",
    "careersUrl": "https://ats.net/karriere/",
@@ -176,6 +298,18 @@
    ]
   },
   {
+   "name": "Austria Wirtschaftsservice (aws)",
+   "city": "Vienna",
+   "careersUrl": "https://aws.onlyfy.jobs/en",
+   "industry": "Finance",
+   "tags": [
+    "vienna",
+    "public",
+    "funding",
+    "austria"
+   ]
+  },
+  {
    "name": "Austrian Airlines",
    "city": "Vienna",
    "careersUrl": "https://www.lufthansagroup.careers/de/austrian-airlines",
@@ -183,6 +317,29 @@
    "tags": [
     "airline",
     "vienna",
+    "austria"
+   ]
+  },
+  {
+   "name": "Austrian Anadi Bank",
+   "city": "Klagenfurt",
+   "careersUrl": "https://anadibank.com/karriere",
+   "industry": "Finance",
+   "tags": [
+    "klagenfurt",
+    "banking",
+    "austria"
+   ]
+  },
+  {
+   "name": "Austrian Gas Grid Management (AGGM)",
+   "city": "Vienna",
+   "careersUrl": "https://www.aggm.at/ueber-uns/karriere/",
+   "industry": "Energy",
+   "tags": [
+    "vienna",
+    "energy",
+    "gas-grid",
     "austria"
    ]
   },
@@ -209,6 +366,41 @@
    ]
   },
   {
+   "name": "Bachmann electronic",
+   "city": "Feldkirch",
+   "careersUrl": "https://bewerbungen.bachmann.info/",
+   "industry": "Industry & manufacturing",
+   "tags": [
+    "vorarlberg",
+    "automation",
+    "embedded",
+    "c++",
+    "austria"
+   ]
+  },
+  {
+   "name": "Bank Burgenland",
+   "city": "Eisenstadt",
+   "careersUrl": "https://www.bank-bgld.at/de/karriere",
+   "industry": "Finance",
+   "tags": [
+    "eisenstadt",
+    "banking",
+    "austria"
+   ]
+  },
+  {
+   "name": "Bank Gutmann",
+   "city": "Vienna",
+   "careersUrl": "https://www.gutmann.at/en/career",
+   "industry": "Finance",
+   "tags": [
+    "vienna",
+    "private-banking",
+    "austria"
+   ]
+  },
+  {
    "name": "bank99",
    "city": "Vienna",
    "careersUrl": "https://bank99.at/karriere",
@@ -216,6 +408,29 @@
    "tags": [
     "banking",
     "vienna",
+    "austria"
+   ]
+  },
+  {
+   "name": "Bankhaus Schelhammer (Dadat Bank)",
+   "city": "Vienna",
+   "careersUrl": "https://schelhammer.at/die-privatbank/geschichte/karriere/",
+   "industry": "Finance",
+   "tags": [
+    "vienna",
+    "banking",
+    "online-broker",
+    "austria"
+   ]
+  },
+  {
+   "name": "Bankhaus Spängler",
+   "city": "Salzburg",
+   "careersUrl": "https://www.spaengler.at/bankhaus/karriere/",
+   "industry": "Finance",
+   "tags": [
+    "salzburg",
+    "private-banking",
     "austria"
    ]
   },
@@ -243,6 +458,29 @@
    ]
   },
   {
+   "name": "BearingPoint Austria",
+   "city": "Vienna",
+   "careersUrl": "https://www.bearingpoint.com/de-at/karriere/",
+   "industry": "HR & services",
+   "tags": [
+    "vienna",
+    "consulting",
+    "digital",
+    "austria"
+   ]
+  },
+  {
+   "name": "Bechtle Austria",
+   "city": "Vienna",
+   "careersUrl": "https://www.bechtle.com/at/karriere",
+   "industry": "Software & AI",
+   "tags": [
+    "vienna",
+    "it-services",
+    "austria"
+   ]
+  },
+  {
    "name": "Bitmedia",
    "city": "Graz",
    "careersUrl": "https://www.bitmedia.at/karriere/",
@@ -262,6 +500,17 @@
     "mobile",
     "agency",
     "vienna",
+    "austria"
+   ]
+  },
+  {
+   "name": "BKS Bank",
+   "city": "Klagenfurt",
+   "careersUrl": "https://www.bks.at/karriere/stellenangebote",
+   "industry": "Finance",
+   "tags": [
+    "klagenfurt",
+    "banking",
     "austria"
    ]
   },
@@ -312,6 +561,31 @@
    ]
   },
   {
+   "name": "BMW Group Plant Steyr",
+   "city": "Steyr",
+   "careersUrl": "https://www.bmwgroup.jobs/at/en/location/location-steyr/professionals.html",
+   "industry": "Industry & manufacturing",
+   "tags": [
+    "steyr",
+    "automotive",
+    "data",
+    "e-mobility",
+    "austria"
+   ]
+  },
+  {
+   "name": "Bundesbeschaffung (BBG)",
+   "city": "Vienna",
+   "careersUrl": "https://www.bbg.gv.at/unternehmen/jobs-karriere",
+   "industry": "Public & mobility",
+   "tags": [
+    "vienna",
+    "public",
+    "procurement",
+    "austria"
+   ]
+  },
+  {
    "name": "Bundesrechenzentrum (BRZ)",
    "city": "Vienna",
    "careersUrl": "https://www.brz-jobs.at/Jobs",
@@ -319,6 +593,54 @@
    "tags": [
     "govtech",
     "vienna",
+    "austria"
+   ]
+  },
+  {
+   "name": "CANCOM Austria (ex Kapsch BusinessCom)",
+   "city": "Vienna",
+   "careersUrl": "https://www.cancom.at/karriere",
+   "industry": "Software & AI",
+   "tags": [
+    "vienna",
+    "it-services",
+    "cloud",
+    "austria"
+   ]
+  },
+  {
+   "name": "Casablanca Hotelsoftware",
+   "city": "Schönwies",
+   "careersUrl": "https://www.casablanca.at/about/karriere/",
+   "industry": "Travel",
+   "tags": [
+    "tyrol",
+    "hotel-software",
+    "pms",
+    "austria"
+   ]
+  },
+  {
+   "name": "Casinos Austria & Österreichische Lotterien",
+   "city": "Vienna",
+   "careersUrl": "https://www.glueckimjob.cal-group.at/jobs",
+   "industry": "Software & AI",
+   "tags": [
+    "vienna",
+    "gaming",
+    "lottery",
+    "austria"
+   ]
+  },
+  {
+   "name": "ChargePoint Austria (has.to.be)",
+   "city": "Radstadt",
+   "careersUrl": "https://www.chargepoint.com/de-de/about/opportunities",
+   "industry": "Energy",
+   "tags": [
+    "salzburg",
+    "e-mobility",
+    "saas",
     "austria"
    ]
   },
@@ -332,6 +654,32 @@
     "ai",
     "messaging",
     "vienna",
+    "austria"
+   ]
+  },
+  {
+   "name": "CISC Semiconductor",
+   "city": "Klagenfurt",
+   "careersUrl": "https://www.cisc.at/career/",
+   "industry": "Industry & manufacturing",
+   "tags": [
+    "klagenfurt",
+    "rfid",
+    "risc-v",
+    "embedded",
+    "austria"
+   ]
+  },
+  {
+   "name": "CMTA",
+   "city": "Graz",
+   "careersUrl": "https://www.cmta.at/career/",
+   "industry": "Finance",
+   "tags": [
+    "graz",
+    "fintech",
+    "dotnet",
+    "angular",
     "austria"
    ]
   },
@@ -372,6 +720,55 @@
    ]
   },
   {
+   "name": "Comm-Unity EDV",
+   "city": "Graz",
+   "careersUrl": "https://www.comm-unity.at/karriere",
+   "industry": "Software & AI",
+   "tags": [
+    "graz",
+    "software-house",
+    "cms",
+    "austria"
+   ]
+  },
+  {
+   "name": "Compax",
+   "city": "Innsbruck",
+   "careersUrl": "https://compax.com/company/careers/",
+   "industry": "Software & AI",
+   "tags": [
+    "innsbruck",
+    "vienna",
+    "telco-software",
+    "java",
+    "austria"
+   ]
+  },
+  {
+   "name": "CONDA",
+   "city": "Vienna",
+   "careersUrl": "https://jobs.conda-capital.com/jobs/Careers",
+   "industry": "Finance",
+   "tags": [
+    "vienna",
+    "fintech",
+    "crowdinvesting",
+    "austria"
+   ]
+  },
+  {
+   "name": "conova communications",
+   "city": "Salzburg",
+   "careersUrl": "https://www.conova.com/karriere/",
+   "industry": "Software & AI",
+   "tags": [
+    "salzburg",
+    "datacenter",
+    "cloud",
+    "austria"
+   ]
+  },
+  {
    "name": "Contextflow",
    "city": "Vienna",
    "careersUrl": "https://contextflow.com/jobs/",
@@ -397,6 +794,19 @@
    ]
   },
   {
+   "name": "COPA-DATA",
+   "city": "Salzburg",
+   "careersUrl": "https://jobs.copadata.com/job-offers.html",
+   "industry": "Industry & manufacturing",
+   "tags": [
+    "salzburg",
+    "scada",
+    "c#",
+    "c++",
+    "austria"
+   ]
+  },
+  {
    "name": "craftworks",
    "city": "Vienna",
    "careersUrl": "https://craftworksgmbh.softgarden.io/de/vacancies",
@@ -405,6 +815,95 @@
     "ai",
     "data",
     "vienna",
+    "austria"
+   ]
+  },
+  {
+   "name": "CRIF Austria",
+   "city": "Vienna",
+   "careersUrl": "https://www.crif.at/ueber-uns/you-die-karriereseite-von-crif/",
+   "industry": "Finance",
+   "tags": [
+    "vienna",
+    "credit-data",
+    "data",
+    "austria"
+   ]
+  },
+  {
+   "name": "crqlar",
+   "city": "Innsbruck",
+   "careersUrl": "https://www.crqlar.com/jobs",
+   "industry": "Travel",
+   "tags": [
+    "innsbruck",
+    "hotel-software",
+    "kotlin",
+    "react",
+    "austria"
+   ]
+  },
+  {
+   "name": "cubido business solutions",
+   "city": "Linz",
+   "careersUrl": "https://www.cubido.at/de/karriere",
+   "industry": "Software & AI",
+   "tags": [
+    "linz",
+    "microsoft",
+    "azure",
+    "data",
+    "austria"
+   ]
+  },
+  {
+   "name": "Cyberhouse",
+   "city": "Linz",
+   "careersUrl": "https://www.cyberhouse.at/career/",
+   "industry": "Software & AI",
+   "tags": [
+    "linz",
+    "agency",
+    "web",
+    "austria"
+   ]
+  },
+  {
+   "name": "datavisyn",
+   "city": "Linz",
+   "careersUrl": "https://www.datavisyn.io/careers",
+   "industry": "Healthcare",
+   "tags": [
+    "linz",
+    "data-visualization",
+    "python",
+    "react",
+    "austria"
+   ]
+  },
+  {
+   "name": "DCCS",
+   "city": "Graz",
+   "careersUrl": "https://www.dccs.eu/karriere",
+   "industry": "Software & AI",
+   "tags": [
+    "graz",
+    "vienna",
+    "wels",
+    "software-house",
+    "austria"
+   ]
+  },
+  {
+   "name": "dectria",
+   "city": "Graz",
+   "careersUrl": "https://www.dectria.com/careers/",
+   "industry": "Software & AI",
+   "tags": [
+    "graz",
+    "ai",
+    "typescript",
+    "react",
     "austria"
    ]
   },
@@ -439,6 +938,44 @@
    "tags": [
     "news",
     "vienna",
+    "austria"
+   ]
+  },
+  {
+   "name": "Digicust",
+   "city": "Vienna",
+   "careersUrl": "https://digicust.com/en/career/",
+   "industry": "Logistics",
+   "tags": [
+    "vienna",
+    "customs",
+    "ai",
+    "typescript",
+    "austria"
+   ]
+  },
+  {
+   "name": "DocFinder",
+   "city": "Vienna",
+   "careersUrl": "https://www.docfinder.at/jobs",
+   "industry": "Healthcare",
+   "tags": [
+    "vienna",
+    "healthtech",
+    "marketplace",
+    "austria"
+   ]
+  },
+  {
+   "name": "Doka",
+   "city": "Amstetten",
+   "careersUrl": "https://www.doka.com/en/career/career",
+   "industry": "Construction",
+   "tags": [
+    "lower-austria",
+    "construction-tech",
+    "c#",
+    "saas",
     "austria"
    ]
   },
@@ -488,6 +1025,18 @@
    ]
   },
   {
+   "name": "DVT Daten-Verarbeitung-Tirol",
+   "city": "Innsbruck",
+   "careersUrl": "https://www.dvt.at/kontakt/offene-stellen/",
+   "industry": "Public & mobility",
+   "tags": [
+    "innsbruck",
+    "public-it",
+    "software",
+    "austria"
+   ]
+  },
+  {
    "name": "DXC Technology Austria",
    "city": "Vienna",
    "careersUrl": "https://careers.dxc.com/",
@@ -511,6 +1060,18 @@
    ]
   },
   {
+   "name": "E-Control",
+   "city": "Vienna",
+   "careersUrl": "https://www.e-control.at/stellenangebote",
+   "industry": "Energy",
+   "tags": [
+    "vienna",
+    "energy",
+    "regulator",
+    "austria"
+   ]
+  },
+  {
    "name": "e-dialog",
    "city": "Vienna",
    "careersUrl": "https://e-dialog.group/karriere/",
@@ -519,6 +1080,42 @@
     "data",
     "marketing",
     "vienna",
+    "austria"
+   ]
+  },
+  {
+   "name": "EBCONT",
+   "city": "Vienna",
+   "careersUrl": "https://www.ebcont.com/career",
+   "industry": "Software & AI",
+   "tags": [
+    "vienna",
+    "software-house",
+    "consulting",
+    "austria"
+   ]
+  },
+  {
+   "name": "echonet communication",
+   "city": "Vienna",
+   "careersUrl": "https://echonet.at/de/meta/jobs",
+   "industry": "Software & AI",
+   "tags": [
+    "vienna",
+    "agency",
+    "web",
+    "austria"
+   ]
+  },
+  {
+   "name": "efinio",
+   "city": "Graz",
+   "careersUrl": "https://www.efinio.com/karriere/deine-karriere",
+   "industry": "Software & AI",
+   "tags": [
+    "graz",
+    "linz",
+    "software-house",
     "austria"
    ]
   },
@@ -546,6 +1143,18 @@
    ]
   },
   {
+   "name": "eMagnetix",
+   "city": "Linz",
+   "careersUrl": "https://www.emagnetix.at/karriere/",
+   "industry": "Software & AI",
+   "tags": [
+    "linz",
+    "web-agency",
+    "php",
+    "austria"
+   ]
+  },
+  {
    "name": "Energie AG Oberösterreich",
    "city": "Linz",
    "careersUrl": "https://karriere.energieag.at/",
@@ -553,6 +1162,18 @@
    "tags": [
     "utilities",
     "linz",
+    "austria"
+   ]
+  },
+  {
+   "name": "Energie Graz",
+   "city": "Graz",
+   "careersUrl": "https://www.energie-graz.at/egg/unternehmen/karriere",
+   "industry": "Energy",
+   "tags": [
+    "graz",
+    "energy",
+    "utilities",
     "austria"
    ]
   },
@@ -580,6 +1201,44 @@
    ]
   },
   {
+   "name": "ENGEL Austria",
+   "city": "Schwertberg",
+   "careersUrl": "https://www.engelglobal.com/en/company/career",
+   "industry": "Industry & manufacturing",
+   "tags": [
+    "upper-austria",
+    "machinery",
+    "iot",
+    "backend",
+    "austria"
+   ]
+  },
+  {
+   "name": "EnliteAI",
+   "city": "Vienna",
+   "careersUrl": "https://www.enlite.ai/company/career",
+   "industry": "Energy",
+   "tags": [
+    "vienna",
+    "ai",
+    "power-grid",
+    "python",
+    "austria"
+   ]
+  },
+  {
+   "name": "EOX IT Services",
+   "city": "Vienna",
+   "careersUrl": "https://eox.at/careers",
+   "industry": "Software & AI",
+   "tags": [
+    "vienna",
+    "geospatial",
+    "python",
+    "austria"
+   ]
+  },
+  {
    "name": "EPAM Austria",
    "city": "Vienna",
    "careersUrl": "https://careers.epam.com/en/jobs",
@@ -587,6 +1246,42 @@
    "tags": [
     "software-services",
     "vienna",
+    "austria"
+   ]
+  },
+  {
+   "name": "EPAMEDIA",
+   "city": "Vienna",
+   "careersUrl": "https://www.epamedia.at/karriere/",
+   "industry": "Media",
+   "tags": [
+    "vienna",
+    "outdoor-media",
+    "digital",
+    "austria"
+   ]
+  },
+  {
+   "name": "ERGO Versicherung Austria",
+   "city": "Vienna",
+   "careersUrl": "https://ergo-versicherung.at/ergo-karriere",
+   "industry": "Finance",
+   "tags": [
+    "vienna",
+    "insurance",
+    "austria"
+   ]
+  },
+  {
+   "name": "eurofunk Kappacher",
+   "city": "St. Johann im Pongau",
+   "careersUrl": "https://chancen.eurofunk.com/stellenangebote.html",
+   "industry": "Public & mobility",
+   "tags": [
+    "salzburg",
+    "emergency",
+    "c#",
+    "mobile",
     "austria"
    ]
   },
@@ -602,6 +1297,30 @@
    ]
   },
   {
+   "name": "evolaris",
+   "city": "Graz",
+   "careersUrl": "https://www.evolaris.net/de/ueber-uns/karriere/",
+   "industry": "Software & AI",
+   "tags": [
+    "graz",
+    "ar",
+    "mobile",
+    "austria"
+   ]
+  },
+  {
+   "name": "eworx Network & Internet",
+   "city": "Rohrbach",
+   "careersUrl": "https://www.eworx.at/karriere/offene-stellen",
+   "industry": "Software & AI",
+   "tags": [
+    "upper-austria",
+    "web",
+    "software-house",
+    "austria"
+   ]
+  },
+  {
    "name": "Exoscale",
    "city": "Vienna",
    "careersUrl": "https://www.exoscale.com/jobs/",
@@ -610,6 +1329,18 @@
     "cloud",
     "iaas",
     "vienna",
+    "austria"
+   ]
+  },
+  {
+   "name": "EY Austria",
+   "city": "Vienna",
+   "careersUrl": "https://www.ey.com/de_at/careers",
+   "industry": "HR & services",
+   "tags": [
+    "vienna",
+    "consulting",
+    "digital",
     "austria"
    ]
   },
@@ -638,6 +1369,18 @@
    ]
   },
   {
+   "name": "Factorymaker",
+   "city": "Vienna",
+   "careersUrl": "https://www.factorymaker.com/about/#join-us",
+   "industry": "Construction",
+   "tags": [
+    "vienna",
+    "ai",
+    "industrial-planning",
+    "austria"
+   ]
+  },
+  {
    "name": "Falter",
    "city": "Vienna",
    "careersUrl": "https://www.falter.at/jobs",
@@ -645,6 +1388,30 @@
    "tags": [
     "news",
     "vienna",
+    "austria"
+   ]
+  },
+  {
+   "name": "FFG Forschungsförderungsgesellschaft",
+   "city": "Vienna",
+   "careersUrl": "https://www.ffg.at/karriere",
+   "industry": "Public & mobility",
+   "tags": [
+    "vienna",
+    "public",
+    "research-funding",
+    "austria"
+   ]
+  },
+  {
+   "name": "FILL",
+   "city": "Gurten",
+   "careersUrl": "https://www.fill.co.at/de/karriere",
+   "industry": "Industry & manufacturing",
+   "tags": [
+    "upper-austria",
+    "machinery",
+    "automation",
     "austria"
    ]
   },
@@ -662,6 +1429,18 @@
    ]
   },
   {
+   "name": "Flightkeys",
+   "city": "Vienna",
+   "careersUrl": "https://www.flightkeys.aero/careers",
+   "industry": "Travel",
+   "tags": [
+    "vienna",
+    "aviation",
+    "software",
+    "austria"
+   ]
+  },
+  {
    "name": "Fluidtime",
    "city": "Vienna",
    "careersUrl": "https://fluidtime.com/karriere/",
@@ -674,6 +1453,30 @@
    ]
   },
   {
+   "name": "FoodNotify",
+   "city": "Vienna",
+   "careersUrl": "https://www.foodnotify.com/de/karriere",
+   "industry": "Food & delivery",
+   "tags": [
+    "vienna",
+    "gastro-saas",
+    "backend",
+    "austria"
+   ]
+  },
+  {
+   "name": "Fox Education (SchoolFox)",
+   "city": "Vienna",
+   "careersUrl": "https://foxeducation.com/de/team-and-careers/",
+   "industry": "Education",
+   "tags": [
+    "vienna",
+    "edtech",
+    "app",
+    "austria"
+   ]
+  },
+  {
    "name": "Fraunhofer Austria",
    "city": "Vienna",
    "careersUrl": "https://www.fraunhofer.at/de/karriere.html",
@@ -681,6 +1484,30 @@
    "tags": [
     "research",
     "vienna",
+    "austria"
+   ]
+  },
+  {
+   "name": "Frauscher Sensor Technology",
+   "city": "St. Marienkirchen",
+   "careersUrl": "https://www.frauscher.com/en/career",
+   "industry": "Public & mobility",
+   "tags": [
+    "upper-austria",
+    "rail",
+    "embedded",
+    "austria"
+   ]
+  },
+  {
+   "name": "Fredmansky",
+   "city": "Linz",
+   "careersUrl": "https://www.fredmansky.at/p/jobs",
+   "industry": "Software & AI",
+   "tags": [
+    "linz",
+    "agency",
+    "web",
     "austria"
    ]
   },
@@ -709,6 +1536,18 @@
    ]
   },
   {
+   "name": "Fusonic",
+   "city": "Götzis",
+   "careersUrl": "https://www.fusonic.net/ueber-uns/jobs",
+   "industry": "Software & AI",
+   "tags": [
+    "vorarlberg",
+    "react",
+    "devops",
+    "austria"
+   ]
+  },
+  {
    "name": "fynk",
    "city": "Vienna",
    "careersUrl": "https://fynk.com/en/careers/",
@@ -717,6 +1556,18 @@
     "contracts",
     "saas",
     "vienna",
+    "austria"
+   ]
+  },
+  {
+   "name": "Gas Connect Austria",
+   "city": "Vienna",
+   "careersUrl": "https://www.gasconnect.at/ueber-uns/jobs-karriere",
+   "industry": "Energy",
+   "tags": [
+    "vienna",
+    "energy",
+    "gas",
     "austria"
    ]
   },
@@ -739,6 +1590,55 @@
    "tags": [
     "insurance",
     "vienna",
+    "austria"
+   ]
+  },
+  {
+   "name": "GeoVille",
+   "city": "Innsbruck",
+   "careersUrl": "https://www.geoville.com/careers/",
+   "industry": "Software & AI",
+   "tags": [
+    "innsbruck",
+    "earth-observation",
+    "geospatial",
+    "austria"
+   ]
+  },
+  {
+   "name": "Gesundheit Österreich GmbH (GÖG)",
+   "city": "Vienna",
+   "careersUrl": "https://goeg.at/offene_stellen",
+   "industry": "Healthcare",
+   "tags": [
+    "vienna",
+    "public-health",
+    "data",
+    "austria"
+   ]
+  },
+  {
+   "name": "Gewista Werbegesellschaft",
+   "city": "Vienna",
+   "careersUrl": "https://www.gewista.at/de/offene-stellen",
+   "industry": "Media",
+   "tags": [
+    "vienna",
+    "outdoor-media",
+    "digital",
+    "austria"
+   ]
+  },
+  {
+   "name": "Glasskube",
+   "city": "Vienna",
+   "careersUrl": "https://www.ycombinator.com/companies/glasskube/jobs",
+   "industry": "Software & AI",
+   "tags": [
+    "vienna",
+    "devtools",
+    "go",
+    "typescript",
     "austria"
    ]
   },
@@ -789,6 +1689,29 @@
    ]
   },
   {
+   "name": "Hartlauer",
+   "city": "Steyr",
+   "careersUrl": "https://www.hartlauer.at/karriere.html",
+   "industry": "Retail & e-commerce",
+   "tags": [
+    "steyr",
+    "retail",
+    "e-commerce",
+    "austria"
+   ]
+  },
+  {
+   "name": "HDI Versicherung Austria",
+   "city": "Vienna",
+   "careersUrl": "https://www.hdi.at/karriere/jobangebote",
+   "industry": "Finance",
+   "tags": [
+    "vienna",
+    "insurance",
+    "austria"
+   ]
+  },
+  {
    "name": "Hellotess",
    "city": "Linz",
    "careersUrl": "https://www.hellotess.com/ueber-hellotess/jobs/",
@@ -808,6 +1731,18 @@
    "tags": [
     "insurance",
     "vienna",
+    "austria"
+   ]
+  },
+  {
+   "name": "Hervis Sports",
+   "city": "Salzburg",
+   "careersUrl": "https://jobs.hervis.com/",
+   "industry": "Retail & e-commerce",
+   "tags": [
+    "salzburg",
+    "retail",
+    "e-commerce",
     "austria"
    ]
   },
@@ -869,6 +1804,18 @@
    ]
   },
   {
+   "name": "Humanic (Leder & Schuh)",
+   "city": "Graz",
+   "careersUrl": "https://www.humanic.net/at/karriere",
+   "industry": "Retail & e-commerce",
+   "tags": [
+    "graz",
+    "retail",
+    "e-commerce",
+    "austria"
+   ]
+  },
+  {
    "name": "Hutchison Drei Austria",
    "city": "Vienna",
    "careersUrl": "https://www.drei.at/de/ueber-uns/karriere/",
@@ -887,6 +1834,64 @@
    "tags": [
     "banking",
     "st-poelten",
+    "austria"
+   ]
+  },
+  {
+   "name": "HYPO Oberösterreich",
+   "city": "Linz",
+   "careersUrl": "https://www.hypo.at/de/karriere-in-der-hypo-oberoesterreich.html",
+   "industry": "Finance",
+   "tags": [
+    "linz",
+    "banking",
+    "austria"
+   ]
+  },
+  {
+   "name": "Hypo Tirol Bank",
+   "city": "Innsbruck",
+   "careersUrl": "https://www.hypotirol.com/karriere/",
+   "industry": "Finance",
+   "tags": [
+    "innsbruck",
+    "banking",
+    "austria"
+   ]
+  },
+  {
+   "name": "Hypo Vorarlberg",
+   "city": "Bregenz",
+   "careersUrl": "https://www.hypovbg.at/karriere",
+   "industry": "Finance",
+   "tags": [
+    "bregenz",
+    "banking",
+    "austria"
+   ]
+  },
+  {
+   "name": "IBM Austria",
+   "city": "Vienna",
+   "careersUrl": "https://www.ibm.com/careers",
+   "industry": "Software & AI",
+   "tags": [
+    "vienna",
+    "consulting",
+    "java",
+    "cloud",
+    "austria"
+   ]
+  },
+  {
+   "name": "iDWELL",
+   "city": "Vienna",
+   "careersUrl": "https://www.idwell.com/career",
+   "industry": "Construction",
+   "tags": [
+    "vienna",
+    "proptech",
+    "mobile",
     "austria"
    ]
   },
@@ -915,6 +1920,18 @@
    ]
   },
   {
+   "name": "ImmoUnited",
+   "city": "Vienna",
+   "careersUrl": "https://business.immounited.com/karriere/",
+   "industry": "Software & AI",
+   "tags": [
+    "vienna",
+    "proptech",
+    "data",
+    "austria"
+   ]
+  },
+  {
    "name": "IMS Nanofabrication",
    "city": "Vienna",
    "careersUrl": "https://www.ims.co.at/karriere/",
@@ -927,6 +1944,54 @@
    ]
   },
   {
+   "name": "INCERT",
+   "city": "Linz",
+   "careersUrl": "https://www.incert.at/en/about-us/career/",
+   "industry": "Software & AI",
+   "tags": [
+    "linz",
+    "e-commerce",
+    "web",
+    "austria"
+   ]
+  },
+  {
+   "name": "INNIO Jenbacher",
+   "city": "Jenbach",
+   "careersUrl": "https://jobs.jobvite.com/innio/jobs",
+   "industry": "Energy",
+   "tags": [
+    "tyrol",
+    "engines",
+    "iot",
+    "java",
+    "austria"
+   ]
+  },
+  {
+   "name": "Innsbrucker Kommunalbetriebe (IKB)",
+   "city": "Innsbruck",
+   "careersUrl": "https://www.ikb.at/karriere",
+   "industry": "Energy",
+   "tags": [
+    "innsbruck",
+    "utilities",
+    "austria"
+   ]
+  },
+  {
+   "name": "Intersport Austria",
+   "city": "Wels",
+   "careersUrl": "https://karriere.intersport.at/de",
+   "industry": "Retail & e-commerce",
+   "tags": [
+    "wels",
+    "retail",
+    "e-commerce",
+    "austria"
+   ]
+  },
+  {
    "name": "ISTA",
    "city": "Vienna",
    "careersUrl": "https://ista.ac.at/en/jobs/",
@@ -934,6 +1999,18 @@
    "tags": [
     "research",
     "klosterneuburg",
+    "austria"
+   ]
+  },
+  {
+   "name": "ITdesign",
+   "city": "Vienna",
+   "careersUrl": "https://www.itdesign.at/karriere",
+   "industry": "Software & AI",
+   "tags": [
+    "vienna",
+    "consulting",
+    "software",
     "austria"
    ]
   },
@@ -992,6 +2069,55 @@
    "tags": [
     "research",
     "graz",
+    "austria"
+   ]
+  },
+  {
+   "name": "Journi",
+   "city": "Vienna",
+   "careersUrl": "https://www.journiapp.com/careers",
+   "industry": "Software & AI",
+   "tags": [
+    "vienna",
+    "mobile",
+    "consumer",
+    "austria"
+   ]
+  },
+  {
+   "name": "Jumio",
+   "city": "Vienna",
+   "careersUrl": "https://www.jumio.com/careers/",
+   "industry": "Software & AI",
+   "tags": [
+    "vienna",
+    "identity",
+    "java",
+    "python",
+    "austria"
+   ]
+  },
+  {
+   "name": "kabelplus",
+   "city": "Maria Enzersdorf",
+   "careersUrl": "https://www.kabelplus.at/ueber-kabelplus/karriere",
+   "industry": "Software & AI",
+   "tags": [
+    "vienna",
+    "telecom",
+    "broadband",
+    "austria"
+   ]
+  },
+  {
+   "name": "KAGes Steiermärkische Krankenanstalten",
+   "city": "Graz",
+   "careersUrl": "https://www.kages.at/beruf-karriere",
+   "industry": "Healthcare",
+   "tags": [
+    "graz",
+    "hospitals",
+    "health-it",
     "austria"
    ]
   },
@@ -1100,6 +2226,18 @@
    ]
   },
   {
+   "name": "Kontron (ex S&T)",
+   "city": "Linz",
+   "careersUrl": "https://www.kontron.com/de/konzern/karriere",
+   "industry": "Software & AI",
+   "tags": [
+    "linz",
+    "iot",
+    "embedded",
+    "austria"
+   ]
+  },
+  {
    "name": "Kreisel Electric",
    "city": "Linz",
    "careersUrl": "https://www.kreiselelectric.com/de/karriere/arbeiten-bei-kreisel/",
@@ -1107,6 +2245,55 @@
    "tags": [
     "batteries",
     "rainbach",
+    "austria"
+   ]
+  },
+  {
+   "name": "KSV1870",
+   "city": "Vienna",
+   "careersUrl": "https://www.ksv.at/karriere/jobportal",
+   "industry": "Finance",
+   "tags": [
+    "vienna",
+    "credit-data",
+    "software",
+    "austria"
+   ]
+  },
+  {
+   "name": "KTM",
+   "city": "Mattighofen",
+   "careersUrl": "https://jobs.ktm.com/Jobs",
+   "industry": "Industry & manufacturing",
+   "tags": [
+    "upper-austria",
+    "automotive",
+    "iot",
+    "c#",
+    "austria"
+   ]
+  },
+  {
+   "name": "Kufgem",
+   "city": "Kufstein",
+   "careersUrl": "https://www.kufgem.at/unternehmen/karriere/",
+   "industry": "Public & mobility",
+   "tags": [
+    "tyrol",
+    "municipal-it",
+    "software",
+    "austria"
+   ]
+  },
+  {
+   "name": "Lam Research AG",
+   "city": "Villach",
+   "careersUrl": "https://careers.lamresearch.com/careers",
+   "industry": "Industry & manufacturing",
+   "tags": [
+    "villach",
+    "semiconductor",
+    "c++",
     "austria"
    ]
   },
@@ -1134,6 +2321,18 @@
    ]
   },
   {
+   "name": "LFRZ Land- und forstwirtschaftliches Rechenzentrum",
+   "city": "Vienna",
+   "careersUrl": "https://www.brz-jobs.at/Jobs?filter=LFRZ",
+   "industry": "Public & mobility",
+   "tags": [
+    "vienna",
+    "public",
+    "it-services",
+    "austria"
+   ]
+  },
+  {
    "name": "Lidl Österreich",
    "city": "Salzburg",
    "careersUrl": "https://karriere.lidl.at/",
@@ -1157,6 +2356,30 @@
    ]
   },
   {
+   "name": "Limes Security",
+   "city": "Hagenberg",
+   "careersUrl": "https://limessecurity.com/de/karriere/",
+   "industry": "Software & AI",
+   "tags": [
+    "hagenberg",
+    "ot-security",
+    "security",
+    "austria"
+   ]
+  },
+  {
+   "name": "LineMetrics",
+   "city": "Haag",
+   "careersUrl": "https://linemetrics.zohorecruit.eu/jobs/Karriere",
+   "industry": "Software & AI",
+   "tags": [
+    "lower-austria",
+    "iot",
+    "saas",
+    "austria"
+   ]
+  },
+  {
    "name": "Linz AG",
    "city": "Linz",
    "careersUrl": "https://www.linzag.at/portal/de/ueber_die_linzag/karriere",
@@ -1164,6 +2387,30 @@
    "tags": [
     "utilities",
     "linz",
+    "austria"
+   ]
+  },
+  {
+   "name": "LIWEST Kabelmedien",
+   "city": "Linz",
+   "careersUrl": "https://www.liwest.at/karriere",
+   "industry": "Software & AI",
+   "tags": [
+    "linz",
+    "telecom",
+    "broadband",
+    "austria"
+   ]
+  },
+  {
+   "name": "Lystio",
+   "city": "Vienna",
+   "careersUrl": "https://lystio.co/karriere",
+   "industry": "Construction",
+   "tags": [
+    "vienna",
+    "proptech",
+    "react",
     "austria"
    ]
   },
@@ -1214,6 +2461,18 @@
    ]
   },
   {
+   "name": "mesonic",
+   "city": "Mauerbach",
+   "careersUrl": "https://d.mesonic.com/jobs-karriere",
+   "industry": "Software & AI",
+   "tags": [
+    "lower-austria",
+    "erp",
+    "software",
+    "austria"
+   ]
+  },
+  {
    "name": "Miba",
    "city": "Linz",
    "careersUrl": "https://www.miba.com/de/jobs-und-karriere",
@@ -1245,6 +2504,18 @@
     "enterprise-search",
     "ai",
     "linz",
+    "austria"
+   ]
+  },
+  {
+   "name": "Mondi Group",
+   "city": "Vienna",
+   "careersUrl": "https://www.mondigroup.com/careers/available-jobs/",
+   "industry": "Industry & manufacturing",
+   "tags": [
+    "vienna",
+    "packaging",
+    "digital",
     "austria"
    ]
   },
@@ -1295,6 +2566,19 @@
    ]
   },
   {
+   "name": "msg Plaut Austria",
+   "city": "Vienna",
+   "careersUrl": "https://www.msg-plaut.com/en/careers/",
+   "industry": "Software & AI",
+   "tags": [
+    "vienna",
+    "graz",
+    "consulting",
+    "sap",
+    "austria"
+   ]
+  },
+  {
    "name": "Nagarro Austria",
    "city": "Vienna",
    "careersUrl": "https://www.nagarro.com/en/careers",
@@ -1302,6 +2586,19 @@
    "tags": [
     "software-services",
     "vienna",
+    "austria"
+   ]
+  },
+  {
+   "name": "NetCero",
+   "city": "Graz",
+   "careersUrl": "https://netcero.eu/careers/",
+   "industry": "Software & AI",
+   "tags": [
+    "graz",
+    "esg",
+    "typescript",
+    "react",
     "austria"
    ]
   },
@@ -1329,6 +2626,41 @@
    ]
   },
   {
+   "name": "Niederösterreichische Versicherung",
+   "city": "St. Pölten",
+   "careersUrl": "https://www.nv.at/karriere/jobangebote/",
+   "industry": "Finance",
+   "tags": [
+    "st-poelten",
+    "insurance",
+    "austria"
+   ]
+  },
+  {
+   "name": "Noreja",
+   "city": "Vienna",
+   "careersUrl": "https://noreja.com/de/karriere",
+   "industry": "Software & AI",
+   "tags": [
+    "vienna",
+    "process-mining",
+    "react",
+    "austria"
+   ]
+  },
+  {
+   "name": "notarity",
+   "city": "Vienna",
+   "careersUrl": "https://notarity.notion.site/career",
+   "industry": "Software & AI",
+   "tags": [
+    "vienna",
+    "legaltech",
+    "react",
+    "austria"
+   ]
+  },
+  {
    "name": "Novomatic",
    "city": "Vienna",
    "careersUrl": "https://www.novomatic.com/jobs",
@@ -1336,6 +2668,18 @@
    "tags": [
     "gaming",
     "gumpoldskirchen",
+    "austria"
+   ]
+  },
+  {
+   "name": "NTS Netzwerk Telekom Service",
+   "city": "Graz",
+   "careersUrl": "https://www.nts.eu/jobs/",
+   "industry": "Software & AI",
+   "tags": [
+    "graz",
+    "it-services",
+    "cloud",
     "austria"
    ]
   },
@@ -1388,6 +2732,18 @@
    ]
   },
   {
+   "name": "ÖAMTC",
+   "city": "Vienna",
+   "careersUrl": "https://jobs.oeamtc.at/Jobs",
+   "industry": "Public & mobility",
+   "tags": [
+    "vienna",
+    "mobility",
+    "apps",
+    "austria"
+   ]
+  },
+  {
    "name": "ÖBB",
    "city": "Vienna",
    "careersUrl": "https://karriere.oebb.at/de/",
@@ -1411,6 +2767,29 @@
    ]
   },
   {
+   "name": "Oberösterreichische Gesundheitsholding (OÖG)",
+   "city": "Linz",
+   "careersUrl": "https://www.ooeg.at/karriere",
+   "industry": "Healthcare",
+   "tags": [
+    "linz",
+    "hospitals",
+    "health-it",
+    "austria"
+   ]
+  },
+  {
+   "name": "Oberösterreichische Versicherung",
+   "city": "Linz",
+   "careersUrl": "https://www.versich.at/karriere/",
+   "industry": "Finance",
+   "tags": [
+    "linz",
+    "insurance",
+    "austria"
+   ]
+  },
+  {
    "name": "Objectbay",
    "city": "Linz",
    "careersUrl": "https://www.objectbay.com/karriere",
@@ -1418,6 +2797,69 @@
    "tags": [
     "software-services",
     "linz",
+    "austria"
+   ]
+  },
+  {
+   "name": "oekostrom AG",
+   "city": "Vienna",
+   "careersUrl": "https://oekostrom.at/jobs/",
+   "industry": "Energy",
+   "tags": [
+    "vienna",
+    "energy",
+    "renewables",
+    "austria"
+   ]
+  },
+  {
+   "name": "Oesterreichische Kontrollbank (OeKB)",
+   "city": "Vienna",
+   "careersUrl": "https://www.oekb.at/en/contact-centre/jobs.html",
+   "industry": "Finance",
+   "tags": [
+    "vienna",
+    "banking",
+    "java",
+    "angular",
+    "austria"
+   ]
+  },
+  {
+   "name": "Oesterreichische Nationalbank (OeNB)",
+   "city": "Vienna",
+   "careersUrl": "https://karriere.oenb.at/Jobs",
+   "industry": "Finance",
+   "tags": [
+    "vienna",
+    "central-bank",
+    "java",
+    "angular",
+    "austria"
+   ]
+  },
+  {
+   "name": "OMICRON electronics",
+   "city": "Klaus",
+   "careersUrl": "https://www.omicron.jobs/errors/404",
+   "industry": "Energy",
+   "tags": [
+    "vorarlberg",
+    "power-systems",
+    "c#",
+    "embedded",
+    "austria"
+   ]
+  },
+  {
+   "name": "OMV",
+   "city": "Vienna",
+   "careersUrl": "https://www.omv.com/en/career/grow-with-us/jobboard",
+   "industry": "Energy",
+   "tags": [
+    "vienna",
+    "energy",
+    "digital",
     "austria"
    ]
   },
@@ -1434,6 +2876,18 @@
    ]
   },
   {
+   "name": "Onlim",
+   "city": "Vienna",
+   "careersUrl": "https://onlim.com/jobs/",
+   "industry": "Software & AI",
+   "tags": [
+    "vienna",
+    "ai",
+    "chatbots",
+    "austria"
+   ]
+  },
+  {
    "name": "OÖN (Wimmer Medien)",
    "city": "Linz",
    "careersUrl": "https://www.nachrichten.at/wirtschaft/karriere/",
@@ -1441,6 +2895,18 @@
    "tags": [
     "news",
     "linz",
+    "austria"
+   ]
+  },
+  {
+   "name": "Ora Computing",
+   "city": "Vienna",
+   "careersUrl": "https://www.oracomputing.com/careers",
+   "industry": "Software & AI",
+   "tags": [
+    "vienna",
+    "computing",
+    "react",
     "austria"
    ]
   },
@@ -1479,6 +2945,18 @@
    ]
   },
   {
+   "name": "Österreichische Hagelversicherung",
+   "city": "Vienna",
+   "careersUrl": "https://hagel.onlyfy.jobs/en",
+   "industry": "Finance",
+   "tags": [
+    "vienna",
+    "insurance",
+    "agritech",
+    "austria"
+   ]
+  },
+  {
    "name": "Österreichische Post",
    "city": "Vienna",
    "careersUrl": "https://karriere.post.at/",
@@ -1503,6 +2981,18 @@
    ]
   },
   {
+   "name": "ovos",
+   "city": "Vienna",
+   "careersUrl": "https://jobs.ovos.at/jobs/Careers",
+   "industry": "Software & AI",
+   "tags": [
+    "vienna",
+    "agency",
+    "gamification",
+    "austria"
+   ]
+  },
+  {
    "name": "Palfinger",
    "city": "Salzburg",
    "careersUrl": "https://www.palfinger.com/worldwide/de/karriere.html",
@@ -1521,6 +3011,18 @@
    "tags": [
     "automotive",
     "kapfenberg",
+    "austria"
+   ]
+  },
+  {
+   "name": "ParityQC",
+   "city": "Innsbruck",
+   "careersUrl": "https://parityqc.com/career",
+   "industry": "Software & AI",
+   "tags": [
+    "innsbruck",
+    "quantum",
+    "python",
     "austria"
    ]
   },
@@ -1548,6 +3050,18 @@
    ]
   },
   {
+   "name": "Pessl Instruments (METOS)",
+   "city": "Weiz",
+   "careersUrl": "https://metos.global/en/join-us/",
+   "industry": "Industry & manufacturing",
+   "tags": [
+    "graz",
+    "agritech",
+    "iot",
+    "austria"
+   ]
+  },
+  {
    "name": "Pimcore",
    "city": "Salzburg",
    "careersUrl": "https://pimcore.com/en/careers",
@@ -1556,6 +3070,18 @@
     "pim",
     "open-source",
     "salzburg",
+    "austria"
+   ]
+  },
+  {
+   "name": "pixelart",
+   "city": "Salzburg",
+   "careersUrl": "https://www.pixelart-agency.com/de/karriere/",
+   "industry": "Software & AI",
+   "tags": [
+    "salzburg",
+    "agency",
+    "web",
     "austria"
    ]
   },
@@ -1571,6 +3097,19 @@
    ]
   },
   {
+   "name": "Plasser & Theurer",
+   "city": "Linz",
+   "careersUrl": "https://karriere.plassertheurer.com/",
+   "industry": "Public & mobility",
+   "tags": [
+    "linz",
+    "rail",
+    "embedded",
+    "digital",
+    "austria"
+   ]
+  },
+  {
    "name": "Platomics",
    "city": "Vienna",
    "careersUrl": "https://platomics.com/career/",
@@ -1579,6 +3118,18 @@
     "biotech",
     "software",
     "vienna",
+    "austria"
+   ]
+  },
+  {
+   "name": "Podero",
+   "city": "Vienna",
+   "careersUrl": "https://careers.podero.com/",
+   "industry": "Energy",
+   "tags": [
+    "vienna",
+    "energy",
+    "saas",
     "austria"
    ]
   },
@@ -1618,6 +3169,30 @@
    ]
   },
   {
+   "name": "prisma solutions",
+   "city": "Mödling",
+   "careersUrl": "https://www.prisma-solutions.com/de/karriere/",
+   "industry": "Public & mobility",
+   "tags": [
+    "lower-austria",
+    "geodata",
+    "java",
+    "austria"
+   ]
+  },
+  {
+   "name": "Programmierfabrik",
+   "city": "Linz",
+   "careersUrl": "https://programmierfabrik.at/jobs",
+   "industry": "Software & AI",
+   "tags": [
+    "linz",
+    "software-house",
+    "web",
+    "austria"
+   ]
+  },
+  {
    "name": "ProSiebenSat.1 PULS 4",
    "city": "Vienna",
    "careersUrl": "https://www.prosiebensat1puls4.com/karriere/",
@@ -1637,6 +3212,65 @@
    "tags": [
     "payments",
     "vienna",
+    "austria"
+   ]
+  },
+  {
+   "name": "Purple Lamp",
+   "city": "Vienna",
+   "careersUrl": "https://www.purplelamp.com/career/",
+   "industry": "Media",
+   "tags": [
+    "vienna",
+    "gaming",
+    "austria"
+   ]
+  },
+  {
+   "name": "qapture",
+   "city": "Linz",
+   "careersUrl": "https://qapture.at/en/careers/",
+   "industry": "Software & AI",
+   "tags": [
+    "linz",
+    "lidar",
+    "ai",
+    "austria"
+   ]
+  },
+  {
+   "name": "Quantum Technology Laboratories (qtlabs)",
+   "city": "Vienna",
+   "careersUrl": "https://qtlabs-quantumtechnologies.career.softgarden.de/",
+   "industry": "Software & AI",
+   "tags": [
+    "vienna",
+    "quantum",
+    "fullstack",
+    "austria"
+   ]
+  },
+  {
+   "name": "Quivo",
+   "city": "Vienna",
+   "careersUrl": "https://quivo.careers.hibob.com/",
+   "industry": "Logistics",
+   "tags": [
+    "vienna",
+    "fulfillment",
+    "ecommerce",
+    "austria"
+   ]
+  },
+  {
+   "name": "RAG Austria",
+   "city": "Vienna",
+   "careersUrl": "https://www.rag-austria.at/karriere",
+   "industry": "Energy",
+   "tags": [
+    "vienna",
+    "energy",
+    "gas-storage",
     "austria"
    ]
   },
@@ -1663,6 +3297,19 @@
    ]
   },
   {
+   "name": "Rankscale AI",
+   "city": "Vienna",
+   "careersUrl": "https://rankscale.ai/careers",
+   "industry": "Software & AI",
+   "tags": [
+    "vienna",
+    "ai",
+    "seo",
+    "react",
+    "austria"
+   ]
+  },
+  {
    "name": "Rateboard",
    "city": "Salzburg",
    "careersUrl": "https://www.rateboard.io/de/jobs",
@@ -1675,6 +3322,30 @@
    ]
   },
   {
+   "name": "Repark",
+   "city": "Vienna",
+   "careersUrl": "https://www.repark.at/jobs/",
+   "industry": "Public & mobility",
+   "tags": [
+    "vienna",
+    "parking",
+    "mobility",
+    "austria"
+   ]
+  },
+  {
+   "name": "Respory",
+   "city": "Linz",
+   "careersUrl": "https://www.respory.com/career/",
+   "industry": "Retail & e-commerce",
+   "tags": [
+    "linz",
+    "retail-analytics",
+    "radar",
+    "austria"
+   ]
+  },
+  {
    "name": "REWE International (BILLA)",
    "city": "Vienna",
    "careersUrl": "https://rewe-group.jobs/de",
@@ -1683,6 +3354,19 @@
     "grocery",
     "retail",
     "vienna",
+    "austria"
+   ]
+  },
+  {
+   "name": "RIEGL",
+   "city": "Horn",
+   "careersUrl": "https://www.riegl.com/en-austria/career",
+   "industry": "Industry & manufacturing",
+   "tags": [
+    "lower-austria",
+    "lidar",
+    "c++",
+    "embedded",
     "austria"
    ]
   },
@@ -1721,6 +3405,18 @@
    ]
   },
   {
+   "name": "RTR (Rundfunk und Telekom Regulierung)",
+   "city": "Vienna",
+   "careersUrl": "https://www.rtr.at/rtr/karriere/offene_stellen/Karriere.de.html",
+   "industry": "Public & mobility",
+   "tags": [
+    "vienna",
+    "regulator",
+    "telecom",
+    "austria"
+   ]
+  },
+  {
    "name": "Rubicon IT",
    "city": "Vienna",
    "careersUrl": "https://karriere-bei.rubicon.eu/",
@@ -1729,6 +3425,19 @@
     "govtech",
     "software",
     "vienna",
+    "austria"
+   ]
+  },
+  {
+   "name": "safeREACH",
+   "city": "Vienna",
+   "careersUrl": "https://safereach.com/de/ueber-uns/jobs/",
+   "industry": "Software & AI",
+   "tags": [
+    "vienna",
+    "saas",
+    "crisis-alerting",
+    "ios",
     "austria"
    ]
   },
@@ -1789,6 +3498,18 @@
    ]
   },
   {
+   "name": "SCARLETRED",
+   "city": "Vienna",
+   "careersUrl": "https://www.scarletred.com/career",
+   "industry": "Healthcare",
+   "tags": [
+    "vienna",
+    "medtech",
+    "mobile",
+    "austria"
+   ]
+  },
+  {
    "name": "SCCH",
    "city": "Linz",
    "careersUrl": "https://www.scch.at/karriere/offene-positionen",
@@ -1796,6 +3517,42 @@
    "tags": [
     "research",
     "hagenberg",
+    "austria"
+   ]
+  },
+  {
+   "name": "Schiebel",
+   "city": "Vienna",
+   "careersUrl": "https://career.schiebel.net/",
+   "industry": "Industry & manufacturing",
+   "tags": [
+    "vienna",
+    "drones",
+    "embedded",
+    "austria"
+   ]
+  },
+  {
+   "name": "Schoellerbank",
+   "city": "Vienna",
+   "careersUrl": "https://schoellerbank.at/karriere/werden-sie-teil-der-schoellerbank.jsp",
+   "industry": "Finance",
+   "tags": [
+    "vienna",
+    "banking",
+    "private-banking",
+    "austria"
+   ]
+  },
+  {
+   "name": "Schrack Seconet",
+   "city": "Vienna",
+   "careersUrl": "https://www.schrack-seconet.com/company/careers/open-positions/",
+   "industry": "Industry & manufacturing",
+   "tags": [
+    "vienna",
+    "security-systems",
+    "embedded",
     "austria"
    ]
   },
@@ -1823,6 +3580,54 @@
    ]
   },
   {
+   "name": "seekda",
+   "city": "Innsbruck",
+   "careersUrl": "https://www.seekda.com/careers/",
+   "industry": "Travel",
+   "tags": [
+    "innsbruck",
+    "hotel-tech",
+    "saas",
+    "austria"
+   ]
+  },
+  {
+   "name": "Senacor Technologies",
+   "city": "Vienna",
+   "careersUrl": "https://jobs.senacor.com/jobs",
+   "industry": "Software & AI",
+   "tags": [
+    "vienna",
+    "consulting",
+    "java",
+    "austria"
+   ]
+  },
+  {
+   "name": "SEQIS",
+   "city": "Wiener Neudorf",
+   "careersUrl": "https://www.seqis.com/de/karriere",
+   "industry": "Software & AI",
+   "tags": [
+    "vienna",
+    "testing",
+    "qa",
+    "austria"
+   ]
+  },
+  {
+   "name": "SERVUS Intralogistics",
+   "city": "Dornbirn",
+   "careersUrl": "https://industrial.servus-intralogistics.com/en/career",
+   "industry": "Logistics",
+   "tags": [
+    "vorarlberg",
+    "robotics",
+    "intralogistics",
+    "austria"
+   ]
+  },
+  {
    "name": "Siemens Austria",
    "city": "Vienna",
    "careersUrl": "https://www.siemens.com/de-de/company/jobs/",
@@ -1841,6 +3646,19 @@
    "tags": [
     "rail",
     "vienna",
+    "austria"
+   ]
+  },
+  {
+   "name": "SIGMATEK",
+   "city": "Lamprechtshausen",
+   "careersUrl": "https://www.sigmatek-automation.com/de/karriere/",
+   "industry": "Industry & manufacturing",
+   "tags": [
+    "salzburg",
+    "automation",
+    "c++",
+    "c#",
     "austria"
    ]
   },
@@ -1868,6 +3686,31 @@
    ]
   },
   {
+   "name": "Smarter Ecommerce (smec)",
+   "city": "Linz",
+   "careersUrl": "https://jobs.smarter-ecommerce.com/en/Jobs",
+   "industry": "Software & AI",
+   "tags": [
+    "linz",
+    "adtech",
+    "ai",
+    "data",
+    "austria"
+   ]
+  },
+  {
+   "name": "smartPM.solutions",
+   "city": "Vienna",
+   "careersUrl": "https://smartpm.solutions/careers/",
+   "industry": "Software & AI",
+   "tags": [
+    "vienna",
+    "saas",
+    "performance-management",
+    "austria"
+   ]
+  },
+  {
    "name": "Smartpoint",
    "city": "Linz",
    "careersUrl": "https://www.smartpoint.at/karriere",
@@ -1887,6 +3730,19 @@
    "tags": [
     "ev-charging",
     "vienna",
+    "austria"
+   ]
+  },
+  {
+   "name": "smaXtec",
+   "city": "Graz",
+   "careersUrl": "https://www.smaxtec.com/en/about-us/career/",
+   "industry": "Industry & manufacturing",
+   "tags": [
+    "graz",
+    "agritech",
+    "iot",
+    "graphql",
     "austria"
    ]
   },
@@ -1949,6 +3805,18 @@
    ]
   },
   {
+   "name": "spusu (Mass Response Service)",
+   "city": "Vienna",
+   "careersUrl": "https://www.spusu.at/karriere",
+   "industry": "Software & AI",
+   "tags": [
+    "vienna",
+    "telecom",
+    "mobile",
+    "austria"
+   ]
+  },
+  {
    "name": "SSI Schäfer",
    "city": "Graz",
    "careersUrl": "https://www.ssi-schaefer.com/de-at/ueber-uns/karriere",
@@ -1978,6 +3846,29 @@
    "tags": [
     "statistics",
     "vienna",
+    "austria"
+   ]
+  },
+  {
+   "name": "Steiermärkische Sparkasse",
+   "city": "Graz",
+   "careersUrl": "https://www.sparkasse.at/steiermaerkische/karriere",
+   "industry": "Finance",
+   "tags": [
+    "graz",
+    "banking",
+    "austria"
+   ]
+  },
+  {
+   "name": "STIWA Group",
+   "city": "Attnang-Puchheim",
+   "careersUrl": "https://www.stiwa.com/karriere",
+   "industry": "Industry & manufacturing",
+   "tags": [
+    "upper-austria",
+    "automation",
+    "software",
     "austria"
    ]
   },
@@ -2017,6 +3908,19 @@
    ]
   },
   {
+   "name": "Straion",
+   "city": "Vienna",
+   "careersUrl": "https://straion.com/career/",
+   "industry": "Software & AI",
+   "tags": [
+    "vienna",
+    "linz",
+    "ai",
+    "frontend",
+    "austria"
+   ]
+  },
+  {
    "name": "Styria Media Group",
    "city": "Graz",
    "careersUrl": "https://www.styria.com/karriere",
@@ -2041,6 +3945,43 @@
    ]
   },
   {
+   "name": "T-Systems Austria",
+   "city": "Vienna",
+   "careersUrl": "https://www.t-systems.com/at/de/unternehmen/karriere",
+   "industry": "Software & AI",
+   "tags": [
+    "vienna",
+    "it-services",
+    "cloud",
+    "austria"
+   ]
+  },
+  {
+   "name": "TACEO",
+   "city": "Graz",
+   "careersUrl": "https://dour-seat-f92.notion.site/TACEO-Careers-1fb52d23baea8001b080f54052a05421",
+   "industry": "Software & AI",
+   "tags": [
+    "graz",
+    "cryptography",
+    "privacy",
+    "austria"
+   ]
+  },
+  {
+   "name": "Tailored Apps",
+   "city": "Vienna",
+   "careersUrl": "https://tailored-apps.com/jobs/",
+   "industry": "Software & AI",
+   "tags": [
+    "vienna",
+    "agency",
+    "ios",
+    "android",
+    "austria"
+   ]
+  },
+  {
    "name": "TechTalk",
    "city": "Vienna",
    "careersUrl": "https://techtalk.at/karriere/",
@@ -2059,6 +4000,52 @@
    "tags": [
     "warehouse-automation",
     "linz",
+    "austria"
+   ]
+  },
+  {
+   "name": "THQ Nordic",
+   "city": "Vienna",
+   "careersUrl": "https://thqnordic.com/company/careers",
+   "industry": "Media",
+   "tags": [
+    "vienna",
+    "gaming",
+    "austria"
+   ]
+  },
+  {
+   "name": "TimeTac",
+   "city": "Graz",
+   "careersUrl": "https://www.timetac.com/en/company/jobs/",
+   "industry": "HR & services",
+   "tags": [
+    "graz",
+    "saas",
+    "time-tracking",
+    "austria"
+   ]
+  },
+  {
+   "name": "tirol kliniken",
+   "city": "Innsbruck",
+   "careersUrl": "https://karriere.tirol-kliniken.at/page.cfm?vpath=index",
+   "industry": "Healthcare",
+   "tags": [
+    "innsbruck",
+    "hospitals",
+    "health-it",
+    "austria"
+   ]
+  },
+  {
+   "name": "Tiroler Versicherung",
+   "city": "Innsbruck",
+   "careersUrl": "https://www.tiroler-versicherung.at/karriere/arbeiten-bei-der-tiroler/die-tiroler-als-arbeitgeberin/",
+   "industry": "Finance",
+   "tags": [
+    "innsbruck",
+    "insurance",
     "austria"
    ]
   },
@@ -2110,6 +4097,18 @@
    ]
   },
   {
+   "name": "Tset",
+   "city": "Vienna",
+   "careersUrl": "https://tset.com/career",
+   "industry": "Industry & manufacturing",
+   "tags": [
+    "vienna",
+    "cost-engineering",
+    "saas",
+    "austria"
+   ]
+  },
+  {
    "name": "TTTech",
    "city": "Vienna",
    "careersUrl": "https://www.tttech.com/jobs-career/jobs/mobile-machinery-jobs",
@@ -2133,6 +4132,30 @@
    ]
   },
   {
+   "name": "tyromotion",
+   "city": "Graz",
+   "careersUrl": "https://www.tyromotion.com/career/",
+   "industry": "Healthcare",
+   "tags": [
+    "graz",
+    "medtech",
+    "rehab",
+    "austria"
+   ]
+  },
+  {
+   "name": "Uniquare",
+   "city": "Krumpendorf",
+   "careersUrl": "https://www.uniquare.com/karriere",
+   "industry": "Finance",
+   "tags": [
+    "carinthia",
+    "banking-software",
+    "java",
+    "austria"
+   ]
+  },
+  {
    "name": "UNITO Versand",
    "city": "Salzburg",
    "careersUrl": "https://www.ottoaustriagroup.at/karriere/",
@@ -2140,6 +4163,30 @@
    "tags": [
     "e-commerce",
     "salzburg",
+    "austria"
+   ]
+  },
+  {
+   "name": "valantic Austria",
+   "city": "Vienna",
+   "careersUrl": "https://www.valantic.com/de/karriere/",
+   "industry": "Software & AI",
+   "tags": [
+    "vienna",
+    "consulting",
+    "e-commerce",
+    "austria"
+   ]
+  },
+  {
+   "name": "VBV Gruppe",
+   "city": "Vienna",
+   "careersUrl": "https://www.vbv.at/karriere/jobs/",
+   "industry": "Finance",
+   "tags": [
+    "vienna",
+    "pensions",
+    "insurance",
     "austria"
    ]
   },
@@ -2179,6 +4226,54 @@
    ]
   },
   {
+   "name": "Verkehrsverbund Ost-Region (VOR)",
+   "city": "Vienna",
+   "careersUrl": "https://www.vor.at/unternehmen/karriere",
+   "industry": "Public & mobility",
+   "tags": [
+    "vienna",
+    "public-transport",
+    "mobility",
+    "austria"
+   ]
+  },
+  {
+   "name": "Vexcel Imaging",
+   "city": "Graz",
+   "careersUrl": "https://www.vexcel-imaging.com/careers/",
+   "industry": "Software & AI",
+   "tags": [
+    "graz",
+    "photogrammetry",
+    "computer-vision",
+    "austria"
+   ]
+  },
+  {
+   "name": "VGN Medien Holding",
+   "city": "Vienna",
+   "careersUrl": "https://www.vgn.at/karriere",
+   "industry": "Media",
+   "tags": [
+    "vienna",
+    "publishing",
+    "digital",
+    "austria"
+   ]
+  },
+  {
+   "name": "viadonau",
+   "city": "Vienna",
+   "careersUrl": "https://karriere.viadonau.org/",
+   "industry": "Public & mobility",
+   "tags": [
+    "vienna",
+    "waterways",
+    "mobility",
+    "austria"
+   ]
+  },
+  {
    "name": "Vienna Insurance Group",
    "city": "Vienna",
    "careersUrl": "https://group.vig/karriere",
@@ -2186,6 +4281,44 @@
    "tags": [
     "insurance",
     "vienna",
+    "austria"
+   ]
+  },
+  {
+   "name": "Vinzenz Gruppe",
+   "city": "Vienna",
+   "careersUrl": "https://www.vinzenzgruppe.at/karriere",
+   "industry": "Healthcare",
+   "tags": [
+    "vienna",
+    "hospitals",
+    "health-it",
+    "austria"
+   ]
+  },
+  {
+   "name": "Virtual Vehicle Research",
+   "city": "Graz",
+   "careersUrl": "https://v2c2.onlyfy.jobs/en",
+   "industry": "Industry & manufacturing",
+   "tags": [
+    "graz",
+    "automotive",
+    "research",
+    "simulation",
+    "austria"
+   ]
+  },
+  {
+   "name": "Visplore",
+   "city": "Vienna",
+   "careersUrl": "https://visplore.com/company/career/",
+   "industry": "Software & AI",
+   "tags": [
+    "vienna",
+    "analytics",
+    "dotnet",
+    "fullstack",
     "austria"
    ]
   },
@@ -2201,6 +4334,29 @@
    ]
   },
   {
+   "name": "Vorarlberger Landes-Versicherung",
+   "city": "Bregenz",
+   "careersUrl": "https://www.vlv.at/karriere/aktuelle-jobs/",
+   "industry": "Finance",
+   "tags": [
+    "bregenz",
+    "insurance",
+    "austria"
+   ]
+  },
+  {
+   "name": "VouGee",
+   "city": "Graz",
+   "careersUrl": "https://vougee.com/jobs",
+   "industry": "Software & AI",
+   "tags": [
+    "graz",
+    "blockchain",
+    "flutter",
+    "austria"
+   ]
+  },
+  {
    "name": "VRVis",
    "city": "Vienna",
    "careersUrl": "https://www.vrvis.at/ueber-uns/offene-stellen",
@@ -2209,6 +4365,18 @@
     "research",
     "visual-computing",
     "vienna",
+    "austria"
+   ]
+  },
+  {
+   "name": "web-crossing",
+   "city": "Innsbruck",
+   "careersUrl": "https://www.web-crossing.com/agentur/karriere/",
+   "industry": "Software & AI",
+   "tags": [
+    "innsbruck",
+    "agency",
+    "web",
     "austria"
    ]
   },
@@ -2258,6 +4426,18 @@
    ]
   },
   {
+   "name": "Wiener Börse",
+   "city": "Vienna",
+   "careersUrl": "https://www.wienerborse.at/ueber-uns/organisation/jobs/",
+   "industry": "Finance",
+   "tags": [
+    "vienna",
+    "stock-exchange",
+    "fintech",
+    "austria"
+   ]
+  },
+  {
    "name": "Wiener Gesundheitsverbund",
    "city": "Vienna",
    "careersUrl": "https://gesundheitsverbund.at/karriere/",
@@ -2289,6 +4469,17 @@
     "grid",
     "utilities",
     "vienna",
+    "austria"
+   ]
+  },
+  {
+   "name": "Wiener Privatbank",
+   "city": "Vienna",
+   "careersUrl": "https://www.wienerprivatbank.com/ueber-uns/karriere",
+   "industry": "Finance",
+   "tags": [
+    "vienna",
+    "private-banking",
     "austria"
    ]
   },
@@ -2339,6 +4530,44 @@
    ]
   },
   {
+   "name": "wikifolio Financial Technologies",
+   "city": "Vienna",
+   "careersUrl": "https://wikifolio.onlyfy.jobs/en",
+   "industry": "Finance",
+   "tags": [
+    "vienna",
+    "fintech",
+    ".net",
+    "mobile",
+    "austria"
+   ]
+  },
+  {
+   "name": "Wild (digital product agency)",
+   "city": "Vienna",
+   "careersUrl": "https://wild.as/jobs",
+   "industry": "Software & AI",
+   "tags": [
+    "vienna",
+    "agency",
+    "web",
+    "apps",
+    "austria"
+   ]
+  },
+  {
+   "name": "Windpuls",
+   "city": "Linz",
+   "careersUrl": "https://www.windpuls.com/en/jobs",
+   "industry": "Energy",
+   "tags": [
+    "linz",
+    "iot",
+    "sensors",
+    "austria"
+   ]
+  },
+  {
    "name": "Workheld",
    "city": "Vienna",
    "careersUrl": "https://workheld.com/jobs/",
@@ -2351,6 +4580,18 @@
    ]
   },
   {
+   "name": "World-Direct eBusiness solutions",
+   "city": "Innsbruck",
+   "careersUrl": "https://www.world-direct.at/karriere",
+   "industry": "Software & AI",
+   "tags": [
+    "innsbruck",
+    "software-house",
+    "iot",
+    "austria"
+   ]
+  },
+  {
    "name": "Worldline Austria",
    "city": "Vienna",
    "careersUrl": "https://jobs.worldline.com/",
@@ -2358,6 +4599,18 @@
    "tags": [
     "payments",
     "vienna",
+    "austria"
+   ]
+  },
+  {
+   "name": "Wüstenrot Gruppe",
+   "city": "Salzburg",
+   "careersUrl": "https://www.wuestenrot.at/de/ueber-uns/karriere.html",
+   "industry": "Finance",
+   "tags": [
+    "salzburg",
+    "banking",
+    "insurance",
     "austria"
    ]
   },
@@ -2381,6 +4634,31 @@
     "retail",
     "e-commerce",
     "wels",
+    "austria"
+   ]
+  },
+  {
+   "name": "zerothird",
+   "city": "Vienna",
+   "careersUrl": "https://www.zerothird.com/jobs",
+   "industry": "Energy",
+   "tags": [
+    "vienna",
+    "energy",
+    "ai",
+    "austria"
+   ]
+  },
+  {
+   "name": "ZKW Group",
+   "city": "Wieselburg",
+   "careersUrl": "https://zkw-group.com/home/karriere-und-jobs/",
+   "industry": "Industry & manufacturing",
+   "tags": [
+    "lower-austria",
+    "automotive",
+    "lighting",
+    "embedded",
     "austria"
    ]
   },
