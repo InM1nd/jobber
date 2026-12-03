@@ -75,7 +75,10 @@ export function datePostedFor(periodDays: number): 'week' | 'month' {
 }
 
 /** Words Google reads literally ("product designer + frontend"): symbols out, spaces collapsed. */
-const cleanKeyword = (k: string) => k.replace(/[+&/|,;()]+/g, ' ').replace(/\s+/g, ' ').trim();
+const cleanKeyword = (k: string) => withRole(k.replace(/[+&/|,;()]+/g, ' ').replace(/\s+/g, ' ').trim());
+/** A bare skill ("react", "next.js") finds few postings on Google for Jobs; "react developer" finds the roles. */
+const ROLE = /\b(developer|engineer|entwickler\w*|developer:?in|designer|programmer|programmierer\w*|architect|lead|manager|specialist|consultant)\b/i;
+const withRole = (k: string) => (!k || ROLE.test(k) ? k : `${k} developer`);
 
 // Every field may be missing or null; one odd field doesn't drop the posting.
 const text = z.string().nullish().catch(null);
@@ -260,17 +263,33 @@ export async function jsearchUsage(userId: string) {
   return { used: usedThisMonth(row?.lastStatus), limit: MONTHLY_LIMIT() };
 }
 
-/** Takes `cost` requests from this month's allowance, or throws when it's used up or ahead of the even pace. */
+/**
+ * Takes `cost` requests from this month's allowance, or throws when it's used up or ahead of the even pace.
+ * Compare-and-set on the stored counter: one fetch-jobs run reads several JSearch sources at once, and a plain
+ * read-then-write let them all write the same count (5 requests were counted as 2, 2026-12-03).
+ */
 async function takeRequest(userId: string, cost = 1) {
   const prisma = getPrisma();
   const name = `jsearch:${userId}`;
-  const row = await prisma.cronJob.findUnique({ where: { name } });
-  const used = usedThisMonth(row?.lastStatus);
   const limit = MONTHLY_LIMIT();
-  if (used + cost > limit) throw new JSearchError(`JSearch monthly limit reached (${used}/${limit}).`);
-  if (!paceAllows(used, limit, new Date(), cost)) throw new JSearchError(`JSearch: ${used}/${limit} used, ahead of this month's even pace; next request tomorrow.`);
-  const lastStatus = `${month()}:${used + cost}`;
-  await prisma.cronJob.upsert({ where: { name }, create: { name, lastStatus, lastRunAt: new Date() }, update: { lastStatus, lastRunAt: new Date() } });
+  for (let attempt = 0; attempt < 8; attempt++) {
+    const row = await prisma.cronJob.findUnique({ where: { name } });
+    const used = usedThisMonth(row?.lastStatus);
+    if (used + cost > limit) throw new JSearchError(`JSearch monthly limit reached (${used}/${limit}).`);
+    if (!paceAllows(used, limit, new Date(), cost)) throw new JSearchError(`JSearch: ${used}/${limit} used, ahead of this month's even pace; next request tomorrow.`);
+    const lastStatus = `${month()}:${used + cost}`;
+    if (!row) {
+      try {
+        await prisma.cronJob.create({ data: { name, lastStatus, lastRunAt: new Date() } });
+        return;
+      } catch {
+        continue; // another fetch created it first
+      }
+    }
+    const { count } = await prisma.cronJob.updateMany({ where: { name, lastStatus: row.lastStatus }, data: { lastStatus, lastRunAt: new Date() } });
+    if (count) return;
+  }
+  throw new JSearchError('JSearch: usage counter busy, skipped this run.');
 }
 
 export class JSearchSource implements JobSource {
@@ -288,7 +307,7 @@ export class JSearchSource implements JobSource {
     const target = new URL(`${host.base}/search-v2`);
     jsearchParams(url).forEach((v, k) => target.searchParams.set(k, v));
     if (pages > 1) target.searchParams.set('num_pages', String(pages));
-    const res = await fetch(target, { headers: { ...host.headers(creds.key), accept: 'application/json' }, signal: AbortSignal.timeout(20_000) });
+    const res = await fetch(target, { headers: { ...host.headers(creds.key), accept: 'application/json' }, signal: AbortSignal.timeout(38_000) });
     if (res.status === 401 || res.status === 403) throw new JSearchError('JSearch refused the key (check it in Settings).');
     if (res.status === 429) throw new JSearchError('JSearch plan limit reached for now.');
     if (!res.ok) throw new JSearchError(`JSearch answered ${res.status}.`);
