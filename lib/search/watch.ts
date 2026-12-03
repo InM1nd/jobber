@@ -1,6 +1,7 @@
 import { PLATFORMS, scraperSourceUrl, scrapersEnabledFor } from '@/lib/scrapers';
 import { getPrisma } from '@/lib/db/prisma';
-import { boardUrl } from '@/lib/companies/seed';
+import { austrianCompanies, boardUrl } from '@/lib/companies/seed';
+import { sameCompany } from '@/lib/tracker/link';
 import careersPages from '@/lib/companies/careers-pages.json';
 
 const CAREERS_PAGES = (careersPages as { companies: Array<{ name: string; careersUrl: string }> }).companies;
@@ -53,6 +54,10 @@ export async function rebuildSources(userId: string, companies?: Array<WatchComp
     companyIds = current.map((c) => c.id);
     names = current.map((c) => c.name);
   }
+  // The owner watches every Austrian seed board too (Austria first); an excluded company stays out.
+  const austria = await ownerAustriaBoards(userId, profile.excludeCompanies, where, names);
+  companyIds = [...new Set([...companyIds, ...austria.ids])];
+  names = [...new Set([...names, ...austria.names])];
   const scraperIds = await ownerScraperSources(userId, keywords, profile.location, where.remote);
   const careersIds = await ownerCareersSources(userId);
   const jsearchIds = await jsearchSources(userId, keywords, where);
@@ -93,6 +98,13 @@ export async function deactivateJSearch(userId: string, keep: string[] = []) {
     where: { sourceType: 'jsearch', sourceUrl: { endsWith: `#user=${userId}` }, isActive: true, ...(keep.length ? { id: { notIn: keep } } : {}) },
     data: { isActive: false },
   });
+}
+
+async function ownerAustriaBoards(userId: string, exclude: string[], where: { city: string | null; country: string | null; remote: boolean }, have: string[]) {
+  const user = await getPrisma().user.findUnique({ where: { id: userId }, select: { telegramId: true } });
+  if (!user?.telegramId || user.telegramId !== process.env.OWNER_TELEGRAM_ID?.trim()) return { ids: [], names: [] };
+  const list = austrianCompanies().filter((c) => !exclude.some((x) => x && sameCompany(x, c.name)) && !have.some((x) => sameCompany(x, c.name)));
+  return { ids: await ensureSourceRows(sourceSpecs(list, [], where)), names: list.map((c) => c.name) };
 }
 
 /** Allow-listed Austrian platform scrapers (OWNER_SCRAPERS=true + OWNER_TELEGRAM_ID or SCRAPER_TELEGRAM_IDS). */

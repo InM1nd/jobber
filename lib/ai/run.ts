@@ -4,6 +4,7 @@ import { addUsage, assertQuota } from './quota';
 import type { AiKind } from './limiter';
 import { getGeminiKey } from '@/lib/data/keys';
 import { claude, claudeAccess, ClaudeUnavailableError, type ClaudeUsage } from './claude';
+import { addSpend, claudeCostUsd, type SpendFeature } from './cost';
 
 export type RunAiOptions = Omit<GeminiOptions, 'apiKey' | 'onRequest'> & {
   onboarding?: boolean;
@@ -15,6 +16,8 @@ export type RunAiOptions = Omit<GeminiOptions, 'apiKey' | 'onRequest'> & {
   requireClaude?: boolean;
   /** Claude's token/search counts per request (for cost logs). */
   onUsage?: (u: ClaudeUsage) => void;
+  /** Where Claude spend is counted (Settings): defaults to scoring for score/parse, writing for write. */
+  feature?: SpendFeature;
 };
 
 /**
@@ -25,13 +28,14 @@ export type RunAiOptions = Omit<GeminiOptions, 'apiKey' | 'onRequest'> & {
  * - Otherwise the shared key: per-user daily limits + the project-wide daily budget.
  */
 export async function runAi(userId: string, kind: AiKind, prompt: string, opts: RunAiOptions) {
-  const { onboarding, schema, webSearch, requireClaude, onUsage, ...rest } = opts;
+  const { onboarding, schema, webSearch, requireClaude, onUsage, feature, ...rest } = opts;
   const access = await claudeAccess(userId);
   if (requireClaude && !access) throw new ClaudeUnavailableError('Claude is not available for this user');
   if (access) {
     try {
       // Own key: the bigger own-key limits, like a user's own Gemini key. The owner has none (isUnlimited).
       if (access.own) await assertQuota(userId, kind, true);
+      let usd = 0;
       const text = await claude(prompt, {
         purpose: kind === 'write' ? 'write' : 'score',
         system: rest.system,
@@ -41,8 +45,11 @@ export async function runAi(userId: string, kind: AiKind, prompt: string, opts: 
         moreEffort: rest.tier === 'verify',
         label: kind,
         access,
-        onUsage,
-      });
+        onUsage: (u) => {
+          usd += claudeCostUsd(u);
+          onUsage?.(u);
+        },
+      }).finally(() => addSpend(userId, feature ?? (kind === 'write' ? 'writing' : 'scoring'), usd).catch(() => {}));
       await addUsage(userId, kind, 1);
       return text;
     } catch (error) {

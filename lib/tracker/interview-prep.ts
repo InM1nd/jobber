@@ -64,6 +64,7 @@ export async function prepareInterview(userId: string, applicationId: string): P
     const text = await runAi(userId, 'write', prepPrompt({ company: app.company, role: app.role, cvText, facts: profile?.facts ?? null, writingRules: profile?.writingRules ?? null, job, brief }), {
       tier: 'smart',
       system: PREP_SYSTEM,
+      feature: 'research',
       maxTokens: 2500,
     });
     const unverified = unverifiedFacts(text, factSources([cvText, profile?.facts, profile?.writingRules, job, brief, app.company, app.role]));

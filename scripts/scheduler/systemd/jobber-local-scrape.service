@@ -1,0 +1,10 @@
+[Unit]
+Description=Jobber: fetch sources that block Vercel (DEVjobs.at…) from this machine
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+TimeoutStartSec=15min
+ExecStart=%h/.local/bin/jobber-local-scrape
+# Output goes to the journal: journalctl --user -u jobber-local-scrape

@@ -29,6 +29,7 @@ Errors: no key configured → 503, bad key → 401, no `OWNER_TELEGRAM_ID` user 
 - `POST /api/agent/jobs`: one job or `{items ≤25, source}`. Each item needs `url`, `text`, or title + company + description.
   Each returns `created|duplicate` with `jobId`, `matchId`, `tracked`, or `{error, retry}`. Then one scoring request runs unless `score:false`.
 - `GET /api/agent/jobs?jobIds=a,b` (up to 100): `state` is `queued|skipped|scored`, with score, reasons, flags and link.
+- `GET /api/agent/local-sources`: the owner's sources Vercel can't fetch (`LOCAL_SCRAPE_TYPES`, default `scrape:devjobs`, plus scrapers and careers pages whose last fetch was blocked). `POST {sourceId, jobs ≤120}` stores what the local runner (`scripts/scheduler/local-scrape.mts`) fetched for one of them through `ingestSource`.
 - `GET /api/agent/applications`: filters `status, q, company, role, url, updatedSince, limit`.
   `POST` upserts one row or `{items ≤200}`, deduping on the normalized URL, then company + role.
 - `GET|PATCH /api/agent/applications/{id}`: PATCH accepts `status, appliedAt, followUpAt, notes, appendNote, nextAction, skipReason`.
@@ -59,7 +60,7 @@ or `POST /api/mcp` with Bearer Claude key. OPTIONS → 204 with CORS. GET/HEAD/D
 ## §V Invariants
 
 - V1. Dedupe key is company | title | first place word, ignoring case, accents, legal suffixes, Group/Services/Holding/Österreich, gender markers
-  (with or without parentheses), title tails naming the place, remote or the company, and postcodes; Wien = Vienna. Tested in `lib/jobs/dedupe.test.ts`.
+  (with or without parentheses), title tails naming the place, remote or the company, and postcodes; Wien = Vienna. A recruiter repost "Role @ Employer" (or "Role at Employer" from a recruiter or board) is stored as the employer's job (`hiringCompany`). Tested in `lib/jobs/dedupe.test.ts`.
 - V2. URL key drops www, tracking parameters and hash. It is null for generic careers pages, search URLs, HN and manual jobs. `dedupe.test.ts`.
 - V3. Ingest stores a posting once across all sources, by `dedupeKey` or `urlKey` (`lib/jobs/ingest.ts`). No test.
 - V4. Jobs are never deleted. Missing jobs close (`isActive=false`) only for `FULL_LIST_TYPES` when 0 < seen (whole reply) < the board's page size.
@@ -118,7 +119,13 @@ or `POST /api/mcp` with Bearer Claude key. OPTIONS → 204 with CORS. GET/HEAD/D
 - V33. MCP `list_matches` never writes: tracker matching is in memory (`dropTracked`); owner-score links applications.
 - V34. Owner-only extra sources: DEVjobs.at technology pages (robots.txt allows path pages) and 'careers' sources from
   `lib/companies/careers-pages.json`, read at most once a day each through `safeFetchText`; careers pages never close jobs.
-  `lib/scrapers/scrapers.test.ts`, `lib/sources/careers.test.ts`.
+  `lib/scrapers/scrapers.test.ts`, `lib/sources/careers.test.ts`. WeAreDevelopers is read through its Markdown pages; re-posts whose apply link is careerjet are skipped.
+  DEVjobs.at is fetched with node:https (its Cloudflare rule rejects Node's fetch). Sources that block Vercel are fetched by the owner's machine (`/api/agent/local-sources`). `lib/agent/local-sources.test.ts`.
+- V35. Shown matches scored under older code rules are re-checked once per `RULES_VERSION` (owner-score, `scripts/reevaluate-matches.mts`): pre-filter, facts verdict,
+  and the total from the stored role/skills sub-scores with today's deterministic ones and the years cap. No AI; a newly filtered match keeps its score and moves to Skipped. `lib/search/reevaluate.test.ts`.
+- V36. Every Claude request adds its estimated USD (list prices; cache reads 0.1x, writes 1.25x; web search $0.01) to AiUsage `usd:<feature>` (micro-dollars, UTC day),
+  also when it fails after spending. Features: scoring, writing, research, discovery. `lib/ai/cost.test.ts`, `lib/ai/run.test.ts`.
+- V37. The owner watches every seed board with an Austrian presence, except excluded companies (`austrianCompanies`, `rebuildSources`). Discovery runs 1 and 2 of a day rotate Austria segments, run 3 is EU-remote. `lib/companies/seed.test.ts`, `discover.test.ts`.
 
 ## §T Tasks
 
@@ -154,6 +161,7 @@ or `POST /api/mcp` with Bearer Claude key. OPTIONS → 204 with CORS. GET/HEAD/D
 | T28 | > | Search expansion: agent job answers, discovery, karriere.at home office, DEVjobs.at, careers pages | `feat/search-expansion`, `feat/coverage` |
 | T29 | > | Conversion: company brief, interview prep | `feat/conversion` |
 | T30 | > | Local scheduler (systemd user timers), per-run fetch threshold, cron locks | `feat/coverage` |
+| T31 | > | Austria coverage: re-check old matches, recruiter reposts, local runner + DEVjobs fix, WeAreDevelopers, Austrian seed boards watched, Claude spend | `feat/austria-coverage` |
 
 ## §B Bug log
 
