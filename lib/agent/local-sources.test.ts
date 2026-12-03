@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { needsLocalFetch, parseLocalBatch } from './local-sources';
+import { DEFAULT_LOCAL_TYPES, needsLocalFetch, parseLocalBatch } from './local-sources';
 
 describe('local sources', () => {
   it('offers DEVjobs always and other scrapers or careers pages only when blocked', () => {
@@ -8,6 +8,13 @@ describe('local sources', () => {
     expect(needsLocalFetch({ sourceType: 'scrape:stepstone', lastError: 'stepstone: HTTP 403' }, [])).toBe(true);
     expect(needsLocalFetch({ sourceType: 'careers', lastError: 'careers page answered 404' }, [])).toBe(false);
     expect(needsLocalFetch({ sourceType: 'greenhouse', lastError: 'HTTP 403' }, [])).toBe(false);
+  });
+
+  it('fetches StepStone locally by default: it never answers Vercel', () => {
+    const types = DEFAULT_LOCAL_TYPES.split(',');
+    expect(types).toEqual(['scrape:devjobs', 'scrape:stepstone']);
+    expect(needsLocalFetch({ sourceType: 'scrape:stepstone', lastError: 'The operation was aborted due to timeout' }, types)).toBe(true);
+    expect(needsLocalFetch({ sourceType: 'scrape:karriere', lastError: null }, types)).toBe(false);
   });
 
   it('validates the runner batch and scrubs contact details', () => {

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import type { JobSource } from '@prisma/client';
 import { getPrisma } from '@/lib/db/prisma';
 import { ingestSource } from '@/lib/jobs/ingest';
+import { localTypes } from '@/lib/agent/local-sources';
 import { recheckCareersOnly } from '@/lib/companies/recheck';
 import { dueAfterMs, planRun, timeoutFor, withTimeout } from '@/lib/jobs/schedule';
 import { releaseCronLock, takeCronLock } from '@/lib/jobs/cron-lock';
@@ -29,7 +30,7 @@ export async function GET(req: NextRequest) {
     // Per run: sources older than ?due= / FETCH_DUE_HOURS (default 4 h), so every slot fetches (lib/jobs/schedule.ts).
     const dueBefore = new Date(Date.now() - (force ? 0 : dueAfterMs(req.nextUrl.searchParams.get('due'))));
     const due = await prisma.jobSource.findMany({
-      where: { isActive: true, sourceType: only ? only : { notIn: ['manual', 'agent'] }, OR: [{ lastFetchedAt: null }, { lastFetchedAt: { lt: dueBefore } }] },
+      where: { isActive: true, sourceType: only ? only : { notIn: ['manual', 'agent', ...localTypes()] }, OR: [{ lastFetchedAt: null }, { lastFetchedAt: { lt: dueBefore } }] },
       orderBy: [{ lastFetchedAt: { sort: 'asc', nulls: 'first' } }],
     });
     const queue = planRun(due);

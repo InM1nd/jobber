@@ -1,4 +1,4 @@
-// Fetches the owner's sources that block Vercel (DEVjobs.at, careers pages answering 403) from this machine and
+// Fetches the owner's sources that block Vercel (DEVjobs.at, StepStone.at, careers pages answering 403) from this machine and
 // hands the jobs to Jobber: GET /api/agent/local-sources lists them, POST stores one source's jobs like a normal
 // fetch (dedupe, recruiter titles, no closing). Scoring happens in the next owner-score run.
 // Run through jobber-local-scrape (scripts/scheduler/jobber-local-scrape.sh), which loads JOBBER_URL and
