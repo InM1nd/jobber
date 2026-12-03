@@ -153,7 +153,7 @@ Vercel's plan limits how often crons run. `scripts/scheduler/` runs them from yo
 | `jobber-agent-drafts` 08:40 | `agent-drafts` (letters once a day, interview prep) |
 | `jobber-follow-ups` 09:00 | `follow-ups` |
 | `jobber-discover` 08:30, 13:30, 18:30 | `discover-companies` (3 runs a day max) |
-| `jobber-local-scrape` 07:02, 16:02 | fetches the sources Vercel can't reach (DEVjobs.at, careers pages answering 403) from this machine and sends the jobs to `/api/agent/local-sources`; needs `AGENT_API_KEY` in `cron.env` |
+| `jobber-local-scrape` 07:02, 16:02 | fetches the sources Vercel can't reach (DEVjobs.at, StepStone.at, careers pages answering 403) from this machine and sends the jobs to `/api/agent/local-sources`; needs `AGENT_API_KEY` in `cron.env` |
 
 ```bash
 scripts/scheduler/install.sh                 # copies jobber-cron to ~/.local/bin, units to ~/.config/systemd/user, creates ~/.config/jobber/cron.env (600)
@@ -218,9 +218,9 @@ cp .env.example .env.local
 | `AGENT_API_KEY_CLAUDE`, `AGENT_API_KEY_CLAUDE_WRITE`, `MCP_URL_TOKEN` | Claude connector: read-only key, opt-in writes, secret MCP URL |
 | `AGENT_DRAFTS`, `AGENT_DRAFTS_ALL`, `AGENT_DRAFTS_PER_DAY`, `AGENT_DRAFTS_MIN_SCORE` | Morning letter drafts |
 | `ANTHROPIC_API_KEY`, `CLAUDE_MODEL_SCORE`, `CLAUDE_MODEL_WRITE`, `CLAUDE_EFFORT_SCORE`, `CLAUDE_EFFORT_WRITE`, `OWNER_SCORE_MAX_JOBS`, `DISCOVER_MAX_NEW`, `DISCOVER_MAX_SEARCHES`, `FETCH_DUE_HOURS` | Optional: the owner's AI on Claude (see "The owner on Claude") |
-| `JSEARCH_API_KEY`, `JSEARCH_HOST`, `JSEARCH_MONTHLY_LIMIT`, `JSEARCH_KEYWORDS`, `JSEARCH_SOURCE` | JSearch (owner key; users add their own in Settings) |
+| `JSEARCH_API_KEY`, `JSEARCH_HOST`, `JSEARCH_MONTHLY_LIMIT`, `JSEARCH_KEYWORDS`, `JSEARCH_PAGES`, `JSEARCH_SOURCE` | JSearch (owner key; users add their own in Settings). Limit default 180 (free plan: 200, hard cap), spent evenly; keyword slots default to what the limit pays for; each extra page costs one request |
 | `ADZUNA_APP_ID`, `ADZUNA_APP_KEY`, `JOOBLE_API_KEY`, `HN_SOURCE` | Optional boards |
-| `OWNER_SCRAPERS`, `SCRAPER_*`, `LOCAL_SCRAPE_TYPES` | Owner-only Austrian scrapers and their limits; source types the local runner always fetches (default `scrape:devjobs`) |
+| `OWNER_SCRAPERS`, `SCRAPER_*`, `LOCAL_SCRAPE_TYPES` | Owner-only Austrian scrapers and their limits; source types the local runner always fetches and Vercel never does (default `scrape:devjobs,scrape:stepstone`) |
 
 ### 5. Your profile (kept out of git)
 
