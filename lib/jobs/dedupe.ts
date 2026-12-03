@@ -45,7 +45,7 @@ export function dedupePlace(location?: string | null) {
 }
 
 /** Recruiters and job boards that repost an employer's ad under their own name ("Role @ Employer"). */
-const RECRUITER = /^(?:devjobs(?:\.at)?|wearedevelopers|we are developers|jobgether|careerjet|jooble|talent\.com|jobleads|stellenonline|jobs ?via ?\w+|hokify|unknown company)$/i;
+const RECRUITER = /^(?:devjobs(?:\.at)?|wearedevelopers|we are developers|jobgether|careerjet|jooble|talent\.com|jobleads|stellenonline|jobs ?via ?\w+|hokify|unknown(?: company)?)$/i;
 const NOT_A_FIRM = /^(?:home|remote|hybrid|scale|speed|the office|a startup|startup|our client|client)$/i;
 
 /**
