@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { prefilterJob, locationTier, roleTerms, type PrefilterProfile } from './prefilter';
+import { germanWebTitle, prefilterJob, locationTier, roleTerms, type PrefilterProfile } from './prefilter';
 
 const alex: PrefilterProfile = {
   targetRoles: ['Frontend Engineer', 'Senior React Developer'],
@@ -92,6 +92,36 @@ describe('generic engineering titles', () => {
     const backend = prefilterJob(alex, job({ title: 'Senior Backend Engineer', description: text }));
     expect(backend.pass).toBe(true); // adjacent: kept, but ranked low
     expect(backend.preScore!).toBeLessThan(prefilterJob(alex, job({ description: text })).preScore! - 15);
+  });
+});
+
+describe('German developer titles', () => {
+  const de = { ...alex, targetRoles: ['Frontend Engineer', 'Full-Stack Developer'], languages: ['English (C1)', 'German (B2)'] };
+  const thin = (title: string) => prefilterJob(de, job({ title, description: '' }));
+  it('passes German web developer titles whose web part is in a compound or a stack word', () => {
+    for (const title of ['Softwareentwickler für Webanwendungen & KI-Bilderkennung', 'Webentwickler (m/w/d)', 'Softwareentwickler:in Frontend', 'Entwickler*in React / TypeScript', 'Fullstack-Entwickler (w/m/d)', 'Software-Entwickler JavaScript', 'UI-Entwickler']) {
+      expect(germanWebTitle(title), title).toBe('web');
+      expect(thin(title).pass, title).toBe(true);
+    }
+    // Ranked like a close role, so it can still reach AI without skill words in the text.
+    expect(thin('Softwareentwickler für Webanwendungen & KI-Bilderkennung').preScore).toBeGreaterThanOrEqual(40);
+  });
+  it('passes a bare "Softwareentwickler(in)" as a weak match to the pre-score', () => {
+    for (const title of ['SoftwareentwicklerIn', 'Softwareentwickler(in)', 'Softwareentwickler (m/w/d)', 'Senior Software-Entwickler:in (w/m/d)', 'Softwareentwicklerin']) {
+      expect(germanWebTitle(title), title).toBe('bare');
+      expect(thin(title).pass, title).toBe(true);
+    }
+    expect(thin('SoftwareentwicklerIn').preScore!).toBeLessThan(thin('Webentwickler (m/w/d)').preScore!);
+  });
+  it('keeps clearly non-web German developer titles filtered', () => {
+    for (const title of ['Embedded Softwareentwickler (m/w/d)', 'C++ Softwareentwickler', 'Java Entwickler (m/w/d)', 'SAP ABAP Entwickler', '.NET Softwareentwickler', 'Softwareentwickler C#', 'Softwareentwickler Steuerungstechnik', 'Hardwareentwickler Webcam-Module']) {
+      expect(germanWebTitle(title), title).not.toBe('web');
+      expect(thin(title), title).toMatchObject({ pass: false, reason: 'Title does not match your roles' });
+    }
+  });
+  it('only applies to web profiles', () => {
+    const data = { ...de, targetRoles: ['Data Analyst'], keywords: ['analytics'], skills: ['SQL'] };
+    expect(prefilterJob(data, job({ title: 'Webentwickler (m/w/d)', description: '' })).pass).toBe(false);
   });
 });
 

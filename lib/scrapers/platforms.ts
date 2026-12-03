@@ -15,6 +15,10 @@ export interface Platform {
   status: 'enabled' | 'robots' | 'blocked';
   note: string;
   searchUrl?: (keyword: string, city: string) => string;
+  /** Sites with fixed pages (one per technology): the page a keyword reads, so keywords on one page share one source. */
+  pageKey?: (keyword: string) => string;
+  /** The page doesn't depend on the city (Austria-wide), so every city shares one source. */
+  anyCity?: boolean;
   parseList?: (html: string, base: string) => RawJob[];
   /** Optional: fetch the list through the site's own public search JSON instead of parsing HTML. */
   fetchList?: (keyword: string, city: string) => Promise<RawJob[]>;
@@ -202,6 +206,8 @@ export const PLATFORMS: Platform[] = [
     status: 'enabled',
     note: 'robots.txt (checked 2026-12-02) allows path pages for *, disallows /api/ and /jobs/search?. Technology pages (/jobs/react) list Austria-wide cards; job pages carry JobPosting JSON-LD.',
     searchUrl: (k) => `https://devjobs.at/jobs/${devjobsTech(k)}`,
+    pageKey: devjobsTech,
+    anyCity: true,
     parseList: parseDevjobs,
     detail: (html) => mainText(html, ['main', 'article']),
   },
