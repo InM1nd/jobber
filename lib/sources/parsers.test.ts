@@ -160,6 +160,8 @@ describe('job source parsers', () => {
     expect(isSupportedSourceType('html')).toBe(false);
     expect(isSupportedSourceType('careers')).toBe(true);
     expect(isSupportedSourceType('join')).toBe(true);
+    expect(isSupportedSourceType('eures')).toBe(true);
+    expect(isSupportedSourceType('fourdayweek')).toBe(true);
   });
 });
 
@@ -185,5 +187,37 @@ describe('keyword boards', () => {
   });
   it('builds keyword URLs', () => {
     expect(keywordSourceUrl('remotive', 'React Developer')).toBe('https://remotive.com/api/remote-jobs?search=react%20developer&limit=50');
+  });
+  it('sends Jooble to the country site that issued the key', () => {
+    expect(keywordSourceUrl('jooble', 'react', { city: 'Vienna', country: 'Austria' })).toBe('https://at.jooble.org/api/#q=react&l=Vienna');
+    expect(keywordSourceUrl('jooble', 'react', {})).toBe('https://jooble.org/api/#q=react&l=');
+    expect(keywordSourceUrl('adzuna', 'react', { city: 'Vienna', country: 'Austria' })).toContain('api.adzuna.com/v1/api/jobs/at/search/1?what=react&where=Vienna');
+  });
+  it('builds one EURES and one 4dayweek URL per country', () => {
+    expect(keywordSourceUrl('eures', 'Frontend Developer React developer', { country: 'Austria' })).toBe(
+      'https://europa.eu/eures/api/jv-searchengine/public/jv-search/search#q=frontend%20developer%20react&c=at',
+    );
+    expect(keywordSourceUrl('fourdayweek', 'react', { country: 'Austria' })).toBe(
+      'https://4dayweek.io/api/v2/jobs?country=Austria&category=engineering,devops,data,design,product&limit=100',
+    );
+  });
+});
+
+import { boardsFor } from './boards';
+import { sourceSpecs } from '@/lib/search/pipeline';
+
+describe('country boards', () => {
+  it('adds EURES only inside the EU/EEA and 4dayweek for any country', () => {
+    expect(boardsFor({ country: 'Austria', remote: false })).toEqual(expect.arrayContaining(['eures', 'fourdayweek']));
+    expect(boardsFor({ country: 'United States', remote: false })).not.toContain('eures');
+    expect(boardsFor({ country: 'United States', remote: false })).toContain('fourdayweek');
+    expect(boardsFor({ country: null, remote: true })).not.toContain('fourdayweek');
+  });
+  it('makes one row per country board with all keywords, none for company-only specs', () => {
+    const specs = sourceSpecs([], ['frontend developer', 'react', 'typescript', 'full stack'], { city: 'Vienna', country: 'Austria', remote: true });
+    const wide = specs.filter((s) => s.sourceType === 'eures' || s.sourceType === 'fourdayweek');
+    expect(wide.map((s) => s.company)).toEqual(['EURES · Austria', '4dayweek · Austria']);
+    expect(wide[0].sourceUrl).toContain('#q=frontend%20developer%20react%20typescript%20full%20stack&c=at');
+    expect(sourceSpecs([], [], { country: 'Austria', remote: true }).some((s) => s.sourceType === 'eures')).toBe(false);
   });
 });

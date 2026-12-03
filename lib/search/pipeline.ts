@@ -3,7 +3,7 @@ import type { SearchRun } from '@prisma/client';
 import { getPrisma } from '@/lib/db/prisma';
 import { ingestSource } from '@/lib/jobs/ingest';
 import { boardUrl, type SeedCompany } from '@/lib/companies/seed';
-import { LOCAL_BOARDS, boardsFor, keywordSourceUrl, type KeywordBoard } from '@/lib/sources/boards';
+import { BOARD_LABEL, COUNTRY_BOARDS, LOCAL_BOARDS, boardsFor, keywordSourceUrl, type KeywordBoard } from '@/lib/sources/boards';
 import { sendTelegramMessage } from '@/lib/telegram/bot';
 import { poolWhere, scoreUserBatch, TOP_PER_RUN } from './score';
 import { SCORE_BATCH } from '@/lib/ai/limiter';
@@ -39,11 +39,18 @@ export function sourceSpecs(
   const boards = boardsFor({ country: place.country, remote: place.remote });
   const kw = keywords.slice(0, 3);
   const local = boards.filter((b) => LOCAL_BOARDS.includes(b));
-  const remote = boards.filter((b) => !LOCAL_BOARDS.includes(b));
+  const wide = keywords.length ? boards.filter((b) => COUNTRY_BOARDS.includes(b)) : [];
+  const remote = boards.filter((b) => !LOCAL_BOARDS.includes(b) && !COUNTRY_BOARDS.includes(b));
   const board = (b: KeywordBoard, k: string): SourceSpec => ({
     company: `${b[0].toUpperCase()}${b.slice(1)} · ${k}${LOCAL_BOARDS.includes(b) && place.city ? ` · ${place.city}` : ''}`,
     sourceType: b,
     sourceUrl: keywordSourceUrl(b, k, place),
+    sector: 'board',
+  });
+  const countryBoard = (b: KeywordBoard): SourceSpec => ({
+    company: `${BOARD_LABEL[b] || b} · ${place.country}`,
+    sourceType: b,
+    sourceUrl: keywordSourceUrl(b, keywords.join(' '), place),
     sector: 'board',
   });
   const company = (c: (typeof companies)[number]): SourceSpec => ({
@@ -52,6 +59,7 @@ export function sourceSpecs(
   const sorted = [...companies].sort((a, b) => rank(a) - rank(b));
   return [
     ...kw.flatMap((k) => local.map((b) => board(b, k))),
+    ...wide.map(countryBoard),
     ...sorted.filter((c) => rank(c) < 2).map(company),
     ...sorted.filter((c) => rank(c) === 2).map(company),
     // Remote feeds are broad: two keywords cover them (the third mostly returns duplicates).

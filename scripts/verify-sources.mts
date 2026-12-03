@@ -10,6 +10,8 @@ for (const b of KEYWORD_BOARDS) {
 }
 checks.push({ name: 'bundesagentur "pflege" Berlin', type: 'bundesagentur', url: keywordSourceUrl('bundesagentur', 'pflege', { city: 'Berlin' }) });
 checks.push({ name: 'remotive "marketing"', type: 'remotive', url: keywordSourceUrl('remotive', 'marketing') });
+// EURES gets all of a profile's keywords as one OR query on titles.
+checks.push({ name: 'eures dev words Austria', type: 'eures', url: keywordSourceUrl('eures', 'frontend developer react typescript full stack webentwickler softwareentwickler', { country: 'Austria' }) });
 const seen = new Set<string>();
 for (const c of SEED_COMPANIES) {
   if (seen.has(c.ats)) continue;
