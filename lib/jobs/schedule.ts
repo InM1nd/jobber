@@ -1,7 +1,7 @@
 import type { JobSource } from '@prisma/client';
 
 export const isSlow = (s: Pick<JobSource, 'sourceType'>) => s.sourceType === 'scrape:stepstone';
-export const timeoutFor = (s: Pick<JobSource, 'sourceType'>) => (isSlow(s) ? 47_000 : s.sourceType.startsWith('scrape:') ? 30_000 : 20_000);
+export const timeoutFor = (s: Pick<JobSource, 'sourceType'>) => (isSlow(s) ? 47_000 : s.sourceType === 'jsearch' ? 40_000 : s.sourceType.startsWith('scrape:') ? 30_000 : 20_000);
 
 export function withTimeout<T>(p: Promise<T>, ms: number, label: string): Promise<T> {
   return new Promise((resolve, reject) => {

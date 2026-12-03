@@ -64,6 +64,15 @@ describe('JSearch', () => {
     expect(k.url).toBe('https://www.karriere.at/jobs/9');
   });
 
+  it('turns a bare skill keyword into a role query', () => {
+    const place = { city: 'Vienna', country: 'Austria' };
+    const q = (kw: string) => jsearchParams(jsearchRotatingUrl('u1', [kw], { index: 0, of: 1 }, place).split('#')[0], new Date(Date.UTC(2026, 11, 2))).get('query')!;
+    expect(q('react')).toMatch(/^react developer in /);
+    expect(q('next.js')).toMatch(/^next\.js developer in /);
+    expect(q('frontend entwickler')).toMatch(/^frontend entwickler in /);
+    expect(q('product engineer')).toMatch(/^product engineer in /);
+  });
+
   it('rotates keywords daily across two slots and asks remote jobs open to the country', () => {
     const kws = ['frontend developer', 'react developer', 'product engineer', 'full stack developer'];
     const place = { city: 'Vienna', country: 'Austria' };
