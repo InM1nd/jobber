@@ -14,6 +14,8 @@ import { MoreSource } from './more';
 import { JoinSource } from './join';
 import { HackerNewsSource } from './hackernews';
 import { JSearchSource } from './jsearch';
+import { EuresSource } from './eures';
+import { FourDayWeekSource } from './fourdayweek';
 import { SCRAPER_TYPES, ScraperSource } from '@/lib/scrapers';
 
 export const SUPPORTED_SOURCE_TYPES = [
@@ -42,6 +44,8 @@ export const SUPPORTED_SOURCE_TYPES = [
   'join',
   'hackernews',
   'jsearch',
+  'eures',
+  'fourdayweek',
   'careers',
 ] as const;
 
@@ -85,6 +89,10 @@ export function createJobSource(config: JobSourceConfig): JobSource {
       return new HackerNewsSource(config);
     case 'jsearch':
       return new JSearchSource(config);
+    case 'eures':
+      return new EuresSource(config);
+    case 'fourdayweek':
+      return new FourDayWeekSource(config);
     case 'jobicy':
     case 'himalayas':
     case 'arbeitnow':

@@ -67,6 +67,15 @@ async function check(ats, slug) {
     case 'smartrecruiters': { const r = await get(`https://api.smartrecruiters.com/v1/companies/${slug}/postings?limit=100`); const j = r.ok ? JSON.parse(r.text) : {}; return (j.content || []).map((x) => `${x.location?.city || ''}, ${x.location?.country || ''}${x.location?.remote ? ' remote' : ''}`); }
     case 'teamtailor': { const r = await get(`https://${slug}.teamtailor.com/jobs.rss`); return r.ok ? [...r.text.matchAll(/<item>[\s\S]*?<\/item>/g)].map((m) => (m[0].match(/<tt:city>([^<]*)/) || m[0].match(/<category>([^<]*)/) || [, ''])[1]) : []; }
     case 'bamboohr': { const r = await get(`https://${slug}.bamboohr.com/careers/list`); if (!r.ok || !r.text.startsWith('{')) return []; const j = JSON.parse(r.text); return (j.result || []).map((x) => `${x.location?.city || ''}, ${x.location?.state || ''} ${x.isRemote ? 'remote' : ''}`); }
+    case 'join': {
+      // The company page embeds its jobs (island-page-data); the "place" aggregation counts every open job by place.
+      const r = await get(`https://join.com/companies/${slug}`, { headers: { 'user-agent': 'Mozilla/5.0 (compatible; JobberBot/1.0; personal job search, low volume)' } });
+      const m = r.ok && r.text.match(/<script[^>]*id="island-page-data"[^>]*>([\s\S]*?)<\/script>/);
+      const jobs = m ? JSON.parse(m[1])?.pageData?.jobs : null;
+      if (!jobs?.items?.length) return [];
+      const places = (jobs.aggregations || []).find((a) => a.name === 'place')?.values || [];
+      return places.length ? places.flatMap((v) => Array(v.count).fill(v.label)) : jobs.items.map((x) => x.city?.cityName);
+    }
     case 'workday': {
       // Workday answers bursts of parallel requests with errors: one tenant at a time, 1 s apart.
       const turn = wdChain.then(() => new Promise((ok) => setTimeout(ok, 1000)));
