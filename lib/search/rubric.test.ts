@@ -217,9 +217,10 @@ describe('levelCap (mid profile)', () => {
 describe('job facts (owner Claude scoring)', () => {
   const facts = (f: Partial<JobFacts>): JobFacts => ({ minYears: null, austriaEligible: 'yes', remoteCountries: [], workLanguage: 'English', workLanguageLevel: 'C1', workLanguageMandatory: true, contractType: 'employee', ...f });
   const owner = { country: 'Austria', location: 'Vienna, Austria', languages: ['English (Fluent)', 'German (A2)'] };
-  it('drops a remote role closed to Austria and required German B2+', () => {
+  it('drops a remote role closed to Austria and required German C1+', () => {
     expect(factsVerdict(owner, facts({ austriaEligible: 'no', remoteCountries: ['Germany', 'Netherlands'] }))).toBe('Remote only in Germany, Netherlands');
-    expect(factsVerdict(owner, facts({ workLanguage: 'German', workLanguageLevel: 'B2' }))).toBe('German B2 required');
+    expect(factsVerdict(owner, facts({ workLanguage: 'German', workLanguageLevel: 'C1' }))).toBe('German C1 required');
+    expect(factsVerdict(owner, facts({ workLanguage: 'German', workLanguageLevel: 'B2' }))).toBeNull();
     expect(factsVerdict(owner, facts({ workLanguage: 'German', workLanguageLevel: 'B2', workLanguageMandatory: false }))).toBeNull();
     expect(factsVerdict(owner, facts({ workLanguage: 'German', workLanguageLevel: 'B1' }))).toBeNull();
     expect(factsVerdict(owner, facts({ austriaEligible: 'unclear' }))).toBeNull();
