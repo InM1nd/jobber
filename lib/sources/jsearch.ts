@@ -6,10 +6,10 @@ import { urlRank } from '@/lib/jobs/hosts';
 
 /**
  * JSearch: Google for Jobs as an API (LinkedIn, Indeed, Glassdoor, StepStone, karriere.at and
- * company sites, as Google indexes them), through OpenWeb Ninja or RapidAPI. Free plans give
- * ~200 requests a month, so each user brings their own key (the owner may use JSEARCH_API_KEY),
- * one source row per user and keyword, one request per fetch, fetched at most once a day, and a
- * monthly cap. Idea from AienTech/dossier (job-search/jsearch), written for Jobber.
+ * company sites, as Google indexes them), through OpenWeb Ninja or RapidAPI. The free plan gives
+ * 200 requests a month, hard-capped, so each user brings their own key (the owner may use JSEARCH_API_KEY),
+ * a few rotating keyword slots, one request per fetch, fetched at most once a day, a monthly cap and an
+ * even daily pace. Idea from AienTech/dossier (job-search/jsearch), written for Jobber.
  */
 
 export type JSearchHost = 'openwebninja' | 'rapidapi';
@@ -19,16 +19,63 @@ const HOSTS: Record<JSearchHost, { base: string; headers: (key: string) => Recor
   rapidapi: { base: 'https://jsearch.p.rapidapi.com', headers: (key) => ({ 'x-rapidapi-key': key, 'x-rapidapi-host': 'jsearch.p.rapidapi.com' }) },
 };
 
-/** Requests per user per calendar month (UTC); stay under the free 200. */
+/**
+ * Requests per user per calendar month (UTC). OpenWeb Ninja's and RapidAPI's free plan: "200 Requests / Month, Hard limit"
+ * (openwebninja.com/api/jsearch, checked 2026-12-03); 180 leaves room for a manual check. A paid plan is an env change.
+ */
 export const MONTHLY_LIMIT = () => Number(process.env.JSEARCH_MONTHLY_LIMIT || 180);
+/**
+ * Pages per fetch (num_pages on /search-v2). "Each page (containing up to 10 results) returned by the API consumes one
+ * request credit" (OpenWeb Ninja docs), so a second page costs as much as another keyword: 1 unless the plan is large.
+ */
+export const PAGES = () => Math.min(20, Math.max(1, Math.floor(Number(process.env.JSEARCH_PAGES) || 1)));
 /** A JSearch source is fetched at most this often. */
 export const JSEARCH_FRESH_MS = 20 * 60 * 60 * 1000;
 
 const COUNTRY: Record<string, string> = {
-  austria: 'at', germany: 'de', switzerland: 'ch', 'united kingdom': 'gb', netherlands: 'nl', france: 'fr', spain: 'es', italy: 'it', poland: 'pl', ireland: 'ie', belgium: 'be', 'united states': 'us', ukraine: 'ua', portugal: 'pt', sweden: 'se', denmark: 'dk',
+  austria: 'at', 'österreich': 'at', osterreich: 'at', deutschland: 'de', schweiz: 'ch', uk: 'gb', usa: 'us', germany: 'de', switzerland: 'ch', 'united kingdom': 'gb', netherlands: 'nl', france: 'fr', spain: 'es', italy: 'it', poland: 'pl', ireland: 'ie', belgium: 'be', 'united states': 'us', ukraine: 'ua', portugal: 'pt', sweden: 'se', denmark: 'dk',
 };
 
 export class JSearchError extends Error {}
+
+/** "Austria", "Österreich" or "AT" → "at"; '' when unknown (the API would then search the US). */
+export function countryCode(name: string | null | undefined) {
+  const n = (name || '').trim().toLowerCase();
+  return COUNTRY[n] || (/^[a-z]{2}$/.test(n) && Object.values(COUNTRY).includes(n) ? n : '');
+}
+
+// --- budget ------------------------------------------------------------------
+
+const daysIn = (d: Date) => new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate();
+
+/**
+ * Pure: whether `cost` more requests keep this month on an even pace. By the end of day d of an n-day month at most
+ * ceil(limit × d / n) are spent, so extra runs early in the month (search runs, ?all=1) can't burn the allowance.
+ */
+export function paceAllows(used: number, limit: number, now = new Date(), cost = 1) {
+  return used + cost <= Math.min(limit, Math.ceil((limit * now.getUTCDate()) / daysIn(now)));
+}
+
+/**
+ * Pure: keyword slots a user gets, each one request a day. JSEARCH_KEYWORDS when set; else what the monthly limit pays
+ * for over a 31-day month, less the remote slot (180 → 5 a day → 4 keyword slots + remote). Never more than keywords.
+ */
+export function jsearchSlotCount(keywords: number, remote: boolean, env = process.env.JSEARCH_KEYWORDS, limit = MONTHLY_LIMIT(), pages = PAGES()) {
+  const perDay = Math.floor(limit / 31 / pages);
+  const n = env ? Number(env) : perDay - (remote ? 1 : 0);
+  return Math.max(0, Math.min(keywords, Number.isFinite(n) ? Math.max(1, Math.floor(n)) : 1));
+}
+
+/**
+ * Pure: the narrowest date_posted that still covers the days between two visits of one keyword. Never under a week:
+ * Austria has few postings per role a day, and a query that fills its 10 results is what a request pays for.
+ */
+export function datePostedFor(periodDays: number): 'week' | 'month' {
+  return periodDays <= 7 ? 'week' : 'month';
+}
+
+/** Words Google reads literally ("product designer + frontend"): symbols out, spaces collapsed. */
+const cleanKeyword = (k: string) => k.replace(/[+&/|,;()]+/g, ' ').replace(/\s+/g, ' ').trim();
 
 // Every field may be missing or null; one odd field doesn't drop the posting.
 const text = z.string().nullish().catch(null);
@@ -57,7 +104,8 @@ const jobSchema = z.object({
 
 /**
  * The employer's own apply link when there is one; else the option closest to the employer (their ATS,
- * karriere.at or their own site) before aggregators that re-post other boards (lib/jobs/hosts.ts).
+ * karriere.at or their own site), then boards like LinkedIn or StepStone, and mirror sites (jobs.lilylifestyle.co.uk,
+ * Jooble…) only when nothing else is offered (lib/jobs/hosts.ts). A posting is never dropped for its link.
  */
 export function applyLink(job: z.infer<typeof jobSchema>): string {
   const direct = job.apply_options?.find((o) => o.is_direct && o.apply_link)?.apply_link;
@@ -103,7 +151,7 @@ export function parseJSearch(data: unknown): RawJob[] {
 export function jsearchSourceUrl(userId: string, keyword: string, place: { city?: string | null; country?: string | null; remote?: boolean }) {
   const where = [place.city, place.country].filter(Boolean).join(', ');
   const query = `${keyword.trim().toLowerCase()}${where ? ` in ${where}` : ''}`;
-  const country = COUNTRY[(place.country || '').toLowerCase()] || '';
+  const country = countryCode(place.country);
   const u = new URL('https://jsearch.local/search-v2');
   u.searchParams.set('query', query);
   if (country) u.searchParams.set('country', country);
@@ -118,7 +166,7 @@ export function jsearchSourceUrl(userId: string, keyword: string, place: { city?
  * (Google for Jobs' work-from-home filter + country), e.g. remote-EU roles that hire in Austria.
  */
 export function jsearchRotatingUrl(userId: string, keywords: string[], slot: { index: number; of: number; remote?: boolean }, place: { city?: string | null; country?: string | null }) {
-  const country = COUNTRY[(place.country || '').toLowerCase()] || '';
+  const country = countryCode(place.country);
   const u = new URL('https://jsearch.local/search-v2');
   u.searchParams.set('kws', keywords.map((k) => k.trim().toLowerCase().replace(/\|/g, ' ')).filter(Boolean).join('|'));
   u.searchParams.set('slot', `${slot.index}/${slot.of}`);
@@ -128,11 +176,15 @@ export function jsearchRotatingUrl(userId: string, keywords: string[], slot: { i
     if (where) u.searchParams.set('in', where);
   }
   if (country) u.searchParams.set('country', country);
-  u.searchParams.set('date_posted', 'week');
   return `${u.toString()}#user=${userId}`;
 }
 
-/** Request parameters for one fetch: a rotating URL becomes today's keyword query; a plain URL is used as is. Pure. */
+/**
+ * Request parameters for one fetch: a rotating URL becomes today's keyword query; a plain URL is used as is. Pure.
+ * A city slot alternates between the city and the whole country on each round through the list ("frontend developer
+ * in Vienna, Austria", next time "… in Austria"): the city query alone often returned two or three postings a week.
+ * date_posted spans the days until the keyword comes round again (datePostedFor).
+ */
 export function jsearchParams(url: string, now = new Date()): URLSearchParams {
   const q = new URL(url).searchParams;
   const kws = q.get('kws');
@@ -140,11 +192,16 @@ export function jsearchParams(url: string, now = new Date()): URLSearchParams {
   const list = kws.split('|').filter(Boolean);
   const [index, of] = (q.get('slot') || '0/1').split('/').map(Number);
   const day = Math.floor(now.getTime() / 864e5);
-  const keyword = list.length ? list[((day * (of || 1) + (index || 0)) % list.length + list.length) % list.length] : 'software engineer';
+  const step = day * (of || 1) + (index || 0);
+  const keyword = cleanKeyword(list.length ? list[((step % list.length) + list.length) % list.length] : 'software engineer');
+  const round = list.length ? Math.floor(step / list.length) : 0;
   const out = new URLSearchParams();
-  const where = q.get('in');
-  out.set('query', q.get('work_from_home') === 'true' ? `${keyword} remote` : `${keyword}${where ? ` in ${where}` : ''}`);
-  for (const k of ['country', 'date_posted', 'work_from_home']) if (q.get(k)) out.set(k, q.get(k)!);
+  const where = q.get('in') || '';
+  const parts = where.split(',').map((x) => x.trim()).filter(Boolean);
+  const place = round % 2 === 1 && parts.length > 1 ? parts[parts.length - 1] : where;
+  out.set('query', q.get('work_from_home') === 'true' ? `${keyword} remote` : `${keyword}${place ? ` in ${place}` : ''}`);
+  for (const k of ['country', 'work_from_home']) if (q.get(k)) out.set(k, q.get(k)!);
+  out.set('date_posted', datePostedFor(Math.ceil(Math.max(1, list.length) / Math.max(1, of || 1))));
   return out;
 }
 
@@ -203,14 +260,16 @@ export async function jsearchUsage(userId: string) {
   return { used: usedThisMonth(row?.lastStatus), limit: MONTHLY_LIMIT() };
 }
 
-/** Takes one request from this month's allowance, or throws when it's used up. */
-async function takeRequest(userId: string) {
+/** Takes `cost` requests from this month's allowance, or throws when it's used up or ahead of the even pace. */
+async function takeRequest(userId: string, cost = 1) {
   const prisma = getPrisma();
   const name = `jsearch:${userId}`;
   const row = await prisma.cronJob.findUnique({ where: { name } });
   const used = usedThisMonth(row?.lastStatus);
-  if (used >= MONTHLY_LIMIT()) throw new JSearchError(`JSearch monthly limit reached (${used}/${MONTHLY_LIMIT()}).`);
-  const lastStatus = `${month()}:${used + 1}`;
+  const limit = MONTHLY_LIMIT();
+  if (used + cost > limit) throw new JSearchError(`JSearch monthly limit reached (${used}/${limit}).`);
+  if (!paceAllows(used, limit, new Date(), cost)) throw new JSearchError(`JSearch: ${used}/${limit} used, ahead of this month's even pace; next request tomorrow.`);
+  const lastStatus = `${month()}:${used + cost}`;
   await prisma.cronJob.upsert({ where: { name }, create: { name, lastStatus, lastRunAt: new Date() }, update: { lastStatus, lastRunAt: new Date() } });
 }
 
@@ -223,10 +282,12 @@ export class JSearchSource implements JobSource {
     if (!userId) throw new JSearchError('JSearch source without a user');
     const creds = await jsearchKeyFor(userId);
     if (!creds) throw new JSearchError('No JSearch key: add one in Settings.');
-    await takeRequest(userId);
+    const pages = PAGES();
+    await takeRequest(userId, pages);
     const host = HOSTS[creds.host];
     const target = new URL(`${host.base}/search-v2`);
     jsearchParams(url).forEach((v, k) => target.searchParams.set(k, v));
+    if (pages > 1) target.searchParams.set('num_pages', String(pages));
     const res = await fetch(target, { headers: { ...host.headers(creds.key), accept: 'application/json' }, signal: AbortSignal.timeout(20_000) });
     if (res.status === 401 || res.status === 403) throw new JSearchError('JSearch refused the key (check it in Settings).');
     if (res.status === 429) throw new JSearchError('JSearch plan limit reached for now.');

@@ -3,7 +3,9 @@ const KW = ['frontend developer', 'full stack developer', 'product engineer'];
 const de = (t: string) => (t.match(/\b(und|die|der|wir|sie|mit|für|bei|ihre|unser|das|ist|eine?)\b/gi) || []).length;
 const en = (t: string) => (t.match(/\b(and|the|we|you|with|for|our|your|is|are|of|to)\b/gi) || []).length;
 const lang = (t: string) => { const d = de(t), e = en(t); return d + e < 5 ? '?' : e > d ? 'en' : 'de'; };
-for (const p of PLATFORMS) {
+// Optional: only some platforms, e.g. `npx tsx scripts/verify-scrapers.mts stepstone,devjobs`.
+const ONLY = (process.argv[2] || '').split(',').filter(Boolean);
+for (const p of PLATFORMS.filter((x) => !ONLY.length || ONLY.includes(x.id))) {
   if (p.status !== 'enabled') { console.log(`${p.name}: ${p.status.toUpperCase()} — ${p.note}`); continue; }
   const all = new Map<string, any>();
   try {

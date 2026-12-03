@@ -4,6 +4,7 @@ import { hiringCompany, jobUrlKey, makeDedupeKey } from './dedupe';
 import { fetchJobsFromSource } from '@/lib/sources/factory';
 import { SCRAPE_FRESH_MS } from '@/lib/scrapers';
 import { JSEARCH_FRESH_MS } from '@/lib/sources/jsearch';
+import { localTypes } from '@/lib/agent/local-sources';
 import type { RawJob } from '@/lib/sources/types';
 
 /**
@@ -55,6 +56,26 @@ export function pickNewerTwins(sourceId: string, jobs: TwinRow[]): Set<string> {
   return out;
 }
 
+type KnownRow = { id: string; sourceId: string; sourceActive: boolean; dedupeKey: string | null; urlKey: string | null };
+/**
+ * Pure: stored copies to move onto `sourceId`. A fresh posting that matches a job only a switched-off source holds
+ * (e.g. the old keyword-labelled row for the same DEVjobs.at page, or a JSearch row for an old keyword) takes that job
+ * over, so it lands back in the pool of whoever reads the live source. A match from a live source stays where it is.
+ */
+export function pickAdoptions(sourceId: string, fresh: Array<{ externalId: string; keys: string[] }>, known: KnownRow[]): Array<{ jobId: string; externalId: string }> {
+  const taken = new Set<string>();
+  const out: Array<{ jobId: string; externalId: string }> = [];
+  for (const r of fresh) {
+    const hits = known.filter((k) => k.sourceId !== sourceId && r.keys.some((key) => key === k.dedupeKey || key === k.urlKey));
+    if (!hits.length || hits.some((k) => k.sourceActive)) continue;
+    const job = hits.find((k) => !taken.has(k.id));
+    if (!job) continue;
+    taken.add(job.id);
+    out.push({ jobId: job.id, externalId: r.externalId });
+  }
+  return out;
+}
+
 /**
  * Fetches one source and upserts its jobs. Returns how many jobs it saw. `fetched`: jobs a trusted runner already
  * fetched for this source (the owner's local scraper for sites that block Vercel, /api/agent/local-sources).
@@ -64,6 +85,8 @@ export async function ingestSource(source: DbSource, maxJobs = 80, fetched?: Raw
   // Shared scraper rows: one fetch serves every allowed user; don't refetch inside the window.
   if (source.sourceType.startsWith('scrape:') && source.lastSuccessAt && Date.now() - source.lastSuccessAt.getTime() < SCRAPE_FRESH_MS) return 0;
   if (source.sourceType === 'manual' || source.sourceType === 'agent') return 0;
+  // Sites that don't answer Vercel come from the owner's local runner only (/api/agent/local-sources).
+  if (localTypes().includes(source.sourceType)) return 0;
   // JSearch costs the user's monthly requests: once a day is plenty.
   if (source.sourceType === 'jsearch' && source.lastFetchedAt && Date.now() - source.lastFetchedAt.getTime() < JSEARCH_FRESH_MS) return 0;
   // A company's own careers page: one request a day is polite and enough.
@@ -114,13 +137,25 @@ async function store(source: DbSource, maxJobs: number, fetch: () => Promise<Raw
     const fresh = rows.filter((r) => !existing.has(r.externalId));
     // Same company + title + place, or the same posting link, already stored (from any source) = duplicate.
     const urlKeys = fresh.map((r) => r.data.urlKey).filter((k): k is string => Boolean(k));
-    const known: Array<{ dedupeKey: string | null; urlKey: string | null }> = fresh.length
-      ? await prisma.job.findMany({
-          where: { OR: [{ dedupeKey: { in: fresh.map((r) => r.data.dedupeKey) } }, ...(urlKeys.length ? [{ urlKey: { in: urlKeys } }] : [])] },
-          select: { dedupeKey: true, urlKey: true },
-        })
+    const known: KnownRow[] = fresh.length
+      ? (
+          await prisma.job.findMany({
+            where: { OR: [{ dedupeKey: { in: fresh.map((r) => r.data.dedupeKey) } }, ...(urlKeys.length ? [{ urlKey: { in: urlKeys } }] : [])] },
+            select: { id: true, sourceId: true, dedupeKey: true, urlKey: true, source: { select: { isActive: true } } },
+          })
+        ).map(({ source: s, ...j }) => ({ ...j, sourceActive: s.isActive }))
       : [];
     const dupes = new Set(known.flatMap((j) => [j.dedupeKey, j.urlKey]).filter((k): k is string => Boolean(k)));
+    // Copies held only by switched-off sources move here (never deleted, V4): otherwise nobody's pool shows them.
+    const adopt = pickAdoptions(source.id, fresh.map((r) => ({ externalId: r.externalId, keys: [r.data.dedupeKey, r.data.urlKey].filter((k): k is string => Boolean(k)) })), known);
+    const freshBy = new Map(fresh.map((r) => [r.externalId, r]));
+    for (let i = 0; i < adopt.length; i += 25) {
+      await prisma.$transaction(
+        adopt.slice(i, i + 25).map((a) =>
+          prisma.job.update({ where: { id: a.jobId }, data: { sourceId: source.id, externalId: a.externalId, ...freshBy.get(a.externalId)!.data, isActive: true } }),
+        ),
+      );
+    }
     const seen = new Set<string>();
     const isNew = (r: (typeof fresh)[number]) => {
       const keys = [r.data.dedupeKey, r.data.urlKey].filter((k): k is string => Boolean(k));

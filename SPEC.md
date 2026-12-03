@@ -29,7 +29,7 @@ Errors: no key configured → 503, bad key → 401, no `OWNER_TELEGRAM_ID` user 
 - `POST /api/agent/jobs`: one job or `{items ≤25, source}`. Each item needs `url`, `text`, or title + company + description.
   Each returns `created|duplicate` with `jobId`, `matchId`, `tracked`, or `{error, retry}`. Then one scoring request runs unless `score:false`.
 - `GET /api/agent/jobs?jobIds=a,b` (up to 100): `state` is `queued|skipped|scored`, with score, reasons, flags and link.
-- `GET /api/agent/local-sources`: the owner's sources Vercel can't fetch (`LOCAL_SCRAPE_TYPES`, default `scrape:devjobs`, plus scrapers and careers pages whose last fetch was blocked). `POST {sourceId, jobs ≤120}` stores what the local runner (`scripts/scheduler/local-scrape.mts`) fetched for one of them through `ingestSource`.
+- `GET /api/agent/local-sources`: the owner's sources Vercel can't fetch (`LOCAL_SCRAPE_TYPES`, default `scrape:devjobs,scrape:stepstone`, never fetched from Vercel, plus scrapers and careers pages whose last fetch was blocked). `POST {sourceId, jobs ≤120}` stores what the local runner (`scripts/scheduler/local-scrape.mts`) fetched for one of them through `ingestSource`.
 - `GET /api/agent/applications`: filters `status, q, company, role, url, updatedSince, limit`.
   `POST` upserts one row or `{items ≤200}`, deduping on the normalized URL, then company + role.
 - `GET|PATCH /api/agent/applications/{id}`: PATCH accepts `status, appliedAt, followUpAt, notes, appendNote, nextAction, skipReason`.
@@ -62,7 +62,8 @@ or `POST /api/mcp` with Bearer Claude key. OPTIONS → 204 with CORS. GET/HEAD/D
 - V1. Dedupe key is company | title | first place word, ignoring case, accents, legal suffixes, Group/Services/Holding/Österreich, gender markers
   (with or without parentheses), title tails naming the place, remote or the company, and postcodes; Wien = Vienna. A recruiter repost "Role @ Employer" (or "Role at Employer" from a recruiter or board) is stored as the employer's job (`hiringCompany`). Tested in `lib/jobs/dedupe.test.ts`.
 - V2. URL key drops www, tracking parameters and hash. It is null for generic careers pages, search URLs, HN and manual jobs. `dedupe.test.ts`.
-- V3. Ingest stores a posting once across all sources, by `dedupeKey` or `urlKey` (`lib/jobs/ingest.ts`). No test.
+- V3. Ingest stores a posting once across all sources, by `dedupeKey` or `urlKey` (`lib/jobs/ingest.ts`). A copy held only by a switched-off
+  source moves to the live source that sees it now (`pickAdoptions`), so it stays in that source's users' pool. `lib/jobs/ingest.test.ts`.
 - V4. Jobs are never deleted. Missing jobs close (`isActive=false`) only for `FULL_LIST_TYPES` when 0 < seen (whole reply) < the board's page size.
   A source's newer copy of a posting another source stored first closes too (`pickNewerTwins`). `lib/search/quality.test.ts`.
 - V5. A match is hidden when its job is inactive, when a tracker row has the same company and exactly the same role (any status), or when a row
@@ -114,7 +115,9 @@ or `POST /api/mcp` with Bearer Claude key. OPTIONS → 204 with CORS. GET/HEAD/D
   letters get it as research, never as a fact source. A prep pack is written once per application (CronJob `prep:<id>`) and appended to its
   notes with fact-guard flags. `lib/apply/brief.test.ts`, `lib/tracker/interview-prep.test.ts`.
 - V32. Each fetch-jobs run refetches sources older than `?due=` / `FETCH_DUE_HOURS` (default 4 h, 1-48 h; `dueAfterMs`). JSearch keeps its
-  20 h + monthly guard, scrapers `SCRAPER_FRESH_HOURS`. fetch-jobs, match-jobs, owner-score and discovery hold a CronJob lock, so overlapping
+  20 h + monthly guard (`JSEARCH_MONTHLY_LIMIT`, default 180 of the free plan's hard 200, spent at an even daily pace, `paceAllows`;
+  keyword slots follow the limit, `jsearchSlotCount`; a city slot alternates city and country, `date_posted` covers the rotation, `jsearchParams`;
+  mirror sites rank below every board as apply links, `urlRank`, `lib/sources/jsearch.test.ts`), scrapers `SCRAPER_FRESH_HOURS`. fetch-jobs, match-jobs, owner-score and discovery hold a CronJob lock, so overlapping
   calls skip; agent letters run once per UTC day (`takeDailyRun`). `lib/jobs/schedule.test.ts`.
 - V33. MCP `list_matches` never writes: tracker matching is in memory (`dropTracked`); owner-score links applications.
 - V34. Owner-only extra sources: DEVjobs.at technology pages (robots.txt allows path pages) and 'careers' sources from
@@ -174,3 +177,6 @@ or `POST /api/mcp` with Bearer Claude key. OPTIONS → 204 with CORS. GET/HEAD/D
 | B5 | 2026-12-03 | FFG's careers page (www.ffg.at/karriere) only links a Haufe Umantis portal, so the careers reader found 0 jobs | its entry reads `karriere.ffg.at/Jobs/1`; Umantis list shape tested | V34 (`lib/sources/careers.test.ts`) |
 | B6 | 2026-12-03 | DEVjobs.at rows were labelled by keyword, so "frontend" and "javascript" made two rows for the JavaScript page | `scraperSpecs`: one row per page (`pageKey`, `anyCity`); older rows for the same page are switched off | V34 (`lib/scrapers/scrapers.test.ts`) |
 | B7 | 2026-12-03 | the pre-filter missed German web titles ("Softwareentwickler für Webanwendungen", bare "SoftwareentwicklerIn") | `germanWebTitle` passes them for web profiles; Embedded/C++/SAP/Java/.NET-only stay out; `RULES_VERSION` bumped | V35 (`lib/jobs/prefilter.test.ts`) |
+| B8 | 2026-12-03 | the new per-page DEVjobs.at rows (B6) saw only jobs the old, switched-off rows held, so they stored 0 and the owner's pool (`profile.sourceIds`) showed none | ingest moves such copies onto the live source (`pickAdoptions`) | V3 (`lib/jobs/ingest.test.ts`) |
+| B9 | 2026-12-03 | StepStone.at never answers Vercel (all 6 rows timed out after 45 s, 0 jobs ever); the same page loads in under 1 s from a home connection | `scrape:stepstone` joins `LOCAL_SCRAPE_TYPES`; ingest and fetch-jobs skip local types | V34 (`lib/agent/local-sources.test.ts`) |
+| B10 | 2026-12-03 | JSearch: 7 requests gave 3 jobs. Queries were narrow (target-role phrasings like "product designer + frontend" in "Vienna, Austria", past week), 2 slots used 90 of 200 requests, and unknown mirror hosts (jobs.lilylifestyle.co.uk) ranked as the employer's site, above LinkedIn | slots from the monthly limit, city/country alternation, cleaned keywords, `date_posted` per rotation, even pace, mirror rank 0 | V32 (`lib/sources/jsearch.test.ts`) |

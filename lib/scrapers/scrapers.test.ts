@@ -52,6 +52,25 @@ describe('DEVjobs.at', () => {
     expect(jobs[1]).toMatchObject({ remote: true, salaryMin: 50000, salaryMax: 70000 });
     expect(jobs[0].description).toContain('React');
   });
+  it('reads a card as the live page has it (devjobs.at/jobs/javascript, 2026-12-03)', () => {
+    // Trimmed copy of one card: logo tile, icons, tag row and buttons as served, SVGs left out.
+    const html = '<ul><li data-slot="list-item" data-interactive=""><div><span data-slot="logo-tile" data-tone="default"></span></div><div><h2 data-slot="list-item-title">' +
+      '<a data-cy="jobSearchResultLink" data-track="job_card" data-track-mode="navigation" data-track-position="2" data-slot="list-item-link" href="/job/e7479e4d2c27e170dbd5e999705dedef">Lead Fullstack Engineer</a></h2>' +
+      '<p data-slot="list-item-meta"><span data-slot="text">SQUER </span><span data-slot="text-separator" aria-hidden="true">·</span>Wien</p><div><div data-slot="fact-line"><ul>' +
+      '<li><span aria-hidden="true"><span></span></span><span>Easy Apply</span></li><li><span aria-hidden="true"><span></span></span><span>Ab 70k €</span></li>' +
+      '<li><span aria-hidden="true"><span></span></span><span>Hybrid</span></li><li><span aria-hidden="true"><span></span></span><span>Vollzeit</span></li><li><span aria-hidden="true"><span></span></span><span>Lead</span></li></ul></div>' +
+      '<div data-slot="stack"><p data-slot="text">Develop, design, test, deploy, maintain and improve software. As Lead Fullstack Engineer (f/m/x) at SQUER it’s your job to independently lead your team.</p>' +
+      '<ul data-slot="tag-row"><li data-slot="tag-row-item"><span data-slot="tag"><span data-slot="tag-label">JavaScript</span></span></li><li data-slot="more-tag" title="TypeScript, React"><span>+8</span></li></ul></div></div>' +
+      '<div data-slot="list-item-actions"><div data-slot="stack"><button type="button" data-slot="button"><span>Merken</span></button><button type="button" data-slot="button" data-track="job.apply"><span>Bewerben</span></button></div></div></div></li></ul>';
+    const [job, ...rest] = parseDevjobs(html);
+    expect(rest).toHaveLength(0);
+    expect(job).toMatchObject({
+      externalId: 'devjobs:e7479e4d2c27e170dbd5e999705dedef', title: 'Lead Fullstack Engineer', company: 'SQUER', location: 'Wien',
+      remote: false, salaryMin: 70000, currency: 'EUR', url: 'https://devjobs.at/job/e7479e4d2c27e170dbd5e999705dedef',
+    });
+    expect(job.description).toContain('Hybrid');
+    expect(job.description).toContain('independently lead your team');
+  });
   it('maps keywords to the technology pages that exist', () => {
     expect(devjobsTech('React Developer')).toBe('react');
     expect(devjobsTech('Next.js engineer')).toBe('react');

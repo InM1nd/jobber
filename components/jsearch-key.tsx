@@ -42,7 +42,7 @@ export function JSearchKeyCard({ initial }: { initial: JSearchState }) {
       <div>
         <p className="text-[15px] font-semibold">LinkedIn, Indeed & more</p>
         <p className="mt-1 text-[13px] leading-relaxed text-muted">
-          Jobs from LinkedIn, Indeed, Glassdoor, StepStone and company sites, as Google for Jobs lists them, through JSearch. The free plan gives about 200 searches a month; Jobber uses at most {state.usage.limit}, two keywords once a day.
+          Jobs from LinkedIn, Indeed, Glassdoor, StepStone and company sites, as Google for Jobs lists them, through JSearch. The free plan gives 200 searches a month; Jobber uses at most {state.usage.limit}, a few keywords a day, spread evenly over the month.
         </p>
       </div>
       {state.active ? (

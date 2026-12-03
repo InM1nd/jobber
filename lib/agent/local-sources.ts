@@ -3,13 +3,15 @@ import type { RawJob } from '@/lib/sources/types';
 import { scrubPersonal } from '@/lib/scrapers/polite';
 
 /**
- * Sites that block Vercel's IPs (DEVjobs.at answers 403 there, fine from a home connection) are fetched by the
- * owner's own machine (scripts/scheduler/local-scrape.mts) and handed to /api/agent/local-sources.
- * LOCAL_SCRAPE_TYPES lists source types always fetched locally; any scraper or careers source whose last fetch
- * was blocked (403/401/429, bot check) is offered too.
+ * Sites that block Vercel's IPs are fetched by the owner's own machine (scripts/scheduler/local-scrape.mts) and
+ * handed to /api/agent/local-sources: DEVjobs.at answers 403 there, StepStone.at never answers Vercel at all (every
+ * fetch timed out after 45 s, while the same page loads in under a second from a home connection, checked 2026-12-03).
+ * LOCAL_SCRAPE_TYPES lists source types always fetched locally, and never from Vercel (ingestSource skips them);
+ * any scraper or careers source whose last fetch was blocked (403/401/429, bot check) is offered too.
  */
+export const DEFAULT_LOCAL_TYPES = 'scrape:devjobs,scrape:stepstone';
 export function localTypes() {
-  return (process.env.LOCAL_SCRAPE_TYPES ?? 'scrape:devjobs').split(',').map((s) => s.trim()).filter(Boolean);
+  return (process.env.LOCAL_SCRAPE_TYPES ?? DEFAULT_LOCAL_TYPES).split(',').map((s) => s.trim()).filter(Boolean);
 }
 
 export function needsLocalFetch(s: { sourceType: string; lastError: string | null }, types = localTypes()) {
