@@ -117,7 +117,7 @@ export function titleLevel(title: string): number | null {
 export const LEVEL_INDEX: Record<string, number> = { intern: 0, junior: 1, mid: 2, senior: 3, lead: 4, principal: 5 };
 
 const GERMAN_REQUIRED =
-  /(fließend|fliessend|sehr gute?n?|verhandlungssicher|exzellente?)[^.\n]{0,40}deutsch|deutsch[^.\n]{0,30}(c1|c2|fließend|muttersprach|verhandlungssicher)|fluent (in )?german|german (language )?(c1|c2|fluency|native|is a must|required)|native german|business[- ]fluent german/i;
+  /(fließend|fliessend|verhandlungssicher|exzellente?)[^.\n]{0,40}deutsch|deutsch[^.\n]{0,30}(c1|c2|fließend|muttersprach|verhandlungssicher)|fluent (in )?german|german (language )?(c1|c2|fluency|native|is a must|required)|native german|business[- ]fluent german/i;
 const GERMAN_WORDS = /\b(und|wir|sie|mit|für|eine?n?|dein|deine|ihre|bei|uns|aufgaben|kenntnisse|erfahrung)\b/gi;
 
 const NON_EU_ONLY =
@@ -254,8 +254,10 @@ export function prefilterJob(profile: PrefilterProfile, job: PrefilterJob, now =
   if (!speaksGerman(profile.languages)) {
     if (GERMAN_REQUIRED.test(job.description)) return reject('Requires fluent German');
     const germanWords = (job.description.slice(0, 3000).match(GERMAN_WORDS) || []).length;
-    if (germanWords >= 12) return reject('Vacancy is in German');
-    if (germanWords >= 6 || (!job.description.trim() && /\b(m\/w\/d|w\/m\/d|mitarbeiter|entwickler)\b/i.test(job.title))) languagePts = 4;
+    // An ad written in German is not a German requirement: many Vienna teams work in English and still post in
+    // German (owner, 2026-12-03). It ranks lower and goes to scoring, where an explicit C1+ requirement drops it (factsVerdict).
+    if (germanWords >= 12) languagePts = 2;
+    else if (germanWords >= 6 || (!job.description.trim() && /\b(m\/w\/d|w\/m\/d|mitarbeiter|entwickler)\b/i.test(job.title))) languagePts = 4;
   }
 
   // 4) Location tier vs. what the user is open to.

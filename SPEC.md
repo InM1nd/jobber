@@ -109,7 +109,7 @@ or `POST /api/mcp` with Bearer Claude key. OPTIONS → 204 with CORS. GET/HEAD/D
 - V30. Claude runs inside `runAi` for a user with their own Anthropic key (ApiKey `anthropic`, own-key quota), else for the owner with
   `ANTHROPIC_API_KEY`: score model for score/parse, write model for writes; no sampling params;
   structured JSON for scores; any API error or refusal falls back to Gemini, billing/auth errors pause Claude for an hour (`lib/ai/claude.ts`).
-  Code applies the facts: over 5 years caps, a remote role closed to Austria and required German B2+ (candidate below B2) are filtered.
+  Code applies the facts: over 5 years caps, a remote role closed to Austria and required German C1+ (candidate below C1) are filtered; an ad merely written in German or asking B2 is scored, not dropped (owner, 2026-12-03).
   `lib/ai/claude.test.ts`, `lib/ai/run.test.ts`, `rubric.test.ts`.
 - V31. Company briefs and interview prep run only on Claude for the owner. A brief uses at most 5 web searches and is stored in `aiMeta.brief`;
   letters get it as research, never as a fact source. A prep pack is written once per application (CronJob `prep:<id>`) and appended to its

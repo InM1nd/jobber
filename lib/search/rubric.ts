@@ -203,13 +203,14 @@ export function parseFacts(r: any): JobFacts | undefined {
 
 /**
  * What the facts mean for this candidate. Out: a remote role that excludes Austria (for a candidate in Austria),
- * or German required at B2+ above the candidate's level. The years cap is levelCap's job.
+ * or German required at C1+ above the candidate's level. A B2 ask stays in: teams often work in English anyway
+ * (owner's call, 2026-12-03); the language sub-score already ranks it lower. The years cap is levelCap's job.
  */
 export function factsVerdict(p: { country?: string | null; location?: string | null; languages: string[] }, f: JobFacts): string | null {
   const inAustria = /austria|österreich|osterreich/i.test(`${p.country || ''} ${p.location || ''}`);
   if (inAustria && f.austriaEligible === 'no') return f.remoteCountries.length ? `Remote only in ${f.remoteCountries.slice(0, 3).join(', ')}` : 'Not open to candidates in Austria';
   const level = LEVELS.indexOf(f.workLanguageLevel) - 1; // A1 = 0 … C2 = 5, native = 6
-  if (f.workLanguageMandatory && /german|deutsch/i.test(f.workLanguage) && level >= 3 && candidateLevel(p.languages, 'german') < 3) {
+  if (f.workLanguageMandatory && /german|deutsch/i.test(f.workLanguage) && level >= 4 && candidateLevel(p.languages, 'german') < 4) {
     return `German ${f.workLanguageLevel === 'native' ? 'native' : f.workLanguageLevel} required`;
   }
   return null;

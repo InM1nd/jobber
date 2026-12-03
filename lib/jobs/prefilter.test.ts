@@ -35,10 +35,11 @@ describe('prefilterJob', () => {
     expect(prefilterJob({ ...alex, seniority: 'senior' }, job({ title: 'Frontend Developer Intern (Werkstudent)' })).reason).toBe('Too junior');
   });
 
-  it('drops German-required or German-language vacancies when the user has no German', () => {
+  it('drops an explicit fluent-German requirement but keeps ads merely written in German', () => {
     expect(prefilterJob(alex, job({ description: 'React. Fließende Deutschkenntnisse (C1) sind erforderlich.' })).reason).toBe('Requires fluent German');
     const german = 'Wir suchen dich und deine Erfahrung mit React. Bei uns findest du eine Aufgaben mit Kenntnisse für uns und wir und sie mit dein Team. Wir bieten dir und uns eine Stelle mit für die Zukunft bei uns.';
-    expect(prefilterJob(alex, job({ description: german })).reason).toBe('Vacancy is in German');
+    expect(prefilterJob(alex, job({ description: german })).pass).toBe(true);
+    expect(prefilterJob(alex, job({ description: 'React. Sehr gute Deutschkenntnisse sind von Vorteil.' })).pass).toBe(true);
     expect(prefilterJob({ ...alex, languages: ['German (C1)'] }, job({ description: german })).pass).toBe(true);
   });
 
