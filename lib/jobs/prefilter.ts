@@ -82,6 +82,27 @@ const OFF_TRACK = /backend|back-end|data|machine learning|\bml\b|security|devops
 const MANAGERISH = /\b(product|project|program|account|marketing|sales|community|engineering) manager\b|\bhead of\b/i;
 const ENGINEERING = /engineer|developer|front[\s-]?end|back[\s-]?end|full[\s-]?stack|programmierer|\bdev\b|programmer|entwickler|\bswe\b|architect|hacker/i;
 
+// German developer titles often hide the web part in a compound ("Softwareentwickler für Webanwendungen").
+const DE_DEV = /entwickler|programmierer/i;
+const DE_WEB = /web|front[\s-]?end|full[\s-]?stack|react|typescript|javascript|angular|vue|next\.?js|\bui\b/i;
+const DE_NOT_WEB = /embedded|c\+\+|\bsap\b|abap|firmware|hardware|mikrocontroller|\bsps\b|\bplc\b/i;
+const DE_OTHER_STACK = /\bjava\b(?![\s-]?script)|\.net\b|\bc#|dotnet/i;
+const DE_BARE_SWE = /^software[\s-]?entwickler(?:\s*[(:*/_-]?\s*in\)?|innen)?$/i;
+const WEB_FAMILY = ['frontend', 'fullstack', 'web', 'react', 'typescript', 'javascript'];
+
+/** German developer title for a web profile: 'web' (names web/frontend/React…), 'bare' (just "Softwareentwickler(in)"), else null. */
+export function germanWebTitle(title: string): 'web' | 'bare' | null {
+  if (!DE_DEV.test(title) || DE_NOT_WEB.test(title)) return null;
+  if (DE_WEB.test(title)) return 'web';
+  if (DE_OTHER_STACK.test(title)) return null;
+  const core = title
+    .replace(/\((?:[mwfdxi]\s*[/|,]\s*)+[mwfdxi]\)|\b[mwfdx]\s*\/\s*[mwfdx](?:\s*\/\s*[mwfdx])?\b|\b(?:all genders|gn)\b|\(\s*\)/gi, '')
+    .replace(/\b(?:senior|junior|sr|jr)\b\.?/gi, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return DE_BARE_SWE.test(core) ? 'bare' : null;
+}
+
 /** 0 intern · 1 junior · 2 mid · 3 senior · 4 lead/staff · 5 principal/director. null = not stated. */
 export function titleLevel(title: string): number | null {
   const t = title.toLowerCase();
@@ -214,7 +235,9 @@ export function prefilterJob(profile: PrefilterProfile, job: PrefilterJob, now =
   const engineeringTarget = profile.targetRoles.length > 0 && profile.targetRoles.every((r) => ENGINEERING.test(r));
   if (engineeringTarget && (!ENGINEERING.test(job.title) || MANAGERISH.test(job.title))) return reject('Not an engineering role');
   const genericFit = GENERIC_SWE.test(job.title) && bodyHits >= 1;
-  if ((terms.length || skills.length) && titleHits + synHits === 0 && !genericFit && !(engineeringTarget && bodyHits >= 2)) {
+  const webProfile = [...terms, ...synonyms].some((t) => WEB_FAMILY.includes(t));
+  const germanWeb = webProfile ? germanWebTitle(job.title) : null;
+  if ((terms.length || skills.length) && titleHits + synHits === 0 && !genericFit && !germanWeb && !(engineeringTarget && bodyHits >= 2)) {
     return reject('Title does not match your roles');
   }
 
@@ -247,6 +270,8 @@ export function prefilterJob(profile: PrefilterProfile, job: PrefilterJob, now =
   // 5) Deterministic pre-score 0-100 (ranking only; AI decides the real score).
   const roleTitle = bestRoleSimilarity(profile.targetRoles, job.title);
   let titlePts = Math.round(roleTitle * 30) + Math.min(10, titleHits * 4 + synHits * 3);
+  // A German web title counts like a close role; a bare "Softwareentwickler(in)" only weakly (the body decides).
+  if (germanWeb) titlePts = Math.max(titlePts, germanWeb === 'web' ? 15 : 6);
   if (OFF_TRACK.test(job.title) && roleTitle < 0.6 && !profile.targetRoles.some((r) => OFF_TRACK.test(r))) titlePts = Math.min(titlePts, 10);
   const skillPts = Math.min(25, (skills.length ? Math.round((bodyHits / Math.min(skills.length, 6)) * 20) : 10) + Math.min(5, titleHits * 2));
   const tierPts = { city: 15, country: 11, remote: 9, relocation: 4, other: 0 }[loc.tier];

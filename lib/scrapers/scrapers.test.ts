@@ -1,5 +1,5 @@
 import { describe, expect, it, afterEach } from 'vitest';
-import { PLATFORMS, scrapersEnabledFor } from './index';
+import { PLATFORMS, scraperSpecs, scrapersEnabledFor } from './index';
 import { scrubPersonal } from './polite';
 import { devjobsSalary, devjobsTech, parseDevjobs } from './platforms';
 import { makeDedupeKey } from '@/lib/jobs/dedupe';
@@ -59,6 +59,20 @@ describe('DEVjobs.at', () => {
     expect(devjobsTech('frontend developer')).toBe('javascript');
     expect(devjobsSalary('Ab 80k €')).toEqual({ min: 80000, max: undefined });
     expect(devjobsSalary('Vollzeit')).toEqual({});
+  });
+  it('gives each DEVjobs.at page one source: frontend and javascript share the JavaScript page, in every city', () => {
+    const dev = (kws: string[], city = 'wien') => scraperSpecs(kws, city, false).filter((s) => s.sourceType === 'scrape:devjobs');
+    expect(dev(['frontend', 'javascript', 'typescript'])).toEqual([
+      { company: 'DEVjobs.at · javascript · oesterreich', sourceType: 'scrape:devjobs', sourceUrl: 'https://devjobs.at/jobs/javascript#scrape', sector: 'scrape' },
+      { company: 'DEVjobs.at · typescript · oesterreich', sourceType: 'scrape:devjobs', sourceUrl: 'https://devjobs.at/jobs/typescript#scrape', sector: 'scrape' },
+    ]);
+    expect(dev(['Frontend Developer', 'web developer'], 'linz').map((s) => s.company)).toEqual(['DEVjobs.at · javascript · oesterreich']);
+    // The label's keyword reads the same page again (ScraperSource takes it from the label).
+    for (const s of dev(['frontend', 'react', 'python'])) expect(`https://devjobs.at/jobs/${devjobsTech(s.company.split(' · ')[1])}#scrape`).toBe(s.sourceUrl);
+    // Keyword sites keep one row per keyword and city; no two rows share a page.
+    const all = scraperSpecs(['frontend', 'javascript', 'react'], 'wien', true);
+    expect(new Set(all.map((s) => s.sourceUrl)).size).toBe(all.length);
+    expect(all.filter((s) => s.sourceType === 'scrape:karriere').map((s) => s.company)).toEqual(['karriere.at · frontend · wien', 'karriere.at · javascript · wien', 'karriere.at · react · wien', 'karriere.at · frontend · oesterreich', 'karriere.at · javascript · oesterreich']);
   });
 });
 
