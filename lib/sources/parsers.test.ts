@@ -217,7 +217,7 @@ describe('country boards', () => {
     const specs = sourceSpecs([], ['frontend developer', 'react', 'typescript', 'full stack'], { city: 'Vienna', country: 'Austria', remote: true });
     const wide = specs.filter((s) => s.sourceType === 'eures' || s.sourceType === 'fourdayweek');
     expect(wide.map((s) => s.company)).toEqual(['EURES · Austria', '4dayweek · Austria']);
-    expect(wide[0].sourceUrl).toContain('#q=frontend%20developer%20react%20typescript%20full%20stack&c=at');
+    expect(wide[0].sourceUrl).toContain('#q=frontend%20developer%20react%20typescript%20fullstack%20full-stack&c=at');
     expect(sourceSpecs([], [], { country: 'Austria', remote: true }).some((s) => s.sourceType === 'eures')).toBe(false);
   });
 });

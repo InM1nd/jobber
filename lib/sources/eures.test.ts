@@ -51,7 +51,8 @@ describe('EURES', () => {
     expect(euresCountry('')).toBeNull();
   });
   it('sends one OR keyword on titles, filtered by country', () => {
-    expect(euresWords(['Frontend Developer', 'React developer', 'full-stack'])).toEqual(['frontend', 'developer', 'react', 'full-stack']);
+    expect(euresWords(['Frontend Developer', 'React developer', 'full-stack'])).toEqual(['frontend', 'developer', 'react', 'full-stack', 'fullstack']);
+    expect(euresWords(['product engineer', 'design engineer', 'full stack'])).toEqual(['fullstack', 'full-stack']);
     const body = euresBody(['frontend', 'react'], 'at', 2);
     expect(body).toMatchObject({ page: 2, locationCodes: ['at'], keywords: [{ keyword: 'frontend react', specificSearchCode: 'TITLE' }] });
   });
