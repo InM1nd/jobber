@@ -227,7 +227,9 @@ export class MoreSource implements JobSource {
       case 'jooble': {
         const key = process.env.JOOBLE_API_KEY;
         if (!key) return [];
-        return parseJooble((await axios.post(`https://jooble.org/api/${key}`, { keywords: q, location: l }, { timeout: 20000 })).data);
+        // JOOBLE_HOST overrides the country host when the key was issued on another Jooble site (e.g. jooble.org).
+        const host = process.env.JOOBLE_HOST || new URL(base).host;
+        return parseJooble((await axios.post(`https://${host}/api/${key}`, { keywords: q, location: l }, { timeout: 20000 })).data);
       }
       case 'bamboohr': {
         const slug = new URL(base).hostname.split('.')[0];

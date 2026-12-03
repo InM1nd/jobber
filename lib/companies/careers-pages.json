@@ -121,6 +121,18 @@
    ]
   },
   {
+   "name": "Aha!",
+   "city": "Remote",
+   "careersUrl": "https://www.aha.io/company/careers/current-openings",
+   "industry": "Software & AI",
+   "tags": [
+    "javascript",
+    "ruby",
+    "remote",
+    "europe"
+   ]
+  },
+  {
    "name": "AIT Austrian Institute of Technology",
    "city": "Vienna",
    "careersUrl": "https://www.ait.ac.at/karriere",
@@ -1273,6 +1285,19 @@
    ]
   },
   {
+   "name": "Etch",
+   "city": "Remote",
+   "careersUrl": "https://etch.co/jobs",
+   "industry": "Software & AI",
+   "tags": [
+    "devops",
+    "graphql",
+    "javascript",
+    "remote",
+    "europe"
+   ]
+  },
+  {
    "name": "eurofunk Kappacher",
    "city": "St. Johann im Pongau",
    "careersUrl": "https://chancen.eurofunk.com/stellenangebote.html",
@@ -2085,6 +2110,31 @@
    ]
   },
   {
+   "name": "journy.io",
+   "city": "Remote",
+   "careersUrl": "https://wellfound.com/company/journy-io/jobs",
+   "industry": "Software & AI",
+   "tags": [
+    "cloud",
+    "devops",
+    "javascript",
+    "remote",
+    "europe"
+   ]
+  },
+  {
+   "name": "Joyent",
+   "city": "Remote",
+   "careersUrl": "https://www.joyent.com/careers/",
+   "industry": "Software & AI",
+   "tags": [
+    "api",
+    "javascript",
+    "remote",
+    "europe"
+   ]
+  },
+  {
    "name": "Jumio",
    "city": "Vienna",
    "careersUrl": "https://www.jumio.com/careers/",
@@ -2576,6 +2626,19 @@
     "consulting",
     "sap",
     "austria"
+   ]
+  },
+  {
+   "name": "mtc.",
+   "city": "Remote",
+   "careersUrl": "https://www.mtc.co.uk/careers/",
+   "industry": "Software & AI",
+   "tags": [
+    "infrastructure",
+    "java",
+    "javascript",
+    "remote",
+    "europe"
    ]
   },
   {

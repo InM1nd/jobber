@@ -2,6 +2,8 @@ import axios from 'axios';
 import { JobSource, JobSourceConfig, RawJob } from './types';
 import { stripHtml } from './html';
 import { hackerNewsSourceUrl } from './hackernews';
+import { EURES_SEARCH, euresCountry, euresWords } from './eures';
+import { fourDayWeekUrl } from './fourdayweek';
 
 /**
  * Keyword job boards that need no company watchlist. All public, no key.
@@ -9,7 +11,7 @@ import { hackerNewsSourceUrl } from './hackernews';
  */
 
 export const KEYWORD_BOARDS = [
-  'remotive', 'jobicy', 'himalayas', 'arbeitnow', 'remoteok', 'weworkremotely', 'workingnomads', 'themuse', 'bundesagentur', 'adzuna', 'jooble', 'hackernews',
+  'remotive', 'jobicy', 'himalayas', 'arbeitnow', 'remoteok', 'weworkremotely', 'workingnomads', 'themuse', 'bundesagentur', 'adzuna', 'jooble', 'hackernews', 'eures', 'fourdayweek',
 ] as const;
 export type KeywordBoard = (typeof KEYWORD_BOARDS)[number];
 
@@ -17,6 +19,9 @@ export type KeywordBoard = (typeof KEYWORD_BOARDS)[number];
 export const REMOTE_BOARDS: KeywordBoard[] = ['remotive', 'jobicy', 'himalayas', 'remoteok', 'weworkremotely', 'workingnomads'];
 /** Boards with real local (city/country) search. */
 export const LOCAL_BOARDS: KeywordBoard[] = ['bundesagentur', 'adzuna', 'jooble', 'arbeitnow', 'themuse'];
+/** Boards searched once per country with all of the user's keywords (one row, not one per keyword). */
+export const COUNTRY_BOARDS: KeywordBoard[] = ['eures', 'fourdayweek'];
+export const BOARD_LABEL: Partial<Record<KeywordBoard, string>> = { eures: 'EURES', fourdayweek: '4dayweek' };
 
 const ADZUNA_CC: Record<string, string> = {
   austria: 'at', germany: 'de', 'united kingdom': 'gb', netherlands: 'nl', france: 'fr', poland: 'pl', spain: 'es', italy: 'it', switzerland: 'ch', belgium: 'be',
@@ -31,6 +36,9 @@ export function boardsFor(opts: { country?: string | null; remote: boolean }) {
   if (process.env.JOOBLE_API_KEY) list.push('jooble');
   if (!c || ['germany', 'austria', 'switzerland'].includes(c)) list.push('arbeitnow');
   if (c === 'united states' || c === 'united kingdom' || !c) list.push('themuse');
+  if (euresCountry(c) && process.env.EURES_SOURCE !== 'off') list.push('eures');
+  // Offices in the country and remote roles open to it.
+  if (c && process.env.FOURDAYWEEK_SOURCE !== 'off') list.push('fourdayweek');
   if (opts.remote) list.push(...REMOTE_BOARDS);
   // HN "Who is hiring?" has on-site roles worldwide too; the pre-filter keeps what fits the user.
   if (process.env.HN_SOURCE !== 'off') list.push('hackernews');
@@ -53,8 +61,11 @@ export function keywordSourceUrl(board: KeywordBoard, keyword: string, place: { 
       return `https://rest.arbeitsagentur.de/jobboerse/jobsuche-service/pc/v6/jobs?was=${q}${city ? `&wo=${city}&umkreis=50` : ''}&size=50&veroeffentlichtseit=30`;
     case 'adzuna':
       return `https://api.adzuna.com/v1/api/jobs/${ADZUNA_CC[(place.country || '').toLowerCase()] || 'at'}/search/1?what=${q}${city ? `&where=${city}` : ''}&results_per_page=50&max_days_old=30`;
-    case 'jooble':
-      return `https://jooble.org/api/#q=${q}&l=${city}`;
+    case 'jooble': {
+      // Jooble issues keys per country site (an Austrian key from at.jooble.org/api/about), so the host follows the country.
+      const cc = ADZUNA_CC[(place.country || '').toLowerCase()];
+      return `https://${cc ? `${cc === 'gb' ? 'uk' : cc}.` : ''}jooble.org/api/#q=${q}&l=${city}`;
+    }
     case 'remotive':
       return `https://remotive.com/api/remote-jobs?search=${q}&limit=50`;
     case 'jobicy':
@@ -63,6 +74,11 @@ export function keywordSourceUrl(board: KeywordBoard, keyword: string, place: { 
       return `https://himalayas.app/jobs/api/search?q=${q}&limit=40`;
     case 'hackernews':
       return hackerNewsSourceUrl(keyword);
+    case 'eures':
+      // `keyword` is all the user's keywords: their words go into one OR query on job titles.
+      return `${EURES_SEARCH}#q=${encodeURIComponent(euresWords([keyword]).join(' '))}&c=${euresCountry(place.country) || 'at'}`;
+    case 'fourdayweek':
+      return fourDayWeekUrl(place.country || 'Austria');
     case 'arbeitnow':
       // No server-side search: we filter the newest pages by keyword (see #q=).
       return `https://www.arbeitnow.com/api/job-board-api#q=${q}`;

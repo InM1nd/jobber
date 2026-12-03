@@ -129,6 +129,11 @@ or `POST /api/mcp` with Bearer Claude key. OPTIONS → 204 with CORS. GET/HEAD/D
 - V36. Every Claude request adds its estimated USD (list prices; cache reads 0.1x, writes 1.25x; web search $0.01) to AiUsage `usd:<feature>` (micro-dollars, UTC day),
   also when it fails after spending. Features: scoring, writing, research, discovery. `lib/ai/cost.test.ts`, `lib/ai/run.test.ts`.
 - V37. The owner watches every seed board with an Austrian presence, except excluded companies (`austrianCompanies`, `rebuildSources`). Discovery runs 1 and 2 of a day rotate Austria segments, run 3 is EU-remote. `lib/companies/seed.test.ts`, `discover.test.ts`.
+- V38. Country boards: EURES (EU/EEA + CH, keyless POST search, title words of all the user's keywords in one OR query, country filter, up to 3×50 newest) and
+  4dayweek.io (`country=` = offices there or remote open to it, tech categories, ≤2×100) make one source row per country, not per keyword (`COUNTRY_BOARDS`,
+  `sourceSpecs`). Their jobs end with a credit line (`viaLine`: "via EURES", "via 4dayweek.io"). A 4dayweek remote role lists its allowed countries
+  as "Remote (Austria, …)" so the pre-filter drops roles closed to the user's country. JOIN reads `island-page-data` (list + newest 10 job pages)
+  and fails loudly when a company page has none. `lib/sources/eures.test.ts`, `fourdayweek.test.ts`, `join.test.ts`, `parsers.test.ts`.
 
 ## §T Tasks
 
@@ -164,6 +169,7 @@ or `POST /api/mcp` with Bearer Claude key. OPTIONS → 204 with CORS. GET/HEAD/D
 | T28 | > | Search expansion: agent job answers, discovery, karriere.at home office, DEVjobs.at, careers pages | `feat/search-expansion`, `feat/coverage` |
 | T29 | > | Conversion: company brief, interview prep | `feat/conversion` |
 | T30 | > | Local scheduler (systemd user timers), per-run fetch threshold, cron locks | `feat/coverage` |
+| T32 | > | More sources: JOIN fix, EURES, 4dayweek.io, remote-company list, Jooble country host | `feat/more-sources` |
 | T31 | > | Austria coverage: re-check old matches, recruiter reposts, local runner + DEVjobs fix, WeAreDevelopers, Austrian seed boards watched, Claude spend | `feat/austria-coverage` |
 
 ## §B Bug log
@@ -180,3 +186,4 @@ or `POST /api/mcp` with Bearer Claude key. OPTIONS → 204 with CORS. GET/HEAD/D
 | B8 | 2026-12-03 | the new per-page DEVjobs.at rows (B6) saw only jobs the old, switched-off rows held, so they stored 0 and the owner's pool (`profile.sourceIds`) showed none | ingest moves such copies onto the live source (`pickAdoptions`) | V3 (`lib/jobs/ingest.test.ts`) |
 | B9 | 2026-12-03 | StepStone.at never answers Vercel (all 6 rows timed out after 45 s, 0 jobs ever); the same page loads in under 1 s from a home connection | `scrape:stepstone` joins `LOCAL_SCRAPE_TYPES`; ingest and fetch-jobs skip local types | V34 (`lib/agent/local-sources.test.ts`) |
 | B10 | 2026-12-03 | JSearch: 7 requests gave 3 jobs. Queries were narrow (target-role phrasings like "product designer + frontend" in "Vienna, Austria", past week), 2 slots used 90 of 200 requests, and unknown mirror hosts (jobs.lilylifestyle.co.uk) ranked as the employer's site, above LinkedIn | slots from the monthly limit, city/country alternation, cleaned keywords, `date_posted` per rotation, even pace, mirror rank 0 | V32 (`lib/sources/jsearch.test.ts`) |
+| B11 | 2026-12-03 | JOIN returned 0 jobs without an error: company pages no longer carry `__NEXT_DATA__` (jobs moved to `<script id="island-page-data">`), and `verify-seed.mjs` had no `join` check, so JOIN candidates never reached `seed.json` | parse `pageData.jobs` + job pages (`parseJoinPage`, `parseJoinJob`), throw when the data block is missing, `join` case in `verify-seed.mjs` | V38 (`lib/sources/join.test.ts`) |
