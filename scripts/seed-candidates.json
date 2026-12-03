@@ -2616,5 +2616,271 @@
 "geq",
 "Software & AI",
 "salzburg,saas,dotnet,austria"
+],
+[
+"Calmar",
+"join",
+"calmarvc",
+"Software & AI",
+"vc,vue,php,austria"
+],
+[
+"itestra",
+"join",
+"itestra",
+"Software & AI",
+"consulting,java,austria"
+],
+[
+"Ribbon Bio",
+"join",
+"ribbonbiolabs",
+"Software & AI",
+"biotech,python,react,austria"
+],
+[
+"Sipfront",
+"join",
+"sipfrontcom",
+"Software & AI",
+"telecom,typescript,vue,austria"
+],
+[
+"1Password",
+"ashby",
+"1password",
+"Software & AI",
+"devops,go,javascript,remote,europe"
+],
+[
+"Alan",
+"ashby",
+"alan",
+"Software & AI",
+"javascript,ml,remote,europe"
+],
+[
+"Andela",
+"ashby",
+"andela",
+"Software & AI",
+"java,javascript,python,remote,worldwide"
+],
+[
+"Casumo",
+"teamtailor",
+"thecasumolimited",
+"Software & AI",
+"devops,java,javascript,remote,europe"
+],
+[
+"CircleCI",
+"greenhouse",
+"circleci",
+"Software & AI",
+"go,python,remote,worldwide"
+],
+[
+"Collabora",
+"lever",
+"collabora",
+"Software & AI",
+"remote,worldwide"
+],
+[
+"CrateDB",
+"personio",
+"crate-io",
+"Software & AI",
+"cloud,javascript,search,remote,europe"
+],
+[
+"Customer.io",
+"greenhouse",
+"customerio",
+"Software & AI",
+"go,javascript,ruby,remote,worldwide"
+],
+[
+"Ergeon",
+"greenhouse",
+"ergeon",
+"Software & AI",
+"remote,worldwide"
+],
+[
+"Formstack",
+"ashby",
+"Intellistack",
+"Software & AI",
+"remote,worldwide"
+],
+[
+"General Assembly",
+"greenhouse",
+"generalassembly",
+"Software & AI",
+"api,cloud,javascript,remote,worldwide"
+],
+[
+"Human Made",
+"workable",
+"humanmade",
+"Software & AI",
+"javascript,php,remote,worldwide"
+],
+[
+"Instructure",
+"ashby",
+"instructure",
+"Software & AI",
+"cloud,javascript,ruby,remote,europe"
+],
+[
+"Intent",
+"recruitee",
+"intent",
+"Software & AI",
+"cloud,java,javascript,remote,europe"
+],
+[
+"Intuition Machines, Inc.",
+"workable",
+"imachines",
+"Software & AI",
+"cloud,data,devops,remote,worldwide"
+],
+[
+"JOOR",
+"ashby",
+"joor",
+"Software & AI",
+"api,cloud,devops,remote,europe"
+],
+[
+"Launch Potato",
+"greenhouse",
+"launchpotato",
+"Software & AI",
+"api,cloud,data,remote,worldwide"
+],
+[
+"Mapbox",
+"ashby",
+"Mapbox",
+"Software & AI",
+"javascript,remote,europe"
+],
+[
+"MariaDB",
+"greenhouse",
+"mariadbplc",
+"Software & AI",
+"sql,remote,worldwide"
+],
+[
+"MetaMask",
+"greenhouse",
+"consensys",
+"Software & AI",
+"javascript,mobile,remote,worldwide"
+],
+[
+"Netguru",
+"workable",
+"netguru",
+"Software & AI",
+"elixir,java,javascript,remote,worldwide"
+],
+[
+"Netlify",
+"greenhouse",
+"netlify",
+"Software & AI",
+"javascript,cloud,devops,remote,worldwide"
+],
+[
+"Oyster HR",
+"ashby",
+"oyster",
+"Software & AI",
+"javascript,cloud,remote,worldwide"
+],
+[
+"Percona",
+"ashby",
+"percona",
+"Software & AI",
+"remote,worldwide"
+],
+[
+"Prezi",
+"bamboohr",
+"prezi",
+"Software & AI",
+"devops,javascript,python,remote,europe"
+],
+[
+"Primer",
+"ashby",
+"primer.io",
+"Software & AI",
+"javascript,python,remote,worldwide"
+],
+[
+"Puppet",
+"lever",
+"perforce",
+"Software & AI",
+"devops,ruby,remote,europe"
+],
+[
+"SearchApi",
+"ashby",
+"SearchApi",
+"Software & AI",
+"ruby,search,python,remote,worldwide"
+],
+[
+"Seeq",
+"workable",
+"seeq",
+"Software & AI",
+"cloud,data,java,remote,worldwide"
+],
+[
+"Sourcegraph",
+"greenhouse",
+"sourcegraph91",
+"Software & AI",
+"go,javascript,rust,remote,worldwide"
+],
+[
+"TestGorilla",
+"ashby",
+"testgorilla",
+"Software & AI",
+"cloud,devops,javascript,remote,europe"
+],
+[
+"Time Doctor",
+"recruitee",
+"timedoctor",
+"Software & AI",
+"javascript,php,mobile,remote,worldwide"
+],
+[
+"Udacity",
+"greenhouse",
+"udacity",
+"Software & AI",
+"go,java,javascript,remote,worldwide"
+],
+[
+"WorkOS",
+"ashby",
+"workos",
+"Software & AI",
+"javascript,go,cloud,remote,europe"
 ]
 ]
