@@ -2,14 +2,14 @@ import { describe, expect, it } from 'vitest';
 import { factSources, unverifiedFacts } from './fact-guard';
 
 const sources = factSources([
-  'Frontend Developer & Designer at marswalk media, Vienna, since September 2025. Building for the web since 2021. React, TypeScript, Next.js.',
-  'Available from 1 November 2026\nSalary expectation: €45,000–50,000 gross per year\nPortfolio: https://inm1nd.vercel.app',
+  'Frontend Developer & Designer at Acme Media, Vienna, since September 2025. Building for the web since 2021. React, TypeScript, Next.js.',
+  'Available from 1 November 2026\nSalary expectation: €45,000–50,000 gross per year\nPortfolio: https://portfolio.example.com',
   'Bitpanda is hiring a Frontend Engineer in Vienna to build investing interfaces.',
 ]);
 
 describe('fact guard', () => {
   it('stays quiet about what the sources back, however it is written', () => {
-    const text = 'At marswalk media I build with React and TypeScript. I can start on 1 November 2026, in Vienna. Salary: 45k–50k. Portfolio: https://inm1nd.vercel.app.';
+    const text = 'At Acme Media I build with React and TypeScript. I can start on 1 November 2026, in Vienna. Salary: 45k–50k. Portfolio: https://portfolio.example.com.';
     expect(unverifiedFacts(text, sources)).toEqual([]);
   });
 
@@ -19,8 +19,8 @@ describe('fact guard', () => {
   });
 
   it('ignores sentence-start capitals, months, sign-offs and placeholders', () => {
-    const text = 'Thanks for reading. Your product is great.\n\nBest,\nOleksandr [fill in: notice period of 3 months]';
-    expect(unverifiedFacts(text, factSources(['Oleksandr']))).toEqual([]);
+    const text = 'Thanks for reading. Your product is great.\n\nBest,\nAlex [fill in: notice period of 3 months]';
+    expect(unverifiedFacts(text, factSources(['Alex']))).toEqual([]);
   });
 
   it('does not let short acronyms pass as substrings', () => {

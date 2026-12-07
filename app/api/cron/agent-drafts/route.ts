@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { cronAuthorized } from '@/lib/auth/secret-compare';
 import { runAgentDrafts } from '@/lib/agent/drafts';
 import { getOwner } from '@/lib/agent/api';
 import { prepareDueInterviews } from '@/lib/tracker/interview-prep';
@@ -9,7 +10,7 @@ export const maxDuration = 300;
 
 /** Daily, after scoring: cover-letter drafts for the best new matches (never sent), then interview prep packs still missing. */
 export async function GET(req: NextRequest) {
-  if (req.headers.get('authorization') !== `Bearer ${process.env.CRON_SECRET}`) {
+  if (!cronAuthorized(req)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
   try {

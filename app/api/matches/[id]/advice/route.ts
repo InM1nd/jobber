@@ -37,7 +37,8 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
   const job = { title: match.job.title, company: match.job.company, description: match.job.description };
 
   try {
-    if (switched && !isDemoMode()) await getPrisma().jobMatch.update({ where: { id }, data: { cvId, cvAdvice: Prisma.DbNull, tailoredCv: null } });
+    // Only a CV of this user (found above) may be stored on the match.
+    if (switched && cv) await getPrisma().jobMatch.update({ where: { id }, data: { cvId, cvAdvice: Prisma.DbNull, tailoredCv: null } });
     if (kind === 'advice') {
       const cvs = isDemoMode() ? [] : await getPrisma().cv.findMany({ where: { userId: user.id }, select: { text: true } });
       const evidence = { skills: profile.skills, cvTexts: [profile.cvText || '', ...cvs.map((c) => c.text)] };

@@ -24,8 +24,8 @@ export function EmailLinkForm({
   submitLabel = 'Email me a link',
   initialState,
 }: {
-  /** Absolute URL or a path on this origin. */
-  redirectTo: string;
+  /** Absolute URL or a path on this origin, or a function that builds it for the typed email. */
+  redirectTo: string | ((email: string) => Promise<string>);
   submitLabel?: string;
   /** Only for previews/screenshots. */
   initialState?: State;
@@ -52,7 +52,8 @@ export function EmailLinkForm({
     setState({ kind: 'sending' });
     try {
       const supabase = createClient();
-      const url = new URL(redirectTo, window.location.origin).toString();
+      const path = typeof redirectTo === 'string' ? redirectTo : await redirectTo(target);
+      const url = new URL(path, window.location.origin).toString();
       const { error } = await supabase.auth.signInWithOtp({ email: target, options: { emailRedirectTo: url } });
       if (error) {
         const wait = /rate|seconds|security purposes/i.test(error.message);
@@ -64,8 +65,8 @@ export function EmailLinkForm({
       setNow(Date.now());
       setToast(true);
       haptic('success');
-    } catch {
-      setState({ kind: 'error', message: 'Email sign-in is not configured here.' });
+    } catch (e) {
+      setState({ kind: 'error', message: typeof redirectTo === 'function' && e instanceof Error && e.message ? e.message : 'Email sign-in is not configured here.' });
       haptic('error');
     }
   }

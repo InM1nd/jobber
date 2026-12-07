@@ -90,10 +90,8 @@ export async function ensureBoardSources(keywords: string[], place: { city?: str
 export async function startSearchRun(userId: string) {
   const prisma = getPrisma();
   const profile = await prisma.profile.findUnique({ where: { userId } });
-  const watched = profile?.watchedCompanies.length
-    ? await prisma.jobSource.findMany({ where: { company: { in: profile.watchedCompanies }, isActive: true }, select: { id: true } })
-    : [];
-  const sourceIds = [...new Set([...(profile?.sourceIds || []), ...watched.map((s) => s.id)])].slice(0, MAX_RUN_SOURCES);
+  // Own source ids only (see poolWhere): no lookup by company name.
+  const sourceIds = [...new Set(profile?.sourceIds || [])].slice(0, MAX_RUN_SOURCES);
   return prisma.searchRun.create({ data: { userId, sourceIds, status: sourceIds.length ? 'fetching' : 'done' } });
 }
 

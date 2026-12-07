@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { cronAuthorized } from '@/lib/auth/secret-compare';
 import { getPrisma } from '@/lib/db/prisma';
 import { scoreUserBatch } from '@/lib/search/score';
 import { verifyTop } from '@/lib/search/rescore';
@@ -16,7 +17,7 @@ export const maxDuration = 60;
  * The first run of the day then sends the daily digest, so it announces scored jobs.
  */
 export async function GET(req: NextRequest) {
-  if (req.headers.get('authorization') !== `Bearer ${process.env.CRON_SECRET}`) {
+  if (!cronAuthorized(req)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
   const started = Date.now();

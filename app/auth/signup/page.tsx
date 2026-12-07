@@ -11,7 +11,12 @@ import Link from 'next/link';
 export default function SignUpPage() {
   const [email, setEmail] = useState('');
   const [inviteCode, setInviteCode] = useState('');
-  useEffect(() => { const c = new URLSearchParams(window.location.search).get('invite'); if (c) setInviteCode(c); }, []);
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    const c = q.get('invite');
+    if (c) setInviteCode(c);
+    if (q.get('error') === 'invite') setError('That invite is used up, expired or not valid. Ask for a new invite link.');
+  }, []);
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
@@ -39,7 +44,8 @@ export default function SignUpPage() {
       const { error } = await supabase.auth.signInWithOtp({
         email,
         options: {
-          emailRedirectTo: `${window.location.origin}/auth/callback`,
+          // The code rides in the link too: the email may open in another browser than this one (no invite cookie there).
+          emailRedirectTo: `${window.location.origin}/auth/callback?invite=${encodeURIComponent(inviteCode.trim())}`,
         },
       });
       setLoading(false);

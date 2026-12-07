@@ -5,7 +5,7 @@ const K = process.env.SUPABASE_SERVICE_ROLE_KEY!;
 const h = { apikey: K, Authorization: `Bearer ${K}`, 'Content-Type': 'application/json' };
 const get = async (p: string) => (await fetch(S + p, { headers: h })).json();
 console.log('sanity', sameCompany('Bitpanda GmbH', 'bitpanda'), sameRole('Frontend Developer (m/w/d)', 'Frontend Engineer'), !sameRole('Frontend Engineer', 'Backend Engineer'), !sameCompany('Linear', 'Linearity GmbH'));
-const uid = (await get('/User?telegramId=eq.000000000&select=id'))[0].id;
+const uid = (await get(`/User?telegramId=eq.${process.env.OWNER_TELEGRAM_ID}&select=id`))[0].id;
 const apps = await get(`/Application?userId=eq.${uid}&select=id,company,role,url,jobId,status`);
 const ms = await get(`/JobMatch?userId=eq.${uid}&select=id,filtered,score,job:Job(id,url,title,company,source:JobSource(company))&limit=5000`);
 const jobs = ms.map((m: any) => ({ id: m.job.id, url: m.job.url, title: m.job.title, company: m.job.company || m.job.source.company, filtered: m.filtered, score: m.score }));

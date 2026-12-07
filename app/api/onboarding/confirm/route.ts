@@ -1,3 +1,4 @@
+import { SEED_ATS, validSlug } from '@/lib/companies/seed';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { requireUser, saveProfile } from '@/lib/data/service';
@@ -11,11 +12,11 @@ export const maxDuration = 60;
 
 const Company = z.object({
   name: z.string().min(1).max(80),
-  ats: z.string().min(2).max(20),
+  ats: z.enum(SEED_ATS),
   slug: z.string().min(1).max(120),
   cities: z.array(z.string()).optional(),
   countries: z.array(z.string()).optional(),
-});
+}).refine((c) => validSlug(c.ats, c.slug), 'invalid slug');
 
 /** Saves the final form + ticked companies, builds sources, starts the first run. */
 export async function POST(request: Request) {

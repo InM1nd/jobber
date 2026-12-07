@@ -38,15 +38,13 @@ async function setSharedBackoff(ms: number, reason: string) {
   });
 }
 
-/** Jobs this user's search covers: their own sources + watched companies. */
-export function poolWhere(profile: Pick<Profile, 'sourceIds' | 'watchedCompanies'>) {
-  return {
-    isActive: true,
-    OR: [
-      ...(profile.sourceIds.length ? [{ sourceId: { in: profile.sourceIds } }] : []),
-      ...(profile.watchedCompanies.length ? [{ source: { company: { in: profile.watchedCompanies } } }] : []),
-    ],
-  };
+/**
+ * Jobs this user's search covers: only their own source ids (rebuildSources puts watched companies there).
+ * Never match sources by company name: any user can name a source, so a name match would pull in other users'
+ * manual and agent sources ("Added by you", "Found by Claude") or an attacker's board named like a real company.
+ */
+export function poolWhere(profile: Pick<Profile, 'sourceIds'>) {
+  return { isActive: true, sourceId: { in: profile.sourceIds } };
 }
 
 export function profileForFilter(p: Profile): PrefilterProfile {
@@ -283,7 +281,7 @@ export async function scoreUserBatch(
   const profile = await prisma.profile.findUnique({ where: { userId } });
   if (!profile) return empty;
   const where = poolWhere(profile);
-  if (!where.OR.length) return empty;
+  if (!profile.sourceIds.length) return empty;
 
   const [unseen, queued, stale] = await Promise.all([
     prisma.job.findMany({ where: { ...where, matches: { none: { userId } } }, include: { source: true }, orderBy: { createdAt: 'desc' }, take: 800 }),

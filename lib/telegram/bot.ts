@@ -1,3 +1,4 @@
+import { secretMatches } from '@/lib/auth/secret-compare';
 import { dropTracked, linkApplications, notTracked } from '@/lib/tracker/link';
 import { Bot, webhookCallback } from 'grammy';
 import { getPrisma } from '@/lib/db/prisma';
@@ -294,9 +295,13 @@ export function replyMessage(o: ReplyOutcome): string {
 }
 
 export function handleTelegramWebhook(req: Request) {
-  const bot = getBot();
   // Reading a forwarded reply takes one AI call (up to ~25 s): don't let grammY time out at its 10 s default.
-  return webhookCallback(bot, 'std/http', { timeoutMilliseconds: 50_000 })(req);
+  // Telegram sends X-Telegram-Bot-Api-Secret-Token (set via setWebhook secret_token); without it anyone could post fake updates.
+  // Checked here, before grammY touches the bot (it would call getMe first).
+  const secretToken = process.env.TELEGRAM_WEBHOOK_SECRET;
+  if (!secretToken || secretToken.length < 16) return Promise.resolve(new Response('Webhook secret not configured', { status: 503 }));
+  if (!secretMatches(req.headers.get('x-telegram-bot-api-secret-token'), secretToken)) return Promise.resolve(new Response('Unauthorized', { status: 401 }));
+  return webhookCallback(getBot(), 'std/http', { timeoutMilliseconds: 50_000, secretToken })(req);
 }
 
 export async function sendTelegramMessage(telegramId: string, message: string) {
