@@ -21,7 +21,7 @@ describe('interview to calendar', () => {
   it('writes a valid .ics with an alarm and escaped text', () => {
     const ics = icsFor({ title: 'Interview: FE, Vienna; hybrid', start }, 'app1', new Date('2026-10-28T10:00:00Z'));
     expect(ics).toContain('DTSTART:20261104T130000Z');
-    expect(ics).toContain('SUMMARY:Interview: FE\\, Vienna\; hybrid');
+    expect(ics).toContain('SUMMARY:Interview: FE\\, Vienna\\; hybrid');
     expect(ics).toContain('TRIGGER:-PT30M');
     expect(ics.split('\r\n')[0]).toBe('BEGIN:VCALENDAR');
   });
