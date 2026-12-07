@@ -6,10 +6,10 @@ import { aiErrorResponse } from '@/lib/ai/errors';
 import { getPrisma } from '@/lib/db/prisma';
 import { markForRescore } from '@/lib/search/rescore';
 import { isDemoMode } from '@/lib/demo/mode';
+import { MAX_CVS } from '@/lib/profile/write';
 
 export const instant = false;
 export const maxDuration = 60;
-const MAX_CVS = 6;
 
 async function pdfText(file: File) {
   return pdfToText(await file.arrayBuffer());
