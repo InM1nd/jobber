@@ -213,12 +213,12 @@ export function jsearchParams(url: string, now = new Date()): URLSearchParams {
 /** Stored encrypted as "host:key" in ApiKey (provider "jsearch"). */
 export async function saveJSearchKey(userId: string, host: JSearchHost, key: string) {
   const prisma = getPrisma();
-  await prisma.apiKey.updateMany({ where: { userId, provider: 'jsearch' }, data: { isActive: false } });
+  await prisma.apiKey.updateMany({ where: { userId, provider: 'jsearch' }, data: { isActive: false, encryptedKey: '', iv: '', authTag: '' } });
   await prisma.apiKey.create({ data: { userId, provider: 'jsearch', ...encryptApiKey(`${host}:${key}`), isActive: true } });
 }
 
 export async function deleteJSearchKey(userId: string) {
-  await getPrisma().apiKey.updateMany({ where: { userId, provider: 'jsearch' }, data: { isActive: false } });
+  await getPrisma().apiKey.updateMany({ where: { userId, provider: 'jsearch' }, data: { isActive: false, encryptedKey: '', iv: '', authTag: '' } });
 }
 
 /** The user's key, or the owner's env key; null when JSearch isn't set up for them. */

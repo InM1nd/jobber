@@ -53,6 +53,9 @@ or `POST /api/mcp` with Bearer Claude key. OPTIONS → 204 with CORS. GET/HEAD/D
 - Cookie-authenticated writes from another origin get 403 (`proxy.ts`, `lib/auth/csrf.ts`).
 - A user's job pool is their own `sourceIds` only, never sources matched by company name (`poolWhere`). ATS slugs are validated before they reach a URL (`validSlug`).
 - PostgREST is closed: RLS on, no policies (`008_lock_postgrest.sql`). The app uses Prisma only.
+- Sessions carry `User.sessionVersion`; "Sign out everywhere" (`/api/auth/logout`) and unlinking bump it. Signed tokens use an HKDF key separate from the AES key.
+- Bot sign-in uses number matching (the tab shows a code, the bot asks for it, a wrong tap cancels); the bot's one-time link asks before it signs in, and the email-link callback never sets a session.
+- `safeFetchText` checks addresses again at connect time (DNS rebinding). Deleted API keys lose their ciphertext.
 
  Each needs `Authorization: Bearer $CRON_SECRET`.
 - 08:00 and 14:00 `/api/cron/fetch-jobs`: fetches sources not fetched in 20 h, 6 at a time, within a 50 s budget.

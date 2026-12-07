@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { requireUser, unlinkAccount } from '@/lib/data/service';
+import { revokeSessions, setSessionCookie } from '@/lib/auth/session';
 
 export const instant = false;
 
@@ -15,7 +16,10 @@ export async function POST(request: Request) {
   if (body.kind === 'email' && process.env.NEXT_PUBLIC_SUPABASE_URL) {
     const { createClient } = await import('@/lib/db/supabase-server');
     const supabase = await createClient();
-    await supabase.auth.signOut().catch(() => undefined);
+    await supabase.auth.signOut({ scope: 'global' }).catch(() => undefined);
   }
+  // Whoever was signed in through the unlinked account elsewhere is signed out; this browser stays in.
+  await revokeSessions(user.id);
+  await setSessionCookie(user.id);
   return NextResponse.json({ ok: true });
 }

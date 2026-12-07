@@ -30,12 +30,12 @@ export async function geminiKeyInfo(userId: string) {
 
 export async function saveGeminiKey(userId: string, key: string) {
   const prisma = getPrisma();
-  await prisma.apiKey.updateMany({ where: { userId, provider: 'gemini' }, data: { isActive: false } });
+  await prisma.apiKey.updateMany({ where: { userId, provider: 'gemini' }, data: { isActive: false, encryptedKey: '', iv: '', authTag: '' } });
   await prisma.apiKey.create({ data: { userId, provider: 'gemini', ...encryptApiKey(key), isActive: true } });
 }
 
 export async function deleteGeminiKey(userId: string) {
-  await getPrisma().apiKey.updateMany({ where: { userId, provider: 'gemini' }, data: { isActive: false } });
+  await getPrisma().apiKey.updateMany({ where: { userId, provider: 'gemini' }, data: { isActive: false, encryptedKey: '', iv: '', authTag: '' } });
 }
 
 /** Optional per-user Anthropic (Claude) key, same storage as the Gemini key (ApiKey provider "anthropic"). */
@@ -58,12 +58,12 @@ export async function anthropicKeyInfo(userId: string) {
 
 export async function saveAnthropicKey(userId: string, key: string) {
   const prisma = getPrisma();
-  await prisma.apiKey.updateMany({ where: { userId, provider: 'anthropic' }, data: { isActive: false } });
+  await prisma.apiKey.updateMany({ where: { userId, provider: 'anthropic' }, data: { isActive: false, encryptedKey: '', iv: '', authTag: '' } });
   await prisma.apiKey.create({ data: { userId, provider: 'anthropic', ...encryptApiKey(key), isActive: true } });
 }
 
 export async function deleteAnthropicKey(userId: string) {
-  await getPrisma().apiKey.updateMany({ where: { userId, provider: 'anthropic' }, data: { isActive: false } });
+  await getPrisma().apiKey.updateMany({ where: { userId, provider: 'anthropic' }, data: { isActive: false, encryptedKey: '', iv: '', authTag: '' } });
 }
 
 /** Checks a key without spending generation quota (models.list is free). */
