@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { cronAuthorized } from '@/lib/auth/secret-compare';
 import { getOwner } from '@/lib/agent/api';
 import { claudeFor } from '@/lib/ai/claude';
 import { scoreUserBatch } from '@/lib/search/score';
@@ -18,7 +19,7 @@ const DEADLINE_MS = 280_000;
 const MAX_JOBS = Number(process.env.OWNER_SCORE_MAX_JOBS || 300);
 
 export async function GET(req: NextRequest) {
-  if (req.headers.get('authorization') !== `Bearer ${process.env.CRON_SECRET}`) {
+  if (!cronAuthorized(req)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
   const started = Date.now();
