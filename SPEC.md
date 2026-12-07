@@ -39,6 +39,9 @@ Errors: no key configured → 503, bad key → 401, no `OWNER_TELEGRAM_ID` user 
 or `POST /api/mcp` with Bearer Claude key. OPTIONS → 204 with CORS. GET/HEAD/DELETE → 405. Bad auth → 404. `AGENT_API_KEY` is not accepted.
 - Read tools: `list_applications`, `get_application`, `get_profile`, `list_matches`, `get_match`.
 - Write tools, only with the write flag: `upsert_application`, `update_status`, and `save_cover_letter` (returns fact-guard flags).
+  `upsert_cv` (add, or replace by id; labels unique per user ignoring case; up to 6), `delete_cv` (never the last CV) and
+  `update_profile` (strict partial patch; arrays replace) in `lib/profile/write.ts`. They keep `profile.cvText` equal to the oldest CV
+  and run the same re-score / source rebuild as the app's own forms.
 - Stdio server `mcp/src/index.ts` (`JOBBER_API_URL`, `JOBBER_API_KEY`) has `list_applications`, `get_application`, `upsert_application`
   and `update_status`, which call the agent API.
 
