@@ -1,11 +1,17 @@
 import crypto from 'crypto';
 
-function secret(): string {
+/**
+ * The HMAC key for signed tokens. Derived from ENCRYPTION_KEY with HKDF under its own label, so the signing key is never
+ * the AES key that encrypts users' API keys (lib/crypto/encryption.ts uses ENCRYPTION_KEY directly).
+ */
+let cached: { raw: string; key: Buffer } | null = null;
+function secret(): Buffer {
   const value = process.env.ENCRYPTION_KEY || '';
   if (!/^[0-9a-fA-F]{64}$/.test(value)) {
     throw new Error('ENCRYPTION_KEY must be a 64-character hex string');
   }
-  return value;
+  if (cached?.raw !== value) cached = { raw: value, key: Buffer.from(crypto.hkdfSync('sha256', Buffer.from(value, 'hex'), Buffer.alloc(0), 'jobber:signed-tokens:v1', 32)) };
+  return cached.key;
 }
 
 export function seal(payload: object): string {

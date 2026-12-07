@@ -1,6 +1,7 @@
 import crypto from 'crypto';
 
-export const INIT_DATA_MAX_AGE_SECONDS = 60 * 60 * 24;
+// Telegram issues fresh initData every time the Mini App opens; a leaked copy should not work for a day.
+export const INIT_DATA_MAX_AGE_SECONDS = 60 * 60;
 
 export interface TelegramWebAppUser {
   id: number;

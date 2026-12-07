@@ -16,16 +16,22 @@ import { dropTracked, notTracked } from '@/lib/tracker/link';
 const same = (a: string, b: string) => timingSafeEqual(createHash('sha256').update(a).digest(), createHash('sha256').update(b).digest());
 const valid = (k?: string) => Boolean(k && k.length >= 24);
 
-/** Auth for the remote MCP endpoint: secret URL token (MCP_URL_TOKEN) or Bearer AGENT_API_KEY_CLAUDE. */
-export function mcpAuthorized(request: Request, urlToken?: string) {
+/** Which credential let an MCP request in (logged, never the value), or null. */
+export function mcpAuthKind(request: Request, urlToken?: string): 'url-token' | 'claude-key-in-url' | 'bearer' | null {
   const tok = process.env.MCP_URL_TOKEN;
   const claude = process.env.AGENT_API_KEY_CLAUDE;
-  if (urlToken && valid(tok) && same(urlToken, tok!)) return true;
-  // The Claude API key also works as the URL token (one secret to manage).
-  if (urlToken && valid(claude) && same(urlToken, claude!)) return true;
+  if (urlToken && valid(tok) && same(urlToken, tok!)) return 'url-token';
+  // ponytail: legacy, the Claude API key also works as the URL token. URLs land in request logs, and this key also opens
+  // the REST agent API; drop this branch once the logs show only 'url-token' (the connector then uses MCP_URL_TOKEN).
+  if (urlToken && valid(claude) && same(urlToken, claude!)) return 'claude-key-in-url';
   const h = request.headers.get('authorization') || '';
   const bearer = h.startsWith('Bearer ') ? h.slice(7).trim() : '';
-  return Boolean(bearer && valid(claude) && same(bearer, claude!));
+  return bearer && valid(claude) && same(bearer, claude!) ? 'bearer' : null;
+}
+
+/** Auth for the remote MCP endpoint: secret URL token (MCP_URL_TOKEN) or Bearer AGENT_API_KEY_CLAUDE. */
+export function mcpAuthorized(request: Request, urlToken?: string) {
+  return mcpAuthKind(request, urlToken) !== null;
 }
 
 const STATUS = 'To apply | Check listing | Applied | On hold | Rejected | Skip | Interview | Offer';
@@ -209,12 +215,13 @@ const withCors = (res: Response) => {
 export async function handleMcp(request: Request, urlToken?: string) {
   const path = new URL(request.url).pathname;
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
-  if (!mcpAuthorized(request, urlToken)) {
+  const kind = mcpAuthKind(request, urlToken);
+  if (!kind) {
     // Diagnostics only: never log the token itself.
     console.warn('[mcp] unauthorized', request.method, path.replace(/[^/]{12,}$/, (t) => `<${t.length} chars, sha ${createHash('sha256').update(t).digest('hex').slice(0, 6)}>`), 'ua=', request.headers.get('user-agent'));
     return withCors(Response.json({ error: 'Not found' }, { status: 404 }));
   }
-  console.info('[mcp]', request.method, 'ok', 'ua=', request.headers.get('user-agent'));
+  console.info('[mcp]', request.method, 'ok via', kind, 'ua=', request.headers.get('user-agent'));
   if (request.method === 'GET' || request.method === 'HEAD' || request.method === 'DELETE') {
     // Streamable HTTP: a server without a standalone SSE stream answers GET with 405.
     return new Response(request.method === 'HEAD' ? null : JSON.stringify({ jsonrpc: '2.0', error: { code: -32000, message: 'Method not allowed: this stateless MCP server only accepts POST.' }, id: null }), {

@@ -17,6 +17,8 @@ model User {
   telegramId        String?   @unique
   telegramUsername  String?
   invitedBy         String?
+  /// Bumped by "sign out everywhere" and unlinking: session cookies carry it and stop working when it changes.
+  sessionVersion    Int       @default(0)
   createdAt         DateTime  @default(now())
   updatedAt         DateTime  @updatedAt
   

@@ -1,4 +1,6 @@
 import { lookup } from 'node:dns/promises';
+import dns from 'node:dns';
+import { Agent, fetch as undiciFetch } from 'undici';
 import { isIP } from 'node:net';
 
 /**
@@ -58,6 +60,24 @@ async function defaultResolve(host: string) {
   return (await lookup(host, { all: true, verbatim: true })).map((a) => a.address);
 }
 
+/**
+ * Checks addresses again at connect time, on the IP the socket actually uses: assertPublicUrl resolves first, but a
+ * hostile DNS server could answer a public IP to that check and 127.0.0.1 to the real connection (DNS rebinding).
+ */
+const pinnedAgent = new Agent({
+  connect: {
+    lookup(hostname, options, callback) {
+      dns.lookup(hostname, { all: true, verbatim: true }, (err, addresses) => {
+        if (err) return callback(err, '', 0);
+        if (!addresses.length || addresses.some((a) => isPrivateIp(a.address))) return callback(new UnsafeUrlError('This link cannot be opened.'), '', 0);
+        if ((options as { all?: boolean }).all) return (callback as unknown as (e: null, a: dns.LookupAddress[]) => void)(null, addresses);
+        callback(null, addresses[0].address, addresses[0].family);
+      });
+    },
+  },
+});
+const pinnedFetch = ((input: URL, init: RequestInit) => undiciFetch(input, { ...(init as object), dispatcher: pinnedAgent })) as unknown as typeof fetch;
+
 export interface SafeFetchOptions {
   headers?: Record<string, string>;
   timeoutMs?: number;
@@ -69,7 +89,7 @@ export interface SafeFetchOptions {
 
 /** GET with every hop checked. Returns the final URL, status and the body as text (cut at maxBytes). */
 export async function safeFetchText(input: URL | string, opts: SafeFetchOptions = {}): Promise<{ url: string; status: number; ok: boolean; text: string }> {
-  const { headers, timeoutMs = 15_000, maxBytes = 3_000_000, maxRedirects = 4, resolve, fetchImpl = fetch } = opts;
+  const { headers, timeoutMs = 15_000, maxBytes = 3_000_000, maxRedirects = 4, resolve, fetchImpl = pinnedFetch } = opts;
   const signal = AbortSignal.timeout(timeoutMs);
   let url = new URL(String(input));
   for (let hop = 0; ; hop++) {
