@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Compass, Copy, Gauge, Mail, PenLine, Search, Send, Ticket, Wallet } from 'lucide-react';
+import { Compass, Copy, Gauge, LogOut, Mail, MonitorX, PenLine, Search, Send, Ticket, Wallet } from 'lucide-react';
 import { EmailLinkForm } from '@/components/email-link-form';
 import { InstallApp } from '@/components/pwa';
 import { ThemeSegmented } from '@/components/theme-toggle';
@@ -105,6 +105,17 @@ export function SettingsPanel({
     }
     setMessage(kind === 'email' ? 'Email unlinked.' : 'Telegram unlinked.');
     router.refresh();
+  }
+
+  async function signOut(everywhere: boolean) {
+    reset();
+    if (everywhere && !window.confirm('Sign out on every device and browser? The Telegram app signs you back in when you open it.')) return;
+    const response = await fetch('/api/auth/logout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ everywhere }) });
+    if (!response.ok) {
+      setError('Could not sign out');
+      return;
+    }
+    window.location.href = insideTelegram() ? '/' : '/auth/signin';
   }
 
   async function makeInvite() {
@@ -215,6 +226,11 @@ export function SettingsPanel({
             />
           </div>
         )}
+      </Group>
+
+      <Group footer="Lost a device or used a shared computer? “Sign out everywhere” ends every session at once.">
+        <Row icon={LogOut} label="Sign out" trailing={<Button size="sm" variant="ghost" onClick={() => signOut(false)}>Sign out</Button>} />
+        <Row icon={MonitorX} label="Sign out everywhere" trailing={<Button size="sm" variant="ghost" onClick={() => signOut(true)}>Sign out all</Button>} />
       </Group>
 
       </SettingsSection>

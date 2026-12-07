@@ -189,7 +189,7 @@ npm install
 
 In the Supabase **SQL Editor**, paste `supabase/setup.sql` once (full schema + RLS; safe to run again). On an existing database, run the migrations you don't have yet, in order — each is idempotent:
 
-`002_shared_ai_onboarding` → `003_guided_form_multi_cv` → `004_speedup_prescore` → `005_agent_api` → `006_profile_facts` → `007_interview_quiet` → `008_lock_postgrest`
+`002_shared_ai_onboarding` → `003_guided_form_multi_cv` → `004_speedup_prescore` → `005_agent_api` → `006_profile_facts` → `007_interview_quiet` → `008_lock_postgrest` → `009_session_version`
 
 The app never pushes the schema itself. **Run new migrations before deploying code that needs them** — Prisma selects every column, so a missing one breaks pages.
 

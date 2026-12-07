@@ -8,7 +8,7 @@ import { latestInterview } from '@/lib/replies/calendar';
 import { dropTracked, linkApplications, notTracked } from '@/lib/tracker/link';
 import { demoStore, type AppFit, type DemoApplication, type DemoProfile } from '@/lib/demo/store';
 import { getPrisma } from '@/lib/db/prisma';
-import { readSessionUserId } from '@/lib/auth/session';
+import { readSession } from '@/lib/auth/session';
 import type { CvAdvice } from '@/lib/ai/cv-advice';
 
 export interface SessionUser {
@@ -34,11 +34,12 @@ export const requireUser = cache(loadUser);
 async function loadUser(): Promise<SessionUser | null> {
   if (isDemoMode()) return demoStore.user();
 
-  const sessionUserId = await readSessionUserId();
-  if (sessionUserId) {
+  const session = await readSession();
+  if (session) {
     const prisma = getPrisma();
-    const sessionUser = await prisma.user.findUnique({ where: { id: sessionUserId } });
-    if (sessionUser) return sessionUser;
+    const sessionUser = await prisma.user.findUnique({ where: { id: session.uid } });
+    // A revoked session (sign out everywhere, unlinking) carries an old version.
+    if (sessionUser && sessionUser.sessionVersion === session.sv) return sessionUser;
   }
 
   if (!process.env.NEXT_PUBLIC_SUPABASE_URL) return null;

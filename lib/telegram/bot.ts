@@ -5,7 +5,7 @@ import { getPrisma } from '@/lib/db/prisma';
 import { miniAppUrl } from '@/lib/telegram/mini-app';
 import { readLinkCode } from '@/lib/auth/link-code';
 import { linkTelegramToUser, signInWithTelegram, updateApplication } from '@/lib/data/service';
-import { confirmLogin, loginInvite } from '@/lib/auth/bot-login';
+import { confirmLogin, loginChoices, loginInvite } from '@/lib/auth/bot-login';
 import { loginStore } from '@/lib/auth/bot-login-store';
 import { handleReply, type ReplyOutcome } from '@/lib/replies/handle';
 import { KIND_LABEL, STATUS_LABEL } from '@/lib/replies/classify';
@@ -46,9 +46,10 @@ function setupBotCommands(bot: Bot) {
         await ctx.reply('This sign-in request has expired. Go back to the Jobber website and tap “Sign in with Telegram” again.');
         return;
       }
+      // Number matching: only the person looking at the web tab knows which number to tap.
       await ctx.reply(
-        'Sign in to Jobber on the web as this Telegram account?\n\nOnly tap “Yes” if you just pressed “Sign in with Telegram” on jobber-check.vercel.app yourself.',
-        { reply_markup: { inline_keyboard: [[{ text: 'Yes, sign me in', callback_data: `L:${token}` }]] } },
+        'Sign in to Jobber on the web as this Telegram account?\n\nTap the number your Jobber tab shows. If you didn’t just press “Sign in with Telegram” yourself, or no number is shown to you, don’t tap anything: someone may be trying to get into your account.',
+        { reply_markup: { inline_keyboard: [loginChoices(req.code || '').map((n) => ({ text: n, callback_data: `L:${token}:${n}` }))] } },
       );
       return;
     }
@@ -87,8 +88,9 @@ function setupBotCommands(bot: Bot) {
     });
   });
 
-  bot.callbackQuery(/^L:(.+)$/, async (ctx) => {
+  bot.callbackQuery(/^L:([A-Za-z0-9_-]+):(\d{2})$/, async (ctx) => {
     const token = ctx.match[1];
+    const pick = ctx.match[2];
     const store = loginStore();
     const req = await loginInvite(store, token);
     if (!req.ok || !ctx.from) {
@@ -101,7 +103,12 @@ function setupBotCommands(bot: Bot) {
       await ctx.editMessageText('You don’t have a Jobber account yet. Jobber is invite-only for now — ask the person who told you about it for an invite link, open it, then sign in again.');
       return;
     }
-    const link = await confirmLogin(store, token, result.user.id);
+    const link = await confirmLogin(store, token, result.user.id, pick);
+    if (link && 'mismatch' in link) {
+      await ctx.answerCallbackQuery();
+      await ctx.editMessageText('That number didn’t match the Jobber tab, so this sign-in was cancelled. If you were signing in yourself, start again on the website.');
+      return;
+    }
     if (!link) {
       await ctx.answerCallbackQuery({ text: 'This request was already used or expired.', show_alert: true });
       return;

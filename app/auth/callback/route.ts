@@ -51,10 +51,10 @@ export async function GET(request: Request) {
       if (sessionUserId && data.user.email) {
         const linked = await linkEmailToUser(sessionUserId, data.user.email, data.user.id);
         const target = new URL('/dashboard/settings', requestUrl.origin);
-        if (linked.ok) {
-          target.searchParams.set('connected', 'Email');
-          await setSessionCookie(sessionUserId);
-        } else target.searchParams.set('error', linked.error);
+        // No session cookie here: a link someone else started would otherwise sign this browser into their account.
+        // The browser that asked (usually the Telegram app) is still signed in; this one can sign in with the email now.
+        if (linked.ok) target.searchParams.set('connected', 'Email');
+        else target.searchParams.set('error', linked.error);
         return NextResponse.redirect(target);
       }
 

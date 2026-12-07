@@ -140,7 +140,12 @@ async function store(source: DbSource, maxJobs: number, fetch: () => Promise<Raw
     const known: KnownRow[] = fresh.length
       ? (
           await prisma.job.findMany({
-            where: { OR: [{ dedupeKey: { in: fresh.map((r) => r.data.dedupeKey) } }, ...(urlKeys.length ? [{ urlKey: { in: urlKeys } }] : [])] },
+            where: {
+              OR: [{ dedupeKey: { in: fresh.map((r) => r.data.dedupeKey) } }, ...(urlKeys.length ? [{ urlKey: { in: urlKeys } }] : [])],
+              // A job one user added by hand (or an agent found) lives in a private source: it must not hide the board copy
+              // from everyone else's pool.
+              source: { OR: [{ sector: null }, { sector: { notIn: ['manual', 'agent'] } }] },
+            },
             select: { id: true, sourceId: true, dedupeKey: true, urlKey: true, source: { select: { isActive: true } } },
           })
         ).map(({ source: s, ...j }) => ({ ...j, sourceActive: s.isActive }))
