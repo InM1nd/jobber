@@ -39,7 +39,7 @@ The owner tests it first. Friends get in with an invite code. Nobody has to past
 | Telegram bot | "✅ Sent" on apply packs, status buttons and Undo, forwarded employer replies (`lib/replies`) |
 | Cron | Follow-up reminders (`cron/follow-ups`), agent drafts (`cron/agent-drafts`) |
 | Grok Bot | Status changes on real events via `PATCH /api/agent/applications/<id>` (new vacancies go to `/api/agent/jobs`, not here) |
-| Claude (MCP) | `list_applications`, `get_application`, `upsert_application`, `update_status` (writes only with `AGENT_API_KEY_CLAUDE_WRITE=true`) |
+| Claude (MCP) | `list_applications`, `get_application`, `get_profile`, `list_matches`, `get_match`, `upsert_application`, `update_status`, `save_cover_letter`, `upsert_cv`, `delete_cv`, `update_profile` (writes only with `AGENT_API_KEY_CLAUDE_WRITE=true`) |
 
 **Linking.** An application is linked to the matching `Job` (same normalized URL, or same company + role; `lib/tracker/link.ts`). The link hides that job from Matches once you applied, shows its fit score and requirement coverage on the tracker card, and tells you when the company takes the listing down.
 
