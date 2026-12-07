@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { cronAuthorized } from '@/lib/auth/secret-compare';
 import { getOwner } from '@/lib/agent/api';
 import { claudeFor, ClaudeUnavailableError } from '@/lib/ai/claude';
 import { discoverCompanies, RUNS_PER_DAY } from '@/lib/companies/discover';
@@ -8,7 +9,7 @@ import { takeDailyRun, withCronLock } from '@/lib/jobs/cron-lock';
 export const maxDuration = 300;
 
 export async function GET(req: NextRequest) {
-  if (req.headers.get('authorization') !== `Bearer ${process.env.CRON_SECRET}`) {
+  if (!cronAuthorized(req)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
   const started = Date.now();

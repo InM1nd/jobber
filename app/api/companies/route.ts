@@ -1,3 +1,4 @@
+import { SEED_ATS, validSlug } from '@/lib/companies/seed';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getProfile, requireUser } from '@/lib/data/service';
@@ -46,7 +47,7 @@ export async function POST(request: Request) {
   return NextResponse.json({ company: found });
 }
 
-const Company = z.object({ name: z.string().min(1).max(80), ats: z.string().min(2).max(20), slug: z.string().min(1).max(120) });
+const Company = z.object({ name: z.string().min(1).max(80), ats: z.enum(SEED_ATS), slug: z.string().min(1).max(120) }).refine((c) => validSlug(c.ats, c.slug), 'invalid slug');
 
 /** {companies} → replace the watch list (checked daily). */
 export async function PUT(request: Request) {

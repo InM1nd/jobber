@@ -52,15 +52,16 @@ export function SettingsPanel({
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const [previewEmailSent, setPreviewEmailSent] = useState(false);
-  const [emailLinkToken, setEmailLinkToken] = useState<string | null>(null);
-
   async function openEmailForm() {
     setShowEmailForm((v) => !v);
-    if (emailLinkToken) return;
-    const response = await fetch('/api/link/email-token', { method: 'POST' });
+  }
+
+  /** The link token names the email it may attach, so a token can't be paired with someone else's address. */
+  async function linkRedirect(email: string) {
+    const response = await fetch('/api/link/email-token', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email }) });
     const body = await response.json().catch(() => ({}));
-    if (response.ok && body.token) setEmailLinkToken(body.token);
-    else setError(body.error || 'Email linking is not available here.');
+    if (!response.ok || !body.token) throw new Error(body.error || 'Email linking is not available here.');
+    return `/auth/callback?link=email&t=${encodeURIComponent(body.token)}`;
   }
 
   useEffect(() => {
@@ -70,7 +71,6 @@ export function SettingsPanel({
     if (demo && q.get('preview') === 'email-sent') {
       setPreviewEmailSent(true);
       setShowEmailForm(true);
-      setEmailLinkToken('preview');
     }
   }, [demo]);
 
@@ -208,15 +208,11 @@ export function SettingsPanel({
         />
         {!accounts.email && showEmailForm && (
           <div className="animate-in p-4">
-            {emailLinkToken ? (
-              <EmailLinkForm
-                redirectTo={`/auth/callback?link=email&t=${encodeURIComponent(emailLinkToken)}`}
-                submitLabel="Send link"
-                initialState={previewEmailSent ? { kind: 'sent', email: 'you@example.com', at: Date.now() - 20000 } : undefined}
-              />
-            ) : (
-              <p className="text-[13px] text-muted">Preparing…</p>
-            )}
+            <EmailLinkForm
+              redirectTo={linkRedirect}
+              submitLabel="Send link"
+              initialState={previewEmailSent ? { kind: 'sent', email: 'you@example.com', at: Date.now() - 20000 } : undefined}
+            />
           </div>
         )}
       </Group>

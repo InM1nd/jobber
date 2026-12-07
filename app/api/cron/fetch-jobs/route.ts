@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { cronAuthorized } from '@/lib/auth/secret-compare';
 import type { JobSource } from '@prisma/client';
 import { getPrisma } from '@/lib/db/prisma';
 import { ingestSource } from '@/lib/jobs/ingest';
@@ -14,7 +15,7 @@ export const preferredRegion = 'dub1';
 const CONCURRENCY = 6;
 const BUDGET_MS = 50_000;
 export async function GET(req: NextRequest) {
-  if (req.headers.get('authorization') !== `Bearer ${process.env.CRON_SECRET}`) {
+  if (!cronAuthorized(req)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
   const prisma = getPrisma();
@@ -77,7 +78,7 @@ export async function GET(req: NextRequest) {
 
     return NextResponse.json({ message: 'Run complete', ...stats, remainingDue, recheck, ms: Date.now() - started, errors });
   } catch (error) {
-    console.error('Cron job error:', error);
+    console.error('Cron job error:', error instanceof Error ? error.message : 'unknown'); // never the whole object: axios errors carry request URLs with API keys
     await prisma.cronJob
       .upsert({
         where: { name: 'fetch-jobs' },

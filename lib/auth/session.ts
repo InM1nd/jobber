@@ -12,14 +12,16 @@ export async function readSessionUserId(): Promise<string | null> {
   const jar = await cookies();
   const token = jar.get(COOKIE)?.value;
   if (!token) return null;
-  const payload = open<{ uid?: string; exp?: number }>(token);
+  const payload = open<{ uid?: string; exp?: number; typ?: string; purpose?: string }>(token);
   if (!payload?.uid || !payload.exp || payload.exp < wallClock()) return null;
+  // Other signed tokens (e.g. the email-link token, purpose 'link-email') carry uid too: never accept them as a session.
+  if (payload.purpose || (payload.typ && payload.typ !== 'session')) return null;
   return payload.uid;
 }
 
 export async function setSessionCookie(userId: string) {
   const jar = await cookies();
-  const token = seal({ uid: userId, exp: Date.now() + MAX_AGE_SECONDS * 1000 });
+  const token = seal({ typ: 'session', uid: userId, exp: Date.now() + MAX_AGE_SECONDS * 1000 });
   const secure = process.env.NODE_ENV === 'production';
   jar.set(COOKIE, token, {
     httpOnly: true,
