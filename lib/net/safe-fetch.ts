@@ -34,7 +34,10 @@ export function isPrivateIp(raw: string): boolean {
     );
   }
   if (isIP(ip) === 6) {
-    return ip === '::' || ip === '::1' || /^f[cd]/.test(ip) || /^fe[89ab]/.test(ip) || /^ff/.test(ip) || ip.startsWith('64:ff9b:') || ip.startsWith('2001:db8');
+    // Allow only global unicast (2000::/3). That rules out ::/96 IPv4-compatible forms (::7f00:1), ULA, link-local,
+    // multicast and NAT64. Inside it, refuse 6to4 (2002::/16) and Teredo (2001::/32), which embed IPv4, and docs space.
+    if (!/^[23][0-9a-f]{0,3}:/.test(ip)) return true;
+    return ip.startsWith('2002:') || /^2001:0*:/.test(ip) || ip.startsWith('2001:db8');
   }
   return true; // not an IP at all: refuse
 }
@@ -43,7 +46,7 @@ export function isPrivateIp(raw: string): boolean {
 export async function assertPublicUrl(url: URL, resolve: (host: string) => Promise<string[]> = defaultResolve): Promise<void> {
   if (!/^https?:$/.test(url.protocol)) throw new UnsafeUrlError('Only http and https links can be opened.');
   if (url.username || url.password) throw new UnsafeUrlError('Links with a login in them can’t be opened.');
-  if (url.port && !['80', '443', '8080', '8443'].includes(url.port)) throw new UnsafeUrlError('This link cannot be opened.');
+  if (url.port && !['80', '443'].includes(url.port)) throw new UnsafeUrlError('This link cannot be opened.');
   const host = url.hostname.replace(/^\[|\]$/g, '');
   if (/(^|\.)(localhost|internal|local|lan|home|corp)$/i.test(host)) throw new UnsafeUrlError('This link cannot be opened.');
   const addresses = isIP(host) ? [host] : await resolve(host).catch(() => []);

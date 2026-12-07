@@ -30,7 +30,19 @@ export function placeLabel(c: Pick<SeedCompany, 'cities' | 'countries' | 'remote
   return [where, c.remoteShare >= 0.3 ? 'Remote' : null].filter(Boolean).join(' · ') || 'Various';
 }
 
+export const SEED_ATS = ['greenhouse', 'lever', 'ashby', 'workable', 'personio', 'recruitee', 'smartrecruiters', 'teamtailor', 'bamboohr', 'workday', 'join'] as const satisfies readonly SeedAts[];
+
+/**
+ * Whether a slug is safe to put into an ATS URL. Users type company slugs, and several ATS put the slug in the host
+ * (`${slug}.jobs.personio.de`): without this, "evil.com/x?" would point the server's fetch anywhere (SSRF).
+ */
+export function validSlug(ats: string, slug: string) {
+  if (ats === 'workday') return /^[A-Za-z0-9-]{1,60}:wd\d{1,3}:[A-Za-z0-9_-]{1,100}$/.test(slug);
+  return /^[A-Za-z0-9][A-Za-z0-9_.-]{0,99}$/.test(slug) && !slug.includes('..');
+}
+
 export function boardUrl(c: { ats: string; slug: string }): string {
+  if (!validSlug(c.ats, c.slug)) throw new Error(`Invalid ${c.ats} slug`);
   switch (c.ats) {
     case 'greenhouse':
       return `https://boards-api.greenhouse.io/v1/boards/${c.slug}/jobs?content=true`;

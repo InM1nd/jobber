@@ -189,7 +189,7 @@ npm install
 
 In the Supabase **SQL Editor**, paste `supabase/setup.sql` once (full schema + RLS; safe to run again). On an existing database, run the migrations you don't have yet, in order — each is idempotent:
 
-`002_shared_ai_onboarding` → `003_guided_form_multi_cv` → `004_speedup_prescore` → `005_agent_api` → `006_profile_facts` → `007_interview_quiet`
+`002_shared_ai_onboarding` → `003_guided_form_multi_cv` → `004_speedup_prescore` → `005_agent_api` → `006_profile_facts` → `007_interview_quiet` → `008_lock_postgrest`
 
 The app never pushes the schema itself. **Run new migrations before deploying code that needs them** — Prisma selects every column, so a missing one breaks pages.
 
@@ -249,7 +249,14 @@ The script seeds job sources and writes the profile onto the `OWNER_TELEGRAM_ID`
 4. After deploy, point the webhook at the app:
    ```bash
    curl -X POST "https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/setWebhook" \
-     -H "Content-Type: application/json" -d '{"url":"https://YOUR_DOMAIN/api/telegram"}'
+     -H "Content-Type: application/json" \
+     -d "{\"url\":\"https://YOUR_DOMAIN/api/telegram\",\"secret_token\":\"$TELEGRAM_WEBHOOK_SECRET\"}"
+   ```
+   `TELEGRAM_WEBHOOK_SECRET` (16+ characters of `[A-Za-z0-9_-]`, e.g. `openssl rand -hex 32`) must be set in Vercel too:
+   the webhook answers 503 without it and 401 to any update that doesn't carry it.
+   ```bash
+   # check: the reply must show no last_error_message
+   curl "https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/getWebhookInfo"
    ```
 
 Web sign-in uses the bot too: "Sign in with Telegram" opens `t.me/<bot>?start=login_<token>`. Invite links look like `https://t.me/<bot>/<shortname>?startapp=CODE`.

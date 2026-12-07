@@ -45,7 +45,16 @@ or `POST /api/mcp` with Bearer Claude key. OPTIONS → 204 with CORS. GET/HEAD/D
 - Stdio server `mcp/src/index.ts` (`JOBBER_API_URL`, `JOBBER_API_KEY`) has `list_applications`, `get_application`, `upsert_application`
   and `update_status`, which call the agent API.
 
-**Crons** (`vercel.json`, UTC). Each needs `Authorization: Bearer $CRON_SECRET`.
+**Security invariants** (`lib/security/routes.test.ts` checks the first one on every route).
+- Every API handler authenticates first: `requireUser`, `checkAgentAuth`, `cronAuthorized`, `handleMcp` or the Telegram webhook secret; public ones are listed in that test with a reason.
+- Secrets compare in constant time and fail closed when unset (`lib/auth/secret-compare.ts`; `TELEGRAM_WEBHOOK_SECRET`, `CRON_SECRET` ≥ 16 chars).
+- New accounts need an invite, checked and used up on the server in one transaction (`createWithInvite`), for Telegram and email alike.
+  Email sign-in matches by Supabase id, then a confirmed real email; never a `@users.jobber.local` placeholder.
+- Cookie-authenticated writes from another origin get 403 (`proxy.ts`, `lib/auth/csrf.ts`).
+- A user's job pool is their own `sourceIds` only, never sources matched by company name (`poolWhere`). ATS slugs are validated before they reach a URL (`validSlug`).
+- PostgREST is closed: RLS on, no policies (`008_lock_postgrest.sql`). The app uses Prisma only.
+
+ Each needs `Authorization: Bearer $CRON_SECRET`.
 - 08:00 and 14:00 `/api/cron/fetch-jobs`: fetches sources not fetched in 20 h, 6 at a time, within a 50 s budget.
   `?all=1`, `?only=<type>` and `?recheck=1` override this. Also runs a weekly careers-page recheck, the daily digest, and a source health report on Mondays.
 - 09:00 and 15:00 `/api/cron/match-jobs`: up to 20 users, 6 scoring requests each, then the Flash check (`verifyTop`).

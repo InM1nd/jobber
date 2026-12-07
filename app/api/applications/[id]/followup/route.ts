@@ -39,8 +39,8 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
   if (isDemoMode()) {
     return NextResponse.json({
       draft:
-        (channel === 'email' ? `Subject: ${app.role} application — Oleksandr Zabolotnyi\n\n` : '') +
-        `Hi,\n\nI applied for the ${app.role} role at ${app.company} last week and wanted to check in. ${app.whyFit ? `The part I keep thinking about is ${app.whyFit.charAt(0).toLowerCase()}${app.whyFit.slice(1).replace(/\.$/, '')}, which is close to what I build at marswalk media.` : ''} I live in Vienna and can start on 1 November.\n\nIf it helps, I'm happy to walk you through a project on a short call.\n\nBest,\nOleksandr`,
+        (channel === 'email' ? `Subject: ${app.role} application — Alex Example\n\n` : '') +
+        `Hi,\n\nI applied for the ${app.role} role at ${app.company} last week and wanted to check in. ${app.whyFit ? `The part I keep thinking about is ${app.whyFit.charAt(0).toLowerCase()}${app.whyFit.slice(1).replace(/\.$/, '')}, which is close to what I build at Acme Media.` : ''} I live in Vienna and can start on 1 November.\n\nIf it helps, I'm happy to walk you through a project on a short call.\n\nBest,\nAlex`,
     });
   }
   try {

@@ -5,10 +5,10 @@ const resolveTo = (map: Record<string, string[]>) => async (host: string) => map
 
 describe('SSRF guard', () => {
   it('knows private and reserved addresses', () => {
-    for (const ip of ['127.0.0.1', '10.1.2.3', '172.20.0.1', '192.168.1.1', '169.254.169.254', '100.64.0.1', '0.0.0.0', '::1', 'fd00::1', 'fe80::1', '::ffff:127.0.0.1', '::ffff:7f00:1', 'not-an-ip']) {
+    for (const ip of ['127.0.0.1', '10.1.2.3', '172.20.0.1', '192.168.1.1', '169.254.169.254', '100.64.0.1', '0.0.0.0', '::1', 'fd00::1', 'fe80::1', '::ffff:127.0.0.1', '::ffff:7f00:1', '::7f00:1', '::127.0.0.1', '2002:7f00:1::', '2001:0:4136::1', '2001::1', '64:ff9b::7f00:1', 'ff02::1', 'not-an-ip']) {
       expect(isPrivateIp(ip), ip).toBe(true);
     }
-    for (const ip of ['8.8.8.8', '104.16.1.1', '2606:4700::1111']) expect(isPrivateIp(ip), ip).toBe(false);
+    for (const ip of ['8.8.8.8', '104.16.1.1', '2606:4700::1111', '2a00:1450:4001::200e', '2001:4860:4860::8888']) expect(isPrivateIp(ip), ip).toBe(false);
   });
 
   it('refuses names that resolve to the private network, odd ports and logins', async () => {

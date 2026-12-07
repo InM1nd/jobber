@@ -49,27 +49,52 @@ async function loadUser(): Promise<SessionUser | null> {
     data: { user },
   } = await supabase.auth.getUser();
 
-  if (!user?.email) return null;
+  if (!user) return null;
+  const { cookies } = await import('next/headers');
+  const r = await userForEmailLogin(user, (await cookies()).get('jobber_invite')?.value);
+  return 'user' in r ? r.user : null;
+}
 
+/**
+ * The app user for a Supabase email sign-in. Matches by Supabase id, then by a confirmed real email;
+ * creates a new user only with a valid invite (consumed atomically).
+ */
+export async function userForEmailLogin(
+  supa: { id: string; email?: string | null; email_confirmed_at?: string | null },
+  invite?: string,
+): Promise<{ user: SessionUser } | { error: 'unconfirmed' | 'invite' }> {
   const prisma = getPrisma();
-  const existing = await prisma.user.findFirst({
-    where: { OR: [{ supabaseId: user.id }, { email: user.email }] },
-  });
-
-  if (existing) {
-    if (existing.supabaseId !== user.id) {
-      return prisma.user.update({
-        where: { id: existing.id },
-        data: { supabaseId: user.id },
-      });
-    }
-    return existing;
+  const bySupabase = await prisma.user.findUnique({ where: { supabaseId: supa.id } });
+  if (bySupabase) return { user: bySupabase };
+  const email = supa.email?.trim().toLowerCase();
+  if (!email || !supa.email_confirmed_at || PLACEHOLDER_EMAIL.test(email)) return { error: 'unconfirmed' };
+  const byEmail = await prisma.user.findFirst({ where: { email: { equals: email, mode: 'insensitive' } } });
+  if (byEmail) {
+    if (byEmail.supabaseId) return { error: 'unconfirmed' }; // that email already belongs to another Supabase identity
+    return { user: await prisma.user.update({ where: { id: byEmail.id }, data: { supabaseId: supa.id } }) };
   }
+  const user = await createWithInvite(invite, { email, supabaseId: supa.id });
+  return user ? { user } : { error: 'invite' };
+}
 
-  return prisma.user.create({
-    data: { email: user.email, supabaseId: user.id },
+/** Creates a user and uses up the invite in one transaction; null when the invite is missing, used or expired. */
+async function createWithInvite(invite: string | undefined, data: { email: string; supabaseId?: string; telegramId?: string; telegramUsername?: string | null }) {
+  const code = invite?.trim();
+  if (!code) return null;
+  return getPrisma().$transaction(async (tx) => {
+    const created = await tx.user.create({ data: { ...data, invitedBy: code } });
+    const used = await tx.inviteCode.updateMany({
+      where: { code, usedBy: null, OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }] },
+      data: { usedBy: created.id, usedAt: new Date() },
+    });
+    if (used.count !== 1) throw new InviteRejected();
+    return created;
+  }).catch((e) => {
+    if (e instanceof InviteRejected) return null;
+    throw e;
   });
 }
+class InviteRejected extends Error {}
 
 export async function getProfile(userId: string): Promise<DemoProfile> {
   if (isDemoMode()) return demoStore.profile();
@@ -460,32 +485,18 @@ export async function signInWithTelegram(input: {
     return { user: created };
   }
 
-  const invite = input.startParam?.trim() || '';
-  const allowed = invite ? await checkInvite(invite) : false;
-  if (!allowed) return { error: 'invite' };
-
-  const created = await prisma.user.create({
-    data: {
-      email: `tg${input.telegramId}@users.jobber.local`,
-      telegramId: input.telegramId,
-      telegramUsername: input.username || null,
-      invitedBy: invite,
-    },
+  const created = await createWithInvite(input.startParam, {
+    email: `tg${input.telegramId}@users.jobber.local`,
+    telegramId: input.telegramId,
+    telegramUsername: input.username || null,
   });
-  if (allowed) await consumeInvite(invite, created.id);
-  return { user: created };
+  return created ? { user: created } : { error: 'invite' };
 }
 
 export async function isOwner(user: SessionUser) {
+  // Fail closed: without OWNER_TELEGRAM_ID nobody is the owner.
   const configured = process.env.OWNER_TELEGRAM_ID?.trim();
-  if (configured) return user.telegramId === configured;
-
-  const prisma = getPrisma();
-  const first = await prisma.user.findFirst({
-    where: { telegramId: { not: null } },
-    orderBy: { createdAt: 'asc' },
-  });
-  return first?.id === user.id;
+  return Boolean(configured && user.telegramId === configured);
 }
 
 export async function createInvite(user: SessionUser) {
@@ -495,7 +506,7 @@ export async function createInvite(user: SessionUser) {
   if (!(await isOwner(user))) {
     throw new Error('Only the owner can create invite codes');
   }
-  const code = `jobber-${crypto.randomBytes(3).toString('hex')}`;
+  const code = `jobber-${crypto.randomBytes(12).toString('base64url')}`;
   await prisma.inviteCode.create({
     data: {
       code,
@@ -516,24 +527,13 @@ export async function checkInvite(code: string) {
   return true;
 }
 
-export async function consumeInvite(code: string, userId: string) {
-  if (isDemoMode()) return;
-  const prisma = getPrisma();
-  await prisma.inviteCode.updateMany({
-    where: { code, usedBy: null },
-    data: { usedBy: userId, usedAt: new Date() },
-  });
-  await prisma.user.update({
-    where: { id: userId },
-    data: { invitedBy: code },
-  });
-}
 
 // ---------------------------------------------------------------------------
 // Linked accounts: one User row carries both telegramId and a real email.
 // ---------------------------------------------------------------------------
 
-const PLACEHOLDER_EMAIL = /@users\.jobber\.local$/;
+/** Placeholder emails of Telegram-only accounts. Never a sign-in identity. */
+const PLACEHOLDER_EMAIL = /@users\.jobber\.local$/i;
 
 export function hasRealEmail(user: { email: string }) {
   return !PLACEHOLDER_EMAIL.test(user.email);
