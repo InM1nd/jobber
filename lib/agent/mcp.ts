@@ -8,7 +8,8 @@ import { listOwnerApplications } from '@/lib/agent/list';
 import { parseAiMeta, stamp, withNewLetter } from '@/lib/ai/meta';
 import { factSources, unverifiedFacts } from '@/lib/ai/fact-guard';
 import { parseStoredRequirements } from '@/lib/search/requirements';
-import { factLines } from '@/lib/profile/facts';
+import { LEVELS } from '@/lib/profile/draft';
+import { CvInput, deleteCv, patchProfile, ProfilePatch, profileView, upsertCv } from '@/lib/profile/write';
 import { notesAfterInterview } from '@/lib/tracker/funnel';
 import { dropTracked, notTracked } from '@/lib/tracker/link';
 
@@ -34,7 +35,7 @@ const err = (t: string): R => ({ content: [{ type: 'text', text: t }], isError: 
 const canWrite = () => process.env.AGENT_API_KEY_CLAUDE_WRITE === 'true';
 const READ_ONLY = 'Write access denied: this Jobber connector is read-only (AGENT_API_KEY_CLAUDE_WRITE is not true). Nothing was changed.';
 
-function buildServer(ownerId: string) {
+export function buildServer(ownerId: string) {
   const server = new McpServer({ name: 'jobber', version: '0.2.0' });
   server.registerTool(
     'list_applications',
@@ -104,11 +105,40 @@ function buildServer(ownerId: string) {
       const p = await prisma.profile.findUnique({ where: { userId: ownerId } });
       if (!p) return err('No profile');
       const cvs = await prisma.cv.findMany({ where: { userId: ownerId }, orderBy: { createdAt: 'asc' }, select: { id: true, label: true, text: true } });
-      return out({
-        name: p.fullName, location: p.location, country: p.country, targetRoles: p.targetRoles, seniority: p.seniority,
-        skills: p.skills, languages: p.languages, factsAboutMe: factLines(p.facts), writingRules: p.writingRules, doNotClaim: p.skillGaps,
-        cvs: cvs.length ? cvs.map((c) => ({ id: c.id, label: c.label, text: c.text.slice(0, 12_000) })) : [{ id: '', label: 'CV', text: (p.cvText || '').slice(0, 12_000) }],
-      });
+      return out(profileView(p, cvs.length ? cvs.map((c) => ({ id: c.id, label: c.label, text: c.text.slice(0, 12_000) })) : [{ id: '', label: 'CV', text: (p.cvText || '').slice(0, 12_000) }]));
+    },
+  );
+  server.registerTool(
+    'upsert_cv',
+    {
+      description: 'Save a plain-text CV. Without id: add a new CV (up to 6). With id (from get_profile cvs): replace that CV\'s label and text. Labels are unique (case-insensitive). get_profile shows at most 12,000 characters per CV: send the full CV text, not that excerpt. Use it when the candidate\'s CV changed; scoring and letters use the new text at once and the best matches are queued for a re-score. Needs write access.',
+      inputSchema: CvInput,
+    },
+    async (args) => {
+      if (!canWrite()) return err(READ_ONLY);
+      const r = await upsertCv(ownerId, args);
+      return 'error' in r ? err(r.error!) : out(r);
+    },
+  );
+  server.registerTool(
+    'delete_cv',
+    { description: 'Delete one CV by id (from get_profile cvs). The last remaining CV cannot be deleted; add its replacement first. Needs write access.', inputSchema: { id: z.string().min(1) } },
+    async ({ id }) => {
+      if (!canWrite()) return err(READ_ONLY);
+      const r = await deleteCv(ownerId, id);
+      return 'error' in r ? err(r.error!) : out(r);
+    },
+  );
+  server.registerTool(
+    'update_profile',
+    {
+      description: `Change profile fields; only the fields you pass change, unknown fields are an error. Strings replace the value ("" clears it); arrays replace the whole list. name, location, country, seniority (${LEVELS.join(' | ')}), targetRoles, skills, languages ("German (A2)", "English (Fluent)"), factsAboutMe (true facts not in the CV, one per item), writingRules (letter style), doNotClaim (skills the candidate must not claim). Returns the profile without CV texts. Needs write access.`,
+      inputSchema: ProfilePatch,
+    },
+    async (args) => {
+      if (!canWrite()) return err(READ_ONLY);
+      const r = await patchProfile(ownerId, args);
+      return 'error' in r ? err(r.error!) : out(r.profile);
     },
   );
   server.registerTool(
