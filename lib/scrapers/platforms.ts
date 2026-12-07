@@ -188,7 +188,7 @@ export const PLATFORMS: Platform[] = [
         out.push({
           externalId: `derstandard:${id}`,
           company: org || 'Unknown',
-          title: JSON.parse(`"${title.replace(/\\u/g, '\\u')}"`),
+          title: JSON.parse(`"${title}"`),
           location: locs.filter((l) => !/home-office/i.test(l)).join(', '),
           remote: locs.some(remoteish),
           description: tags.join(' · '),

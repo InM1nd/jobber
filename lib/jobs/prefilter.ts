@@ -126,7 +126,7 @@ const NON_EU_LOCATION = /^(us|usa|united states|canada|americas|north america|la
 const EUROPE = /europe|emea|\beu\b|austria|österreich|germany|deutschland|dach|vienna|wien|berlin|munich|münchen|netherlands|ireland|france|spain|portugal|poland|czech|switzerland|italy|uk|united kingdom|sweden|denmark|finland|norway|belgium|cet|cest/i;
 const WIDE = /worldwide|anywhere|global|international/i;
 const EUROPE_WIDE = /europe|\beu\b|emea|cet|cest|dach/i;
-const PLACE_NAMES = [...new Set([...Object.keys(CITY_COUNTRY), ...Object.values(CITY_COUNTRY)])].map((s) => s.replace(/[.]/g, '\\.'));
+const PLACE_NAMES = [...new Set([...Object.keys(CITY_COUNTRY), ...Object.values(CITY_COUNTRY)])].map((s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
 /** Known place names, so "Full-time only" or "residents of all countries" are not read as location limits. */
 const PLACE = new RegExp(`(?<!\\p{L})(?:${PLACE_NAMES.join('|')}|europe|emea|eu|dach|cet|cest|uk|usa|americas|latam|apac|north america)(?!\\p{L})`, 'iu');
 

@@ -44,7 +44,7 @@ export function googleCalendarUrl(e: InterviewEvent): string {
   return u.toString();
 }
 
-const esc = (s: string) => s.replace(/\\/g, '\\\\').replace(/;/g, '\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
+const esc = (s: string) => s.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
 /** RFC 5545 lines are folded at 75 octets. */
 const fold = (line: string) => line.match(/.{1,73}/g)!.join('\r\n ');
 

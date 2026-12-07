@@ -11,7 +11,9 @@ export async function GET(request: Request) {
   const requestUrl = new URL(request.url);
   const code = requestUrl.searchParams.get('code');
   const tokenHash = requestUrl.searchParams.get('token_hash');
-  const otpType = (requestUrl.searchParams.get('type') || 'email') as 'email' | 'magiclink' | 'signup';
+  const OTP_TYPES = ['email', 'magiclink', 'signup'] as const;
+  const rawType = requestUrl.searchParams.get('type') || 'email';
+  const otpType = (OTP_TYPES as readonly string[]).includes(rawType) ? (rawType as (typeof OTP_TYPES)[number]) : 'email';
   const fail = (reason: string) => {
     const target = new URL('/auth/signin', requestUrl.origin);
     target.searchParams.set('error', reason.slice(0, 200));
