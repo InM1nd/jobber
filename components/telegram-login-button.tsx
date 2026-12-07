@@ -11,6 +11,7 @@ import { Loader2, Send } from 'lucide-react';
 export function TelegramLoginButton({ invite, onDone, onError }: { invite?: string; onDone: () => void; onError: (message: string) => void }) {
   const [state, setState] = useState<'idle' | 'waiting'>('idle');
   const [url, setUrl] = useState('');
+  const [code, setCode] = useState('');
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
   useEffect(() => () => { if (timer.current) clearInterval(timer.current); }, []);
 
@@ -26,6 +27,7 @@ export function TelegramLoginButton({ invite, onDone, onError }: { invite?: stri
       return;
     }
     setUrl(data.url);
+    setCode(String(data.code || ''));
     if (win) win.location.href = data.url;
     else window.location.href = data.url;
     setState('waiting');
@@ -55,10 +57,17 @@ export function TelegramLoginButton({ invite, onDone, onError }: { invite?: stri
         {state === 'waiting' ? 'Waiting for Telegram…' : 'Sign in with Telegram'}
       </button>
       {state === 'waiting' && (
-        <p className="text-center text-[13.5px] leading-snug text-muted">
-          In Telegram, tap <b>Start</b>, then <b>Yes, sign me in</b>. This page continues by itself.{' '}
-          {url && <a href={url} target="_blank" rel="noreferrer" className="text-accent">Open Telegram again</a>}
-        </p>
+        <div className="space-y-2 text-center">
+          {code && (
+            <p className="text-[13.5px] text-muted">
+              Your number <span className="ml-1 inline-block rounded-lg bg-surface-2 px-2.5 py-1 text-[22px] font-semibold tabular-nums tracking-wider text-fg">{code}</span>
+            </p>
+          )}
+          <p className="text-[13.5px] leading-snug text-muted">
+            In Telegram, tap <b>Start</b>, then the number <b>{code || 'shown here'}</b>. This page continues by itself.{' '}
+            {url && <a href={url} target="_blank" rel="noreferrer" className="text-accent">Open Telegram again</a>}
+          </p>
+        </div>
       )}
     </div>
   );
