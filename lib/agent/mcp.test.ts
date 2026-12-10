@@ -48,10 +48,14 @@ vi.mock('@/lib/db/prisma', () => {
 });
 vi.mock('@/lib/search/rescore', async (orig) => ({ ...(await orig<object>()), markForRescore: vi.fn(async () => 0) }));
 vi.mock('@/lib/search/watch', () => ({ rebuildSources: vi.fn(async () => undefined) }));
+vi.mock('@/lib/tracker/decide', () => ({
+  decide: vi.fn(async (userId: string, id: string, decision: string) => (id === 'm-mine' && userId === 'user-me' ? { decision, ...(decision === 'apply' ? { applicationId: 'a1', created: true } : {}) } : null)),
+}));
 
 import { buildServer } from './mcp';
 import { markForRescore } from '@/lib/search/rescore';
 import { rebuildSources } from '@/lib/search/watch';
+import { decide } from '@/lib/tracker/decide';
 
 const ME = 'user-me';
 const CV_TEXT = 'Frontend engineer, React and TypeScript, five years.';
@@ -87,6 +91,7 @@ beforeEach(() => {
   db.profiles.push(profile(ME), profile('user-other'));
   vi.mocked(markForRescore).mockClear();
   vi.mocked(rebuildSources).mockClear();
+  vi.mocked(decide).mockClear();
 });
 afterEach(() => { delete process.env.AGENT_API_KEY_CLAUDE_WRITE; });
 
@@ -94,7 +99,7 @@ describe('MCP CV and profile write tools', () => {
   it('are listed with the existing tools', async () => {
     const { tools } = await (await connect()).listTools();
     const names = tools.map((t) => t.name);
-    expect(names).toEqual(expect.arrayContaining(['upsert_cv', 'delete_cv', 'update_profile', 'get_profile', 'upsert_application']));
+    expect(names).toEqual(expect.arrayContaining(['upsert_cv', 'delete_cv', 'update_profile', 'get_profile', 'upsert_application', 'decide_match']));
     expect(tools.find((t) => t.name === 'update_profile')?.inputSchema.additionalProperties).toBe(false);
   });
 
@@ -186,13 +191,14 @@ describe('MCP CV and profile write tools', () => {
   it('refuses every write tool without write access', async () => {
     delete process.env.AGENT_API_KEY_CLAUDE_WRITE;
     db.cvs.push({ id: 'c1', userId: ME, label: 'A', text: 'a', createdAt: 1, updatedAt: new Date() }, { id: 'c2', userId: ME, label: 'B', text: 'b', createdAt: 2, updatedAt: new Date() });
-    for (const [name, args] of [['upsert_cv', { label: 'New', text: CV_TEXT }], ['delete_cv', { id: 'c1' }], ['update_profile', { skills: [] }]] as const) {
+    for (const [name, args] of [['upsert_cv', { label: 'New', text: CV_TEXT }], ['delete_cv', { id: 'c1' }], ['update_profile', { skills: [] }], ['decide_match', { id: 'm-mine', decision: 'apply' }]] as const) {
       const r = await call(name, args);
       expect(r.isError).toBe(true);
       expect(r.text).toMatch(/read-only/);
     }
     expect(db.cvs).toHaveLength(2);
     expect(db.profiles[0].skills).toEqual(['React']);
+    expect(decide).not.toHaveBeenCalled();
   });
 
   it('get_profile output keeps its shape', async () => {
@@ -200,5 +206,27 @@ describe('MCP CV and profile write tools', () => {
     const r = await call('get_profile', {});
     expect(Object.keys(r.json)).toEqual(['name', 'location', 'country', 'targetRoles', 'seniority', 'skills', 'languages', 'factsAboutMe', 'writingRules', 'doNotClaim', 'cvs']);
     expect(r.json.cvs).toEqual([{ id: expect.any(String), label: 'Frontend', text: CV_TEXT }]);
+  });
+});
+
+describe('MCP decide_match', () => {
+  it('decides for the owner through decide()', async () => {
+    const r = await call('decide_match', { id: 'm-mine', decision: 'apply' });
+    expect(r.json).toMatchObject({ decision: 'apply', applicationId: 'a1', created: true });
+    expect(decide).toHaveBeenCalledWith(ME, 'm-mine', 'apply', undefined);
+  });
+
+  it('passes a known skip reason, ignoring case, and drops reasons on other decisions', async () => {
+    await call('decide_match', { id: 'm-mine', decision: 'skip', reason: 'level' });
+    expect(decide).toHaveBeenLastCalledWith(ME, 'm-mine', 'skip', 'Level');
+    await call('decide_match', { id: 'm-mine', decision: 'later', reason: 'Stack' });
+    expect(decide).toHaveBeenLastCalledWith(ME, 'm-mine', 'later', undefined);
+  });
+
+  it('rejects unknown reasons and decisions, and answers Not found for a match that is not the owner\'s', async () => {
+    expect((await call('decide_match', { id: 'm-mine', decision: 'skip', reason: 'too senior' })).text).toMatch(/Unknown reason/);
+    expect((await call('decide_match', { id: 'm-mine', decision: 'archive' })).isError).toBe(true);
+    expect(decide).not.toHaveBeenCalled();
+    expect((await call('decide_match', { id: 'm-other', decision: 'skip' })).text).toBe('Not found');
   });
 });
