@@ -238,3 +238,12 @@ describe('job facts (owner Claude scoring)', () => {
     expect((scoreSchema(false) as any).properties.results.items.required).not.toContain('minYears');
   });
 });
+
+describe('unknown sub-scores', () => {
+  it('marks defaults the ad gives no basis for', async () => {
+    const { unknownParts } = await import('./rubric');
+    expect(unknownParts({ salaryMin: 50000 }, { title: 'Frontend Engineer', description: 'Build things with React.' })).toEqual(['salary', 'language', 'seniority']);
+    expect(unknownParts({ salaryMin: 50000 }, { title: 'Senior Frontend Engineer', description: 'English C1 required. 4+ years of experience.', salaryMin: 60000 })).toEqual([]);
+    expect(unknownParts({}, { title: 'Senior Engineer', description: 'Fluent German.', salaryMin: 60000 })).toEqual(['salary']);
+  });
+});

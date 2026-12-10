@@ -5,7 +5,7 @@
  */
 import { LEVEL_INDEX, titleLevel, type LocationTier } from '@/lib/jobs/prefilter';
 import { parseRequirements, type RawRequirement } from './requirements';
-import { candidateLevel, languageFit, sections } from './digest';
+import { candidateLevel, languageFit, requiredLevel, sections } from './digest';
 import { salaryInEur } from './currency';
 
 export const WEIGHTS = { role: 0.3, skills: 0.3, seniority: 0.15, location: 0.1, language: 0.07, salary: 0.08 } as const;
@@ -75,6 +75,23 @@ export function salaryScore(p: { salaryMin?: number | null }, job: { salaryMin?:
   if (top < p.salaryMin * 0.9) return 20;
   if (bottom >= p.salaryMin) return 100;
   return 80;
+}
+
+/**
+ * Sub-scores that rest on a default because the ad (or the profile) says nothing: salary 70 without a stated
+ * range or a minimum of yours, language 100 when the ad names no language, level 82 without a level word or years.
+ * Shown as "not stated" so a default never reads like a judgement. The score itself doesn't change.
+ * Idea from career-ops modes/_shared.md (evidence status per dimension, MIT).
+ */
+export function unknownParts(
+  p: { salaryMin?: number | null },
+  job: { title: string; description: string; salaryMin?: number | null; salaryMax?: number | null },
+): Array<'salary' | 'language' | 'seniority'> {
+  const out: Array<'salary' | 'language' | 'seniority'> = [];
+  if (!p.salaryMin || (!job.salaryMin && !job.salaryMax)) out.push('salary');
+  if (!requiredLevel(job.description, 'german') && !requiredLevel(job.description, 'english')) out.push('language');
+  if (titleLevel(job.title) == null && yearsRequired(job.description) == null) out.push('seniority');
+  return out;
 }
 
 /** Weighted total. Low role fit caps the total so location/salary can't lift an off-target job. */
