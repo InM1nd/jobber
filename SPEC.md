@@ -105,6 +105,9 @@ or `POST /api/mcp` with Bearer Claude key. OPTIONS → 204 with CORS. GET/HEAD/D
   sources tell the same work with a weak one ("contributed", "used"), and a level title ("Senior … Engineer") no source names. It stays quiet
   on backed facts and never rewrites. `lib/ai/fact-guard.test.ts`. Form drafts check text answers only. `lib/apply/apply.test.ts`.
 - V17. A replaced letter is kept as a version, up to 12. Outputs from an older prompt version are stale. `lib/apply/letter.test.ts`.
+  Letter prompts (`letterSystem`, `draftStyle`, the Claude handoff) treat structure, length, greeting and sign-off as defaults: the candidate's
+  writing rules and any reference letter in them win (`LETTER_RULES_WIN`); a reference letter is a style model, never copied. The letter and form
+  fact guards count the writing rules and facts as sources. `lib/llm/matcher.test.ts`, `lib/apply/apply.test.ts`.
 - V18. Agent jobs need a link, text or a full ad; a description under 150 characters counts as incomplete. `lib/agent/jobs.test.ts`.
   At most 25 items per call, and agent picks never create tracker rows (`app/api/agent/jobs/route.ts`, `lib/agent/jobs.ts`). No test.
 - V19. The Claude key cannot write unless the write flag is set, through the API (403) or MCP (error, no change). Keys under 24 characters are ignored (`lib/agent/api.ts`, `lib/agent/mcp.ts`). No test.
