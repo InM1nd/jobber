@@ -12,7 +12,7 @@ import { readableJob, salaryFromText } from '@/lib/jobs/readable';
 import { MatchMeta } from '@/components/app/match-card';
 import { WEIGHTS, unknownParts } from '@/lib/search/rubric';
 import { clarityQuestions } from '@/lib/tracker/role-clarity';
-import { formatSalaryRange } from '@/lib/text';
+import { formatSalaryRange, seenPosted } from '@/lib/text';
 import { adPay } from '@/lib/sources/salary';
 import type { DemoMatch } from '@/lib/demo/store';
 
@@ -72,6 +72,7 @@ export function MatchDetail({
           {viaOf(match.job.description) && <span>· via {viaOf(match.job.description)}</span>}
           {agent && <span>· found by {agentName}</span>}
           {salary && <span>· {salary}</span>}
+          {seenPosted(match.job) && <span>· {seenPosted(match.job)}</span>}
         </div>
         <a href={match.job.url} target="_blank" rel="noreferrer" className="mt-4 inline-flex h-11 items-center gap-1.5 rounded-full bg-surface-2 px-4 text-[14px] font-semibold transition-colors hover:bg-line">
           Open listing <ArrowUpRight className="size-4 text-accent" />
