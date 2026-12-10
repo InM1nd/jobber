@@ -11,6 +11,7 @@ import { CompanyBrief } from '@/components/app/company-brief';
 import { readableJob, salaryFromText } from '@/lib/jobs/readable';
 import { MatchMeta } from '@/components/app/match-card';
 import { WEIGHTS, unknownParts } from '@/lib/search/rubric';
+import { clarityQuestions } from '@/lib/tracker/role-clarity';
 import { formatSalaryRange } from '@/lib/text';
 import type { DemoMatch } from '@/lib/demo/store';
 
@@ -42,6 +43,7 @@ export function MatchDetail({
   const where = { city: profile.location?.split(',')[0]?.trim() || null, country: profile.country || profile.location?.split(',')[1]?.trim() || null };
   const sub = match.subScores;
   const unknown = new Set<string>(sub ? unknownParts(profile, match.job) : []);
+  const askFirst = clarityQuestions(match.job.description);
   // Salary from the source, else the first range written in the ad.
   const pay = match.job.salaryMin || match.job.salaryMax ? null : salaryFromText(match.job.description);
   const salary = formatSalaryRange(match.job.salaryMin ?? pay?.min ?? null, match.job.salaryMax ?? pay?.max ?? null, match.job.currency || pay?.currency || 'EUR');
@@ -121,6 +123,16 @@ export function MatchDetail({
       )}
 
       <RequirementsList items={match.requirements} />
+
+      {askFirst.length > 0 && (
+        <section className="rounded-[var(--radius-card)] border border-line bg-surface px-5 py-4">
+          <p className="mb-1 text-[14px] font-medium">Ask before you commit</p>
+          <p className="mb-2.5 text-[13.5px] text-muted">The ad leaves {askFirst.length} of 6 basics open. Worth asking the recruiter:</p>
+          <ul className="space-y-1.5">
+            {askFirst.map((q) => <li key={q} className="flex gap-2.5 text-[14px] leading-snug"><span className="text-muted">?</span><span>{q}</span></li>)}
+          </ul>
+        </section>
+      )}
 
       {sections.length > 0 && <AdSections sections={sections} />}
 
