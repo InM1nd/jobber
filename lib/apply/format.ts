@@ -5,6 +5,8 @@ export interface DraftItem extends FormQuestion {
   answer: string;
   /** Fact guard: names/numbers in the answer that the CV, facts and job post don't back. */
   unverified?: string[];
+  /** The user wrote or changed this answer by hand: offered again on later forms (lib/apply/saved-answers.ts). */
+  edited?: boolean;
 }
 export interface ApplicationDrafts {
   v: 1;

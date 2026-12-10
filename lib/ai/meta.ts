@@ -12,7 +12,7 @@ export const PROMPT_VERSIONS = {
   letter: 'letter@3',
   advice: 'advice@2',
   tailoredCv: 'tailor-cv@2',
-  drafts: 'drafts@2',
+  drafts: 'drafts@3',
   followUp: 'followup@2',
   brief: 'brief@1',
   prep: 'prep@2',

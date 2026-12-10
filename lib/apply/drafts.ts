@@ -16,6 +16,7 @@ export function draftStyle(first: string | null) {
 - Form answers: 2–5 sentences each, plain and direct. Short factual questions (salary, notice, permit, links, German, location, how heard) get one or two sentences.
 - Choice / yes-no questions: answer with exactly one of the given options (verbatim) when one is true, then nothing else; if none is clearly true from the facts, write "[check: …]" with what to verify.
 - Only real facts from the CV and the candidate's facts. Never invent employers, numbers, degrees, years, skills, links or certificates. If a question needs a fact you don't have, write "[fill in: …]".
+- Never guess work permit, salary, notice period or start date: take them from the facts or an earlier answer, else "[fill in: …]".
 - No clichés ("passionate", "fast-paced", "team player", "I hope", "leverage"), no bold, no bullet lists, no emoji, no em-dash chains.
 - Write in English (German only if the question itself is in German).`;
 }
@@ -30,6 +31,8 @@ export type DraftsInput = {
   fullName: string | null;
   /** Other profile values that may back a claim (location, languages, skills). */
   profileFacts?: string[];
+  /** The candidate's own answers to the same questions on earlier forms (savedFor). */
+  saved?: Array<{ id: string; question: string; answer: string }>;
 };
 
 export function draftsPrompt(input: DraftsInput) {
@@ -48,6 +51,7 @@ Candidate CV:
 
 ${factsForPrompt(input.facts)}
 ${input.writingRules ? `\nCandidate's own writing rules:\n"""${input.writingRules.slice(0, 3000)}"""\n` : ''}${input.notes ? `\nTracker notes (facts; may be Russian):\n"""${input.notes.slice(0, 1500)}"""\n` : ''}
+${input.saved?.length ? `\nThe candidate's own answers to these questions on earlier forms (their words: reuse them, change only what this company or role needs):\n${JSON.stringify(input.saved.map(({ id, answer }) => ({ id, answer })))}\n` : ''}
 ${draftStyle(firstName(input.fullName))}
 
 Questions (JSON):
@@ -77,7 +81,7 @@ export const clean = (s: string, first: string | null = null) => {
 export function guardDrafts(items: DraftItem[], input: DraftsInput): DraftItem[] {
   const base = [
     input.cvText, input.facts, input.fullName, input.company, input.role, input.description, input.notes,
-    ...(input.profileFacts || []),
+    ...(input.profileFacts || []), ...(input.saved || []).map((s) => s.answer),
   ];
   return items.map((item) => {
     const { unverified: _old, ...rest } = item;
