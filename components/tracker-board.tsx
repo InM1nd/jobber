@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { EmptyState, capsClass, fieldClass, fitOf, FIT_TEXT } from '@/components/ui/kit';
 import { haptic } from '@/components/telegram-ui';
 import { cn } from '@/lib/utils';
-import { FitPanel, FollowUpPanel, PrepareApplicationPanel, ReplyPanel } from '@/components/tracker-extras';
+import { DebriefPanel, FitPanel, FollowUpPanel, PrepareApplicationPanel, ReplyPanel } from '@/components/tracker-extras';
 import { OPEN_APPLICATION } from '@/lib/tracker/attention';
 import { followUpCell } from '@/lib/tracker/followup-plan';
 import { SKIP_REASONS, skipReasonOf, withSkipReason } from '@/lib/tracker/skip';
@@ -340,6 +340,9 @@ function DetailSheet({ app, onClose, onPatch }: { app: App; onClose: () => void;
           <>
             <FollowUpPanel app={app} />
             <ReplyPanel key={`reply-${app.id}`} app={app} />
+            {(app.status === 'interview' || app.status === 'on_hold' || app.status === 'offer' || app.status === 'rejected') && (
+              <DebriefPanel key={`debrief-${app.id}`} app={{ ...app, notes }} onAppend={async (line) => { const next = [notes.trim(), line].filter(Boolean).join('\n'); setNotes(next); await onPatch({ notes: next }); }} />
+            )}
           </>
         )}
 

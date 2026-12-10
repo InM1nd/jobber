@@ -4,6 +4,7 @@ import { cn } from '@/lib/utils';
 import { Chip, ChipChoice, ChipList, ChipMulti, Toggle } from '@/components/chips';
 import { fieldClass } from '@/components/ui/kit';
 import { LANG_LEVELS, WORK_FIELDS, type Draft } from '@/lib/profile/draft';
+import { parseStories, storyGaps } from '@/lib/tracker/stories';
 
 /** Sections of the guided profile form. Each works on the whole Draft. */
 export type Section = 'work' | 'where' | 'languages' | 'level' | 'type' | 'avoid' | 'tuning';
@@ -229,8 +230,9 @@ export function TuningSection({ draft, set, writingRules, setWritingRules, part 
       </>}
       {show('writing') && setWritingRules && (
         <label className="block">
-          <Label hint="How cover letters should sound">Writing rules</Label>
+          <Label hint="How cover letters should sound, and your stories">Writing rules</Label>
           <textarea className={cn(fieldClass, 'min-h-[96px] resize-y')} value={writingRules || ''} onChange={(e) => setWritingRules(e.target.value)} />
+          <StoryHint text={writingRules || ''} />
         </label>
       )}
     </div>
@@ -258,3 +260,17 @@ export const SECTIONS: Record<Section, (p: Props) => React.ReactNode> = {
   avoid: AvoidSection,
   tuning: TuningSection,
 };
+
+/** Interview stories in the writing rules ("Story: …" + "Tags: …") and the themes none covers yet (lib/tracker/stories.ts). */
+function StoryHint({ text }: { text: string }) {
+  const stories = parseStories(text);
+  if (!stories.length) {
+    return <span className="mt-1.5 block text-[13px] text-muted">Interview stories: add a line “Story: title”, the story, then “Tags: leadership, conflict”. Prep packs pick from them.</span>;
+  }
+  const gaps = storyGaps(stories);
+  return (
+    <span className="mt-1.5 block text-[13px] text-muted">
+      {stories.length} {stories.length === 1 ? 'story' : 'stories'}{gaps.length ? ` · no story yet about: ${gaps.join(', ')}` : ' · every common theme covered'}
+    </span>
+  );
+}

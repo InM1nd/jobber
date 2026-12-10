@@ -116,5 +116,50 @@ export function unverifiedFacts(input: string, sources: FactSources): string[] {
   for (const m of text.matchAll(CREDENTIAL)) {
     if (!sources.text.includes(m[1].toLowerCase().slice(0, 7))) flag(m[1]);
   }
+  for (const f of inflatedClaims(text, sources)) flag(f);
+  for (const f of upgradedTitles(text, sources)) flag(f);
   return flags;
+}
+
+/** Verbs that claim ownership, and verbs that claim a part. "contributed to X" in the CV must not become "led X". */
+const STRONG_VERB = /\b(led|lead|leading|headed|owned|architected|spearheaded|directed|managed|founded|built|created|designed|launched|drove|established|initiated)\b/gi;
+const WEAK_VERB = /\b(contribut\w*|help(?:ed|ing)?|support(?:ed|ing)?|assist(?:ed|ing)?|participat\w*|involved|worked on|used|using|was part of|took part)\b/i;
+const STOP = new Set(['with', 'from', 'into', 'that', 'this', 'their', 'there', 'which', 'while', 'about', 'across', 'over', 'team', 'teams', 'company', 'work', 'project', 'projects', 'new', 'our', 'the', 'and', 'for']);
+
+const contentWords = (s: string) => (s.toLowerCase().match(/[\p{L}\p{N}+#.]{4,}/gu) || []).filter((w) => !STOP.has(w));
+
+/**
+ * A strong verb in the text where the sources tell the same thing with a weak one: "led the migration" when
+ * the CV says "contributed to the migration". Flags "led … (sources: contributed)". Idea from career-ops
+ * verify-cv-facts.mjs (scopeInflationClaims, delegatedAuthorshipClaims, MIT).
+ */
+export function inflatedClaims(text: string, sources: FactSources): string[] {
+  const out: string[] = [];
+  const said = sources.text.split(/[.!?;\n]+/).filter((l) => WEAK_VERB.test(l));
+  if (!said.length) return out;
+  for (const m of text.matchAll(STRONG_VERB)) {
+    const object = contentWords(text.slice(m.index + m[0].length, m.index + m[0].length + 80)).slice(0, 5);
+    if (object.length < 2) continue;
+    const verb = m[0].toLowerCase();
+    const hit = said.find((l) => object.filter((w) => l.includes(w)).length >= 2 && !new RegExp(`\\b${verb}\\b`).test(l));
+    if (!hit) continue;
+    // Backed elsewhere with the same strong verb: fine.
+    if (sources.text.split(/[.!?;\n]+/).some((l) => new RegExp(`\\b${verb}\\b`).test(l) && object.filter((w) => l.includes(w)).length >= 2)) continue;
+    out.push(`${verb} ${object.slice(0, 2).join(' ')} (sources: ${hit.match(WEAK_VERB)![0]})`);
+  }
+  return out;
+}
+
+const LEVEL_TITLE = /\b(Senior|Lead|Principal|Staff|Head of|Chief|Director of)\s+([\p{L}+#./-]+(?:\s+[\p{L}+#./-]+){0,2}?)\s+(Engineer|Developer|Designer|Manager|Architect|Scientist|Analyst|Consultant|Specialist|Owner|Lead|Engineering|Design|Product|Development)\b/gu;
+
+/**
+ * Job titles with a level word ("Senior Frontend Engineer") that no source names: a tailored CV or letter must
+ * not upgrade a title. Idea from career-ops cv-title-check.mjs (MIT).
+ */
+export function upgradedTitles(text: string, sources: FactSources): string[] {
+  const out: string[] = [];
+  for (const m of text.matchAll(LEVEL_TITLE)) {
+    if (!sources.text.includes(m[0].toLowerCase()) && !out.includes(m[0])) out.push(m[0]);
+  }
+  return out;
 }

@@ -46,7 +46,7 @@ export async function PUT(request: Request, context: { params: Promise<{ id: str
   const next: ApplicationDrafts = { ...current, editedAt: new Date().toISOString(), items: current.items.map((it) => {
     if (!edits.has(it.id) || edits.get(it.id) === it.answer) return it;
     const { unverified: _flags, ...rest } = it; // edited by hand: the user vouches for it
-    return { ...rest, answer: edits.get(it.id)! };
+    return { ...rest, answer: edits.get(it.id)!, edited: true };
   }) };
   await prisma.application.update({ where: { id }, data: { coverLetter: JSON.stringify(next) } });
   return NextResponse.json({ ok: true, drafts: next });

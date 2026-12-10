@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { funnel, notesAfterInterview } from './funnel';
+import { funnel, notesAfterInterview, scoreBands } from './funnel';
 
 const now = new Date('2026-10-28T12:00:00Z');
 const ago = (d: number) => new Date(now.getTime() - d * 864e5).toISOString();
@@ -66,5 +66,22 @@ describe('funnel', () => {
     expect(f.weeks).toHaveLength(8);
     expect(f.weeks[7].start).toBe('2026-10-26');
     expect(f.weeks.reduce((s, w) => s + w.count, 0)).toBe(6);
+  });
+
+  it('splits replies by the match score, live score first', () => {
+    const bands = scoreBands([
+      { status: 'interview', score: 60, fit: { score: 88 } },
+      { status: 'applied', score: 86 },
+      { status: 'rejected', score: 72 },
+      { status: 'applied', score: 74 },
+      { status: 'applied', score: 40 },
+      { status: 'applied', score: null },
+    ]);
+    expect(bands).toEqual([
+      { label: '85+', applied: 2, replied: 1, interviews: 1, replyRate: 50 },
+      { label: '70–84', applied: 2, replied: 1, interviews: 0, replyRate: 50 },
+      { label: 'under 55', applied: 1, replied: 0, interviews: 0, replyRate: 0 },
+    ]);
+    expect(funnel([{ status: 'applied', appliedAt: ago(1), score: 80 }, { status: 'applied', appliedAt: ago(1) }], '30', now).scoredApplied).toBe(1);
   });
 });

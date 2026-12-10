@@ -17,6 +17,7 @@ import { calibrationBlock, loadDecisions, type Decision } from './calibration';
 import { parseAiMeta } from '@/lib/ai/meta';
 import { vacancyKeys } from '@/lib/jobs/dedupe';
 import { trackerVerdict } from '@/lib/tracker/link';
+import { postingFlag } from '@/lib/jobs/posting-guard';
 import {
   FACTS_PROMPT, REMOTE_SCORE, RUBRIC_SYSTEM, combine, factsVerdict, languageScore, levelCap, scoreSchema, locationScore, parseAiScores, salaryScore, seniorityScore, type SubScores,
 } from './rubric';
@@ -101,7 +102,7 @@ ${jobs
   .map(({ key, job, tier }) => `<${key}> ${job.title} — ${job.company || job.source.company} (${job.location || (job.remote ? 'Remote' : 'n/a')}; remote: ${job.remote ? 'yes' : 'no'}; location tier: ${tier})\n${jobDigest(job.description, 1600)}`)
   .join('\n\n')}
 
-Return {"results":[{"id":"<job id>","roleFit":0-100,"skills":0-100,"cv":"letter of best CV","reasons":["2 short concrete reasons"],"redFlags":["0-2 concrete concerns, e.g. missing must-have"],"requirements":[{"text":"short requirement","must":true,"skill":"exact name from Skills or null"}],"gist":["2-3 lines of max 12 words: what the person would actually do day to day; the pay, equity or work format only if the ad states them"]${extended ? ',"minYears":null,"austriaEligible":"yes|no|unclear","remoteCountries":[],"workLanguage":"English","workLanguageLevel":"none|A1-C2|native","workLanguageMandatory":false,"contractType":"employee|contract|freelance|b2b|internship|unknown"' : ''}}]} with one entry per job.${extended ? `\n\n${FACTS_PROMPT}` : ''}`;
+Return {"results":[{"id":"<job id>","roleFit":0-100,"skills":0-100,"cv":"letter of best CV","reasons":["2 short concrete reasons"],"redFlags":["0-2 concrete concerns, e.g. missing must-have"],"requirements":[{"text":"short requirement","must":true,"skill":"exact name from Skills or null","quote":"the ad's exact words for it, max 8 words, or null if the ad doesn't state it"}],"gist":["2-3 lines of max 12 words: what the person would actually do day to day; the pay, equity or work format only if the ad states them"]${extended ? ',"minYears":null,"austriaEligible":"yes|no|unclear","remoteCountries":[],"workLanguage":"English","workLanguageLevel":"none|A1-C2|native","workLanguageMandatory":false,"contractType":"employee|contract|freelance|b2b|internship|unknown"' : ''}}]} with one entry per job.${extended ? `\n\n${FACTS_PROMPT}` : ''}`;
 }
 
 export interface ScoreBatchResult {
@@ -141,7 +142,7 @@ export async function scoreJobs(
     json: true,
     schema: scoreSchema(extended),
     temperature: 0.1,
-    maxTokens: 400 + 440 * items.length,
+    maxTokens: 400 + 520 * items.length, // +80 per job for the requirement quotes
     maxWaitMs: 8_000,
   });
   let parsed: unknown = null;
@@ -156,7 +157,7 @@ export async function scoreJobs(
   for (const { key, job, tier, preScore } of keyed) {
     const ai = scores.get(key);
     if (!ai) continue; // stays unscored → retried next time
-    const requirements = classifyRequirements(ai.requirements, profile.skills, cvs.map((c) => c.text));
+    const requirements = classifyRequirements(ai.requirements, profile.skills, cvs.map((c) => c.text), `${job.title}\n${job.description}`);
     const sub: SubScores = {
       role: ai.roleFit,
       skills: blendSkills(ai.skills, requirements),
@@ -170,10 +171,12 @@ export async function scoreJobs(
     const out = ai.facts ? factsVerdict(profile, ai.facts) : null;
     const cvIndex = ai.cv ? LETTERS.indexOf(ai.cv[0]) : 0;
     const cv = cvs[cvIndex >= 0 && cvIndex < cvs.length ? cvIndex : 0];
+    // Text aimed at AI tools or look-alike letters in the ad: shown, never acted on (lib/jobs/posting-guard.ts).
+    const guard = postingFlag(`${job.title}\n${job.description}`);
     const data = {
       score,
       reasons: ai.reasons,
-      redFlags: out ? [out, ...ai.redFlags] : ai.redFlags,
+      redFlags: [out, guard, ...ai.redFlags].filter((f): f is string => Boolean(f)),
       priority: priorityFromScore(score),
       filtered: Boolean(out),
       cvId: cv?.id || null,

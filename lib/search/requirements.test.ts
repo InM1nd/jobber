@@ -71,3 +71,21 @@ describe('stack context and alternatives', () => {
     expect(blendSkills(90, items)).toBe(79);
   });
 });
+
+describe('requirement quotes', () => {
+  it('marks a requirement as stated only when its quote is really in the ad', async () => {
+    const { classifyRequirements, quotedInAd } = await import('./requirements');
+    const ad = 'Your profile:\n• 3+ years with React and\n  TypeScript\n• “Fluent” German';
+    expect(quotedInAd('3+ years with React and TypeScript', ad)).toBe(true);
+    expect(quotedInAd('fluent german', ad)).toBe(true);
+    expect(quotedInAd('5 years of Kubernetes', ad)).toBe(false);
+    expect(quotedInAd(null, ad)).toBe(false);
+    const items = classifyRequirements(
+      [{ text: 'React', must: true, skill: 'React', quote: 'years with React' }, { text: 'Kubernetes', must: true, skill: null, quote: null }],
+      ['React'], ['React apps'], ad,
+    );
+    expect(items.map((i) => i.stated)).toEqual([true, false]);
+    // Without the ad (older callers) nothing is marked.
+    expect(classifyRequirements([{ text: 'React', must: true, skill: 'React' }], ['React'], ['React'])[0].stated).toBeUndefined();
+  });
+});

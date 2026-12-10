@@ -101,8 +101,9 @@ or `POST /api/mcp` with Bearer Claude key. OPTIONS → 204 with CORS. GET/HEAD/D
 - V14. Only changes to scored profile fields trigger a re-score, and the order of list entries doesn't matter. `quality.test.ts` (`scoringChanged`).
 - V15. Calibration uses at most 3 interview, 4 applied and 5 skipped decisions, skips with a reason first, and is empty with fewer than 2 decisions.
   `quality.test.ts`, `lib/search/digest.test.ts`.
-- V16. The fact guard flags names, acronyms, numbers, links and credentials that no source backs. It stays quiet on backed facts and never
-  rewrites. `lib/ai/fact-guard.test.ts`. Form drafts check text answers only. `lib/apply/apply.test.ts`.
+- V16. The fact guard flags names, acronyms, numbers, links and credentials that no source backs, a strong verb ("led", "built") where the
+  sources tell the same work with a weak one ("contributed", "used"), and a level title ("Senior … Engineer") no source names. It stays quiet
+  on backed facts and never rewrites. `lib/ai/fact-guard.test.ts`. Form drafts check text answers only. `lib/apply/apply.test.ts`.
 - V17. A replaced letter is kept as a version, up to 12. Outputs from an older prompt version are stale. `lib/apply/letter.test.ts`.
 - V18. Agent jobs need a link, text or a full ad; a description under 150 characters counts as incomplete. `lib/agent/jobs.test.ts`.
   At most 25 items per call, and agent picks never create tracker rows (`app/api/agent/jobs/route.ts`, `lib/agent/jobs.ts`). No test.
@@ -118,7 +119,8 @@ or `POST /api/mcp` with Bearer Claude key. OPTIONS → 204 with CORS. GET/HEAD/D
   gets one reminder; `followUpSent` blocks repeats (`app/api/cron/follow-ups/route.ts`). No test.
 - V26. The Review deck shows undecided cards, and "later" cards only once their time comes (3 days). `lib/tracker/deck.test.ts`.
   Score ≥ max(50, `minScore`), at most 15 cards, and Undo deletes only an untouched row it created (`lib/tracker/deck.ts`, `lib/tracker/decide.ts`). No test.
-- V27. For employer replies, code decides any status change. An application id is trusted only if the company matches. `lib/replies/classify.test.ts`.
+- V27. For employer replies, code decides any status change. An application id is trusted only if the company matches. A reply with scam signs
+  (gift cards or crypto, fees, a job without an interview, a chat app, a free-mail sender) changes no status; a request for bank or ID details only warns (`scamSignals`, `holdsStatus`). `lib/replies/classify.test.ts`.
 - V28. Scrapers run only with `OWNER_SCRAPERS` plus the allowlist (or `SCRAPER_ALLOW_ALL`), and scraped text is scrubbed. `lib/scrapers/scrapers.test.ts`.
 - V29. The onboarding search plan keeps only companies from the verified seed list. `lib/ai/cv-profile.test.ts`.
 - V30. Claude runs inside `runAi` for a user with their own Anthropic key (ApiKey `anthropic`, own-key quota), else for the owner with
@@ -149,6 +151,17 @@ or `POST /api/mcp` with Bearer Claude key. OPTIONS → 204 with CORS. GET/HEAD/D
   `sourceSpecs`). Their jobs end with a credit line (`viaLine`: "via EURES", "via 4dayweek.io"). A 4dayweek remote role lists its allowed countries
   as "Remote (Austria, …)" so the pre-filter drops roles closed to the user's country. JOIN reads `island-page-data` (list + newest 10 job pages)
   and fails loudly when a company page has none. `lib/sources/eures.test.ts`, `fourdayweek.test.ts`, `join.test.ts`, `parsers.test.ts`.
+- V39. Job text is stored without invisible characters (zero-width, bidi, Unicode tags, soft hyphen, BOM), and `stripHtml` drops CSS-hidden elements.
+  An ad with lines aimed at AI tools or words in mixed alphabets gets a red flag; nothing is blocked (`lib/jobs/posting-guard.ts`). `posting-guard.test.ts`.
+- V40. Without a source range, the salary sub-score reads the ad (`adPay`): a figure under 15k is monthly and counts × 14; a collective-agreement
+  minimum is a floor: 100 at or above the user's minimum, 70 below it. `lib/sources/salary.test.ts`, `rubric.test.ts`.
+- V41. A requirement is `stated` only when code finds the model's quote in the ad; unstated ones are marked, with no effect on the score. `requirements.test.ts`.
+- V42. Advisory checks with no effect on the score: sub-scores resting on a default show "not stated" (`unknownParts`); 3+ of 6 role basics missing
+  lists questions to ask (`lib/tracker/role-clarity.ts`); the funnel splits replies by score band (`scoreBands`, judged from 20 scored applications).
+  `rubric.test.ts`, `role-clarity.test.ts`, `funnel.test.ts`.
+- V43. Form drafts reuse the newest hand-edited answer to the same question from the user's other applications, never letters or "why us" answers
+  (`lib/apply/saved-answers.ts`). Prep packs name story themes without a story ("Story:" + "Tags:" in the writing rules) and read "Debrief:" note
+  lines from applications at the same company (`lib/tracker/stories.ts`). `saved-answers.test.ts`, `stories.test.ts`.
 
 ## §T Tasks
 
@@ -185,6 +198,7 @@ or `POST /api/mcp` with Bearer Claude key. OPTIONS → 204 with CORS. GET/HEAD/D
 | T29 | > | Conversion: company brief, interview prep | `feat/conversion` |
 | T30 | > | Local scheduler (systemd user timers), per-run fetch threshold, cron locks | `feat/coverage` |
 | T32 | > | More sources: JOIN fix, EURES, 4dayweek.io, remote-company list, Jooble country host | `feat/more-sources` |
+| T33 | > | Ideas from career-ops, job-agent, ResumeSkills: posting guard, scam signs, replies by score, unknown sub-scores, role clarity, fact-guard verbs and titles, requirement quotes, Austrian pay, saved answers, story gaps and debriefs | `feat/career-ops-ideas` |
 | T31 | > | Austria coverage: re-check old matches, recruiter reposts, local runner + DEVjobs fix, WeAreDevelopers, Austrian seed boards watched, Claude spend | `feat/austria-coverage` |
 
 ## §B Bug log

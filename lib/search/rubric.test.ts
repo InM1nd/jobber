@@ -238,3 +238,24 @@ describe('job facts (owner Claude scoring)', () => {
     expect((scoreSchema(false) as any).properties.results.items.required).not.toContain('minYears');
   });
 });
+
+describe('unknown sub-scores', () => {
+  it('marks defaults the ad gives no basis for', async () => {
+    const { unknownParts } = await import('./rubric');
+    expect(unknownParts({ salaryMin: 50000 }, { title: 'Frontend Engineer', description: 'Build things with React.' })).toEqual(['salary', 'language', 'seniority']);
+    expect(unknownParts({ salaryMin: 50000 }, { title: 'Senior Frontend Engineer', description: 'English C1 required. 4+ years of experience.', salaryMin: 60000 })).toEqual([]);
+    expect(unknownParts({}, { title: 'Senior Engineer', description: 'Fluent German.', salaryMin: 60000 })).toEqual(['salary']);
+  });
+});
+
+describe('salary from the ad text', () => {
+  it('reads a KV minimum as a floor and monthly pay × 14', () => {
+    const kv = (m: string) => ({ description: `KV-Mindestgehalt € ${m} brutto/Monat, Überzahlung möglich.` });
+    expect(salaryScore({ salaryMin: 45000 }, kv('3.500'))).toBe(100); // 49k floor ≥ 45k
+    expect(salaryScore({ salaryMin: 60000 }, kv('3.500'))).toBe(70); // floor below: open upwards, neutral
+    expect(salaryScore({ salaryMin: 60000 }, { description: 'Gehalt: EUR 3.000 - 3.300 brutto monatlich' })).toBe(20); // 42k–46.2k
+    expect(salaryScore({ salaryMin: 50000 }, { description: 'We offer a great team.' })).toBe(70);
+    // A range from the source wins over the text.
+    expect(salaryScore({ salaryMin: 60000 }, { salaryMin: 65000, description: 'KV € 2.500 brutto/Monat' })).toBe(100);
+  });
+});

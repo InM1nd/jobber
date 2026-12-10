@@ -10,11 +10,20 @@ import { MatchActions } from '@/components/app/match-actions';
 import { CompanyBrief } from '@/components/app/company-brief';
 import { readableJob, salaryFromText } from '@/lib/jobs/readable';
 import { MatchMeta } from '@/components/app/match-card';
-import { WEIGHTS } from '@/lib/search/rubric';
+import { WEIGHTS, unknownParts } from '@/lib/search/rubric';
+import { clarityQuestions } from '@/lib/tracker/role-clarity';
 import { formatSalaryRange } from '@/lib/text';
+import { adPay } from '@/lib/sources/salary';
 import type { DemoMatch } from '@/lib/demo/store';
 
 const SUB_LABEL: Record<string, string> = { role: 'Role fit', skills: 'Skills', seniority: 'Level', location: 'Location', language: 'Language', salary: 'Salary' };
+
+/** Why a sub-score is a default, not a judgement (unknownParts). */
+const UNKNOWN_HINT: Record<string, string> = {
+  salary: 'The ad states no salary, or you set no minimum: a neutral 70.',
+  language: 'The ad names no language level: counted as fine.',
+  seniority: 'No level in the title and no years in the ad: a neutral score.',
+};
 
 /** Match detail body: shared by the mobile detail page and the desktop right-hand panel. */
 export function MatchDetail({
@@ -29,14 +38,20 @@ export function MatchDetail({
   research?: boolean;
   /** "Write it with Claude" link when the Claude connector is on. */
   claudeUrl?: string | null;
-  profile: { location?: string | null; country?: string | null };
+  profile: { location?: string | null; country?: string | null; salaryMin?: number | null };
   cvs: Array<{ id: string; label: string }>;
 }) {
   const where = { city: profile.location?.split(',')[0]?.trim() || null, country: profile.country || profile.location?.split(',')[1]?.trim() || null };
   const sub = match.subScores;
+  const unknown = new Set<string>(sub ? unknownParts(profile, match.job) : []);
+  const askFirst = clarityQuestions(match.job.description);
   // Salary from the source, else the first range written in the ad.
   const pay = match.job.salaryMin || match.job.salaryMax ? null : salaryFromText(match.job.description);
-  const salary = formatSalaryRange(match.job.salaryMin ?? pay?.min ?? null, match.job.salaryMax ?? pay?.max ?? null, match.job.currency || pay?.currency || 'EUR');
+  // Neither: the ad's own figure, a monthly one × 14, marked when it's the collective-agreement minimum.
+  const adFigure = !pay?.min && !match.job.salaryMin && !match.job.salaryMax ? adPay(match.job.description) : null;
+  const salary = adFigure
+    ? `${formatSalaryRange(adFigure.min, adFigure.max ?? null, 'EUR')}${adFigure.floor ? ' (KV minimum, can be more)' : ''}`
+    : formatSalaryRange(match.job.salaryMin ?? pay?.min ?? null, match.job.salaryMax ?? pay?.max ?? null, match.job.currency || pay?.currency || 'EUR');
   const sections = readableJob(match.job.description);
   const place = [match.job.location, match.job.remote && !/remote/i.test(match.job.location || '') ? 'Remote' : null].filter(Boolean).join(' · ');
   const agent = match.aiMeta?.agent;
@@ -91,8 +106,8 @@ export function MatchDetail({
           {sub && <div className="space-y-2.5">
             {(Object.keys(WEIGHTS) as Array<keyof typeof WEIGHTS>).map((k) => (
               <div key={k} className="flex items-center gap-3 text-[13px]">
-                <span className="w-[72px] shrink-0 text-muted">{SUB_LABEL[k]}</span>
-                <span className="relative h-1.5 flex-1 overflow-hidden rounded-full bg-surface-2">
+                <span className="w-[72px] shrink-0 text-muted">{SUB_LABEL[k]}{unknown.has(k) && <span className="block text-[12px] leading-tight" title={UNKNOWN_HINT[k]}>not stated</span>}</span>
+                <span className={`relative h-1.5 flex-1 overflow-hidden rounded-full bg-surface-2${unknown.has(k) ? ' opacity-45' : ''}`}>
                   <span className={`absolute inset-y-0 left-0 rounded-full ${(sub[k] ?? 0) >= 75 ? 'bg-fit-strong' : (sub[k] ?? 0) >= 55 ? 'bg-fit-good' : (sub[k] ?? 0) >= 35 ? 'bg-fit-ok' : 'bg-fit-weak'}`} style={{ width: `${sub[k] ?? 0}%` }} />
                 </span>
                 <span className="w-7 shrink-0 text-right tabular-nums">{sub[k] ?? '–'}</span>
@@ -113,6 +128,16 @@ export function MatchDetail({
       )}
 
       <RequirementsList items={match.requirements} />
+
+      {askFirst.length > 0 && (
+        <section className="rounded-[var(--radius-card)] border border-line bg-surface px-5 py-4">
+          <p className="mb-1 text-[14px] font-medium">Ask before you commit</p>
+          <p className="mb-2.5 text-[13.5px] text-muted">The ad leaves {askFirst.length} of 6 basics open. Worth asking the recruiter:</p>
+          <ul className="space-y-1.5">
+            {askFirst.map((q) => <li key={q} className="flex gap-2.5 text-[14px] leading-snug"><span className="text-muted">?</span><span>{q}</span></li>)}
+          </ul>
+        </section>
+      )}
 
       {sections.length > 0 && <AdSections sections={sections} />}
 

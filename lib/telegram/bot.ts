@@ -8,7 +8,7 @@ import { linkTelegramToUser, signInWithTelegram, updateApplication } from '@/lib
 import { confirmLogin, loginChoices, loginInvite } from '@/lib/auth/bot-login';
 import { loginStore } from '@/lib/auth/bot-login-store';
 import { handleReply, type ReplyOutcome } from '@/lib/replies/handle';
-import { KIND_LABEL, STATUS_LABEL } from '@/lib/replies/classify';
+import { KIND_LABEL, STATUS_LABEL, holdsStatus } from '@/lib/replies/classify';
 import { googleCalendarUrl, interviewTitle } from '@/lib/replies/calendar';
 
 let botInstance: Bot | null = null;
@@ -288,6 +288,7 @@ export function replyMessage(o: ReplyOutcome): string {
   const r = o.reading;
   const head = `${KIND_LABEL[r.kind]}${o.application ? ` — ${o.application.company} · ${o.application.role}` : r.company ? ` — ${r.company}` : ''}`;
   const lines = [head, r.summary];
+  if (r.scam?.length) lines.push(`⚠️ ${o.newStatus || !holdsStatus(r.scam) ? 'Check this message' : 'Possible scam, so the tracker status stays as it is'}:\n${r.scam.map((x) => `– ${x}`).join('\n')}`);
   if (o.application) {
     lines.push(o.newStatus ? `Tracker: ${STATUS_LABEL[o.previousStatus || ''] || o.previousStatus} → ${STATUS_LABEL[o.newStatus] || o.newStatus}. Noted in the application.` : 'Noted in the application.');
   } else {
