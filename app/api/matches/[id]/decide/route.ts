@@ -10,7 +10,7 @@ export const maxDuration = 60;
 const DECISIONS: Decision[] = ['apply', 'skip', 'later'];
 
 /**
- * Review: {decision: apply|skip|later, reason?} · {action: "reason", reason} · {action: "undo"}.
+ * Match decision: {decision: apply|skip|later, reason?} · {action: "reason", reason} · {action: "undo"}.
  * "apply" answers at once; the letter and the Telegram apply pack are prepared after the response.
  */
 export async function POST(request: Request, context: { params: Promise<{ id: string }> }) {

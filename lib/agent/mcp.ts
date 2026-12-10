@@ -13,6 +13,8 @@ import { LEVELS } from '@/lib/profile/draft';
 import { CvInput, deleteCv, patchProfile, ProfilePatch, profileView, upsertCv } from '@/lib/profile/write';
 import { notesAfterInterview } from '@/lib/tracker/funnel';
 import { dropTracked, notTracked } from '@/lib/tracker/link';
+import { decide } from '@/lib/tracker/decide';
+import { SKIP_REASONS } from '@/lib/tracker/skip';
 
 const same = (a: string, b: string) => timingSafeEqual(createHash('sha256').update(a).digest(), createHash('sha256').update(b).digest());
 const valid = (k?: string) => Boolean(k && k.length >= 24);
@@ -186,6 +188,21 @@ export function buildServer(ownerId: string) {
       annotations: { readOnlyHint: true },
     },
     async ({ hours, type }) => out(await sourceStats(ownerId, hours ?? 24, type)),
+  );
+  server.registerTool(
+    'decide_match',
+    {
+      description: `Decide on a job match (id from list_matches): apply = a tracker row "To apply" linked to the job (an existing row for the same posting is reused); skip = out of Matches, an open "To apply" row for it moves to Skip, and the reason teaches the scorer (examples only, never title rules); later = not shortlisted again for 3 days. reason (skip only): ${SKIP_REASONS.join(' | ')}. Needs write access.`,
+      inputSchema: { id: z.string(), decision: z.enum(['apply', 'skip', 'later']), reason: z.string().max(60).optional() },
+    },
+    async ({ id, decision, reason }) => {
+      if (!canWrite()) return err(READ_ONLY);
+      const why = reason ? SKIP_REASONS.find((r) => r.toLowerCase() === reason.trim().toLowerCase()) : undefined;
+      if (reason && !why) return err(`Unknown reason "${reason}". Use one of: ${SKIP_REASONS.join(', ')}.`);
+      const r = await decide(ownerId, id, decision, decision === 'skip' ? why : undefined);
+      if (!r) return err('Not found');
+      return out(r);
+    },
   );
   server.registerTool(
     'save_cover_letter',

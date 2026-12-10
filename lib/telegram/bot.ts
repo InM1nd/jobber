@@ -10,6 +10,8 @@ import { loginStore } from '@/lib/auth/bot-login-store';
 import { handleReply, type ReplyOutcome } from '@/lib/replies/handle';
 import { KIND_LABEL, STATUS_LABEL, holdsStatus } from '@/lib/replies/classify';
 import { googleCalendarUrl, interviewTitle } from '@/lib/replies/calendar';
+import { withSkipReason } from '@/lib/tracker/skip';
+import { appliedRow, itemNumber, itemRow, pressedText, reasonAt, reasonRows, replaceRows, skippedRow, type Button } from '@/lib/telegram/autopilot';
 
 let botInstance: Bot | null = null;
 
@@ -253,7 +255,8 @@ function setupBotCommands(bot: Bot) {
     }
   });
 
-  // "✅ Sent" on an apply pack: the application goes to Applied (date + follow-up), with Undo.
+  // "✅ Sent" on an apply pack, or "Подался" on the morning shortlist: the application goes to Applied (date + follow-up),
+  // with Undo. Only the pressed item's buttons change, so the other shortlist items keep theirs.
   bot.callbackQuery(/^A:([\w-]{8,64})$/, async (ctx) => {
     const appId = ctx.match[1];
     const user = await getPrisma().user.findUnique({ where: { telegramId: String(ctx.from?.id) }, select: { id: true } }).catch(() => null);
@@ -264,23 +267,63 @@ function setupBotCommands(bot: Bot) {
     }
     if (app.status === 'to_apply' || app.status === 'check_listing') await updateApplication(user.id, app.id, { status: 'applied' });
     await ctx.answerCallbackQuery({ text: 'Marked as applied. Follow-up reminder set.' });
-    await ctx.editMessageReplyMarkup({
-      reply_markup: { inline_keyboard: [[{ text: '✓ Applied — undo', callback_data: `U:${app.id}:${app.status}` }]] },
-    }).catch(() => {});
+    const n = itemNumber(pressedText(keyboardOf(ctx), ctx.callbackQuery.data));
+    await editRows(ctx, app.id, [appliedRow(app.id, app.status, n)]);
+  });
+
+  // "Не моё" on the morning shortlist: ask why (skip reasons teach the scorer; they are examples, never title rules).
+  bot.callbackQuery(/^S:([\w-]{8,64})$/, async (ctx) => {
+    const appId = ctx.match[1];
+    const user = await getPrisma().user.findUnique({ where: { telegramId: String(ctx.from?.id) }, select: { id: true } }).catch(() => null);
+    const app = user ? await getPrisma().application.findFirst({ where: { id: appId, userId: user.id }, select: { id: true } }) : null;
+    if (!app) {
+      await ctx.answerCallbackQuery({ text: 'Couldn’t find this application.', show_alert: true });
+      return;
+    }
+    await ctx.answerCallbackQuery({ text: 'Why not?' });
+    await editRows(ctx, app.id, reasonRows(app.id, itemNumber(pressedText(keyboardOf(ctx), ctx.callbackQuery.data)) ?? 0));
+  });
+
+  bot.callbackQuery(/^R:([\w-]{8,64}):(\d|x):(\d{1,2})$/, async (ctx) => {
+    const [, appId, key, num] = ctx.match;
+    const user = await getPrisma().user.findUnique({ where: { telegramId: String(ctx.from?.id) }, select: { id: true } }).catch(() => null);
+    const app = user ? await getPrisma().application.findFirst({ where: { id: appId, userId: user.id }, select: { id: true, status: true, notes: true } }) : null;
+    if (!app) {
+      await ctx.answerCallbackQuery({ text: 'Couldn’t find this application.', show_alert: true });
+      return;
+    }
+    const reason = reasonAt(key);
+    const prev = app.status === 'skip' ? 'to_apply' : app.status;
+    await getPrisma().application.update({ where: { id: app.id }, data: { status: 'skip', ...(reason ? { notes: withSkipReason(app.notes, reason) } : {}) } });
+    await ctx.answerCallbackQuery({ text: reason ? `Skipped: ${reason}` : 'Skipped' });
+    await editRows(ctx, app.id, [skippedRow(app.id, prev, Number(num), reason)]);
   });
 
   bot.callbackQuery(/^U:([\w-]{8,64}):([a-z_]{2,20})$/, async (ctx) => {
     const [, appId, status] = ctx.match;
     const user = await getPrisma().user.findUnique({ where: { telegramId: String(ctx.from?.id) }, select: { id: true } }).catch(() => null);
-    const app = user ? await getPrisma().application.findFirst({ where: { id: appId, userId: user.id }, select: { id: true } }) : null;
+    const app = user ? await getPrisma().application.findFirst({ where: { id: appId, userId: user.id }, select: { id: true, status: true, notes: true } }) : null;
     if (!app || !STATUS_LABEL[status]) {
       await ctx.answerCallbackQuery({ text: 'Can’t undo this one.', show_alert: true });
       return;
     }
-    await getPrisma().application.update({ where: { id: app.id }, data: { status } });
+    // Undoing a skip also drops its "Skipped: …" line, so calibration stops reading it.
+    const notes = app.status === 'skip' && status !== 'skip' ? { notes: withSkipReason(app.notes, null) || null } : {};
+    await getPrisma().application.update({ where: { id: app.id }, data: { status, ...notes } });
     await ctx.answerCallbackQuery({ text: `Back to ${STATUS_LABEL[status]}` });
-    await ctx.editMessageReplyMarkup({ reply_markup: { inline_keyboard: [] } }).catch(() => {});
+    // A shortlist item gets its two buttons back; anywhere else the Undo row goes away.
+    const n = itemNumber(pressedText(keyboardOf(ctx), ctx.callbackQuery.data));
+    await editRows(ctx, app.id, n ? [itemRow(n, app.id)] : []);
   });
+}
+
+type CallbackCtx = { callbackQuery: { message?: { reply_markup?: { inline_keyboard: unknown[][] } } }; editMessageReplyMarkup: (o: { reply_markup: { inline_keyboard: never } }) => Promise<unknown> };
+const keyboardOf = (ctx: CallbackCtx) => ctx.callbackQuery.message?.reply_markup?.inline_keyboard as Button[][] | undefined;
+
+/** Replaces one application's rows in the pressed message's keyboard; the rest stays. */
+async function editRows(ctx: CallbackCtx, appId: string, rows: Button[][]) {
+  const next = replaceRows(keyboardOf(ctx) ?? [], appId, rows);
+  await ctx.editMessageReplyMarkup({ reply_markup: { inline_keyboard: next as never } }).catch(() => {});
 }
 
 /** The bot's answer to a forwarded reply. */
@@ -363,7 +406,7 @@ export async function sendDailyDigest(userId: string) {
   const base = process.env.NEXT_PUBLIC_APP_URL || '';
   await sendTelegramButtons(
     user.telegramId,
-    `${fresh.length} new ${fresh.length === 1 ? 'match' : 'matches'} to review (~${Math.max(1, Math.round(fresh.length / 3))} min)\n\n${lines.join('\n')}\n\nSwipe right to apply — the letter and the apply link come back here.`,
-    base ? [[{ text: `Review ${fresh.length}`, web_app: { url: `${base}/dashboard/review` } }]] : [],
+    `${fresh.length} new ${fresh.length === 1 ? 'match' : 'matches'} to look at (~${Math.max(1, Math.round(fresh.length / 3))} min)\n\n${lines.join('\n')}\n\nTap “I’ll apply” on a match — the letter and the apply link come back here.`,
+    base ? [[{ text: `Open ${fresh.length} in Jobber`, web_app: { url: `${base}/dashboard/matches` } }]] : [],
   );
 }

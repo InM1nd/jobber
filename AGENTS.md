@@ -43,13 +43,13 @@ Run the smallest check that proves the change:
 
 ## Project map
 
-- `app/(dashboard)/dashboard/*`: Matches, Review, Tracker, Profile, Settings, Onboarding pages.
+- `app/(dashboard)/dashboard/*`: Matches, Tracker, Profile, Settings, Onboarding pages.
 - `app/api/cron/*`: scheduled routes. `app/api/agent/*`, `app/api/mcp/*`: agent API and remote MCP. `app/api/telegram`: bot webhook.
 - `lib/sources/*`: one adapter per board. `lib/scrapers/*`: owner-only Austrian scrapers. `lib/companies/*`: seed list, ATS detection.
-- `lib/jobs/*`: ingest, dedupe, pre-filter, add-by-link, schedule, source health.
+- `lib/jobs/*`: ingest, dedupe, pre-filter, add-by-link, schedule, source health, liveness (dead postings).
 - `lib/search/*`: scoring (`score.ts`), rubric, requirements, calibration, re-score, search runs (`pipeline.ts`), watch list.
 - `lib/ai/*`: Gemini client, limiter, budget, quota, `runAi`, prompt meta, fact guard.
-- `lib/apply/*`: letters and form drafts. `lib/tracker/*`: linking, deck, decisions, follow-ups, funnel. `lib/replies/*`: employer replies.
+- `lib/apply/*`: letters and form drafts. `lib/tracker/*`: linking, decisions, follow-ups, funnel. `lib/replies/*`: employer replies.
 - `lib/agent/*`: agent API helpers, agent jobs, MCP tools, morning drafts. `mcp/`: stdio MCP server (own package).
 - `lib/telegram/*`: bot, initData. `lib/auth/*`: session, bot login. `lib/data/service.ts`: most reads and writes for pages.
 - `prisma/schema.prisma`: tables. `supabase/migrations/*.sql`: schema changes to run by hand. `lib/demo/*`: in-memory demo data.
@@ -76,6 +76,7 @@ Run the smallest check that proves the change:
 6. **Agent API and MCP stay read-only for Claude.** Auth goes through `checkAgentAuth` (`lib/agent/api.ts`) and `mcpAuthorized` (`lib/agent/mcp.ts`).
    `AGENT_API_KEY_CLAUDE` may only read unless `AGENT_API_KEY_CLAUDE_WRITE=true`. A new MCP write tool must start with `if (!canWrite()) return err(READ_ONLY)`.
    Mark read tools `readOnlyHint: true`. Agent routes act only on `getOwner()`. Agents add vacancies to the job pool (`/api/agent/jobs`), not the tracker.
+   The owner's autopilot (`lib/agent/drafts.ts`) is the app's own shortlist, not an agent write; `decide_match` acts only on the owner's matches through `decide()`.
 7. **No secrets or personal data in git.** `.env*` is ignored except `.env.example`. Profile, CV and writing rules go in `seed-data/`
    (ignored) and load with `npm run seed`. User keys are AES-256-GCM encrypted (`lib/data/keys.ts`) and never sent to the browser. Never log a key or token.
 8. **Database.** Server code uses `getPrisma()` (`lib/db/prisma.ts`) over `DATABASE_URL`: the transaction pooler on port 6543 with `?pgbouncer=true`.
@@ -84,7 +85,7 @@ Run the smallest check that proves the change:
    guarded constraints), say in its header what it runs after, enable RLS on new tables, and add it to the README migration list.
    It is run in the Supabase SQL Editor before the code deploys, because Prisma selects every column (`README.md`). `supabase/setup.sql` is only the MVP schema.
 9. **Never delete jobs.** A posting taken down from a full-list ATS board becomes `isActive: false` (`closesMissing`, `lib/jobs/ingest.ts`).
-   Tracker linking never deletes (`lib/tracker/link.ts`). The only delete is Undo of a swipe on an untouched row it created (`lib/tracker/decide.ts`).
+   Tracker linking never deletes (`lib/tracker/link.ts`). The only delete is Undo of a match decision on an untouched row it created (`lib/tracker/decide.ts`).
 10. **Crons.** Check `Authorization: Bearer ${CRON_SECRET}`, set `maxDuration = 60`, keep an internal deadline of about 50 s and leave the rest for the next run.
     Claude crons (owner-score, discover-companies, agent-drafts) use 300 s with a 250-280 s deadline. Crons may be called more often than scheduled
     (local scheduler, `scripts/scheduler/`): guard them with `withCronLock` / `takeDailyRun` (`lib/jobs/cron-lock.ts`) or their own budgets.

@@ -15,7 +15,7 @@ async function post(id: string, body: object) {
   return Boolean(res?.ok);
 }
 
-/** Apply / Not for me on a match — the same decisions as Review, with Undo. */
+/** Apply / Not for me on a match (lib/tracker/decide.ts), with Undo. */
 export function MatchActions({ matchId, initial }: { matchId: string; initial?: 'apply' | 'skip' | 'later' | null }) {
   const router = useRouter();
   const [state, setState] = useState<State>(initial === 'apply' || initial === 'skip' ? initial : 'open');

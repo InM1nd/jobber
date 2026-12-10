@@ -7,7 +7,7 @@ import { parseAiMeta, stamp } from '@/lib/ai/meta';
 import { sendTelegramButtons } from '@/lib/telegram/bot';
 
 /**
- * After "apply" in Review: write the cover letter if there isn't one (one AI "write"), then send the
+ * After "I’ll apply" on a match: write the cover letter if there isn't one (one AI "write"), then send the
  * user everything to apply in one Telegram message — the employer's link, the letter to copy, and
  * "✅ Sent", which moves the tracker row to Applied. Nothing is sent to the employer.
  */

@@ -17,7 +17,6 @@ import { isDemoMode } from '@/lib/demo/mode';
 import { claudeFor } from '@/lib/ai/claude';
 import { MatchDetail } from '@/components/app/match-detail';
 import { getPrisma } from '@/lib/db/prisma';
-import { countDeck } from '@/lib/tracker/deck';
 
 export const instant = false;
 
@@ -80,7 +79,6 @@ export default async function MatchesPage({ searchParams }: { searchParams: Prom
     sendable ? `${sendable} worth applying` : null,
     `${matches.length} total`,
   ].filter(Boolean).join(' · ');
-  const reviewCount = await countDeck(user.id, minScore);
 
   return (
     <div data-wide className="xl:grid xl:grid-cols-[minmax(0,1fr)_minmax(460px,1.1fr)] xl:items-start xl:gap-8">
@@ -88,11 +86,6 @@ export default async function MatchesPage({ searchParams }: { searchParams: Prom
       <PageHeader
         title="Matches"
         subtitle={matches.length ? summaryLine : 'New roles are scored every morning and afternoon.'}
-        action={reviewCount > 0 ? (
-          <Link href="/dashboard/review" className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full bg-accent px-4 text-[14px] font-semibold text-accent-fg transition-transform active:scale-[0.98]">
-            Review {reviewCount} <ChevronRight className="size-4" />
-          </Link>
-        ) : undefined}
       />
 
       {activeRun && <SearchProgress initial={activeRun} className="mb-8" />}

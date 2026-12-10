@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { KanbanSquare, Layers, Loader2, Settings, Sparkles, UserRound } from 'lucide-react';
+import { KanbanSquare, Loader2, Settings, Sparkles, UserRound } from 'lucide-react';
 import { Logo } from '@/components/ui/kit';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { applyThemeMode } from '@/lib/theme';
@@ -167,7 +167,6 @@ export function TelegramBack({ href }: { href: string }) {
 }
 
 const tabs = [
-  { href: '/dashboard/review', label: 'Review', icon: Layers },
   { href: '/dashboard/matches', label: 'Matches', icon: Sparkles },
   { href: '/dashboard/tracker', label: 'Tracker', icon: KanbanSquare },
   { href: '/dashboard/profile', label: 'Profile', icon: UserRound },
@@ -186,17 +185,7 @@ function useOptimisticPath() {
   return { path: pending ?? pathname, go: setPending };
 }
 
-/** Count badge on a nav item (Review: cards waiting). */
-function Badge({ n, className }: { n?: number; className?: string }) {
-  if (!n) return null;
-  return (
-    <span className={cn('inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-accent px-1 text-[13px] font-semibold tabular-nums text-accent-fg', className)}>
-      {n > 99 ? '99+' : n}
-    </span>
-  );
-}
-
-export function BottomNav({ reviewCount }: { reviewCount?: number }) {
+export function BottomNav() {
   const { path: pathname, go } = useOptimisticPath();
   if (pathname.startsWith('/dashboard/onboarding')) return null;
   return (
@@ -205,7 +194,6 @@ export function BottomNav({ reviewCount }: { reviewCount?: number }) {
         {tabs.map((tab) => {
           const active = isActive(pathname, tab.href);
           const Icon = tab.icon;
-          const count = tab.href === '/dashboard/review' ? reviewCount : undefined;
           return (
             <Link
               key={tab.href}
@@ -216,16 +204,13 @@ export function BottomNav({ reviewCount }: { reviewCount?: number }) {
                 go(tab.href);
               }}
               aria-current={active ? 'page' : undefined}
-              aria-label={count ? `${tab.label}, ${count} waiting` : tab.label}
+              aria-label={tab.label}
               className={cn(
                 'relative my-1.5 flex flex-1 flex-col items-center justify-center gap-0.5 rounded-[20px] transition-colors active:scale-[0.95]',
                 active ? 'bg-white/10 text-[#74ebc8]' : 'text-[#a3a3a8] hover:text-white',
               )}
             >
-              <span className="relative">
-                <Icon className="size-[21px]" strokeWidth={active ? 2.2 : 1.7} />
-                <Badge n={count} className="absolute -right-3 -top-1.5 ring-2 ring-[#111111] dark:ring-[#1c1c1f]" />
-              </span>
+              <Icon className="size-[21px]" strokeWidth={active ? 2.2 : 1.7} />
               <span className={cn('text-[13px] leading-none tracking-[-0.01em]', active ? 'font-semibold' : 'font-medium')}>{tab.label}</span>
             </Link>
           );
@@ -235,7 +220,7 @@ export function BottomNav({ reviewCount }: { reviewCount?: number }) {
   );
 }
 
-export function Sidebar({ account, reviewCount }: { account: string; reviewCount?: number }) {
+export function Sidebar({ account }: { account: string }) {
   const { path: pathname, go } = useOptimisticPath();
   if (pathname.startsWith('/dashboard/onboarding')) return null;
   return (
@@ -258,7 +243,6 @@ export function Sidebar({ account, reviewCount }: { account: string; reviewCount
             >
               <Icon className="size-4" strokeWidth={active ? 2 : 1.6} />
               {tab.label}
-              {tab.href === '/dashboard/review' && <Badge n={reviewCount} className="ml-auto" />}
             </Link>
           );
         })}
