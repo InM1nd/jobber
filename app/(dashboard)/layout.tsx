@@ -1,7 +1,6 @@
 import { connection } from 'next/server';
 import { isDemoMode } from '@/lib/demo/mode';
-import { getProfile, requireUser, type SessionUser } from '@/lib/data/service';
-import { countDeck } from '@/lib/tracker/deck';
+import { requireUser, type SessionUser } from '@/lib/data/service';
 import { AuthGate, BottomNav, Sidebar } from '@/components/telegram-ui';
 
 export const instant = false;
@@ -18,14 +17,9 @@ export default async function DashboardLayout({ children }: { children: React.Re
   if (!user) return <AuthGate />;
 
   const demo = isDemoMode();
-  // Cards waiting in Review, for the nav badge. A failed count only hides the badge.
-  const reviewCount = await getProfile(user.id)
-    .then((p) => countDeck(user.id, p.minScore ?? 0))
-    .catch(() => 0);
-
   return (
     <div className="flex min-h-screen bg-bg text-fg">
-      <Sidebar account={accountLabel(user)} reviewCount={reviewCount} />
+      <Sidebar account={accountLabel(user)} />
       <div className="min-w-0 flex-1">
         {demo && (
           <div className="border-b border-line px-4 py-1.5 text-center text-[13px] text-muted">
@@ -36,7 +30,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
           {children}
         </main>
       </div>
-      <BottomNav reviewCount={reviewCount} />
+      <BottomNav />
     </div>
   );
 }
