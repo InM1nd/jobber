@@ -7,6 +7,7 @@ import { LEVEL_INDEX, titleLevel, type LocationTier } from '@/lib/jobs/prefilter
 import { parseRequirements, type RawRequirement } from './requirements';
 import { candidateLevel, languageFit, requiredLevel, sections } from './digest';
 import { salaryInEur } from './currency';
+import { adPay } from '@/lib/sources/salary';
 
 export const WEIGHTS = { role: 0.3, skills: 0.3, seniority: 0.15, location: 0.1, language: 0.07, salary: 0.08 } as const;
 export type SubScores = Record<keyof typeof WEIGHTS, number>;
@@ -67,8 +68,19 @@ export function levelCap(p: { seniority?: string | null }, description: string, 
   return need > YEARS_CAP.over ? YEARS_CAP.cap : 100;
 }
 
-export function salaryScore(p: { salaryMin?: number | null }, job: { salaryMin?: number | null; salaryMax?: number | null; currency?: string | null }) {
-  if (!p.salaryMin || (!job.salaryMin && !job.salaryMax)) return 70;
+/**
+ * Pay against the candidate's minimum. Without a range from the source, the ad's text counts (adPay): a monthly
+ * figure × 14, and a collective-agreement minimum ("KV-Mindestgehalt … Überzahlung möglich") is a floor, not the
+ * offer: at or above your minimum it's 100, below it stays neutral, since the pay is open upwards.
+ */
+export function salaryScore(p: { salaryMin?: number | null }, job: { salaryMin?: number | null; salaryMax?: number | null; currency?: string | null; description?: string | null }) {
+  if (!p.salaryMin) return 70;
+  if (!job.salaryMin && !job.salaryMax) {
+    const pay = adPay(job.description);
+    if (!pay) return 70;
+    if (pay.floor && !pay.max) return pay.min >= p.salaryMin ? 100 : 70;
+    return salaryScore(p, { salaryMin: pay.min, salaryMax: pay.max ?? null, currency: 'EUR' });
+  }
   const top = salaryInEur(job.salaryMax || job.salaryMin!, job.currency);
   const bottom = salaryInEur(job.salaryMin || job.salaryMax!, job.currency);
   if (top == null || bottom == null) return 70;
@@ -78,8 +90,8 @@ export function salaryScore(p: { salaryMin?: number | null }, job: { salaryMin?:
 }
 
 /**
- * Sub-scores that rest on a default because the ad (or the profile) says nothing: salary 70 without a stated
- * range or a minimum of yours, language 100 when the ad names no language, level 82 without a level word or years.
+ * Sub-scores that rest on a default because the ad (or the profile) says nothing: salary 70 without stated
+ * pay or a minimum of yours, language 100 when the ad names no language, level 82 without a level word or years.
  * Shown as "not stated" so a default never reads like a judgement. The score itself doesn't change.
  * Idea from career-ops modes/_shared.md (evidence status per dimension, MIT).
  */
@@ -88,7 +100,7 @@ export function unknownParts(
   job: { title: string; description: string; salaryMin?: number | null; salaryMax?: number | null },
 ): Array<'salary' | 'language' | 'seniority'> {
   const out: Array<'salary' | 'language' | 'seniority'> = [];
-  if (!p.salaryMin || (!job.salaryMin && !job.salaryMax)) out.push('salary');
+  if (!p.salaryMin || (!job.salaryMin && !job.salaryMax && !adPay(job.description))) out.push('salary');
   if (!requiredLevel(job.description, 'german') && !requiredLevel(job.description, 'english')) out.push('language');
   if (titleLevel(job.title) == null && yearsRequired(job.description) == null) out.push('seniority');
   return out;

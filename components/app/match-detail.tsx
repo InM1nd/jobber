@@ -13,6 +13,7 @@ import { MatchMeta } from '@/components/app/match-card';
 import { WEIGHTS, unknownParts } from '@/lib/search/rubric';
 import { clarityQuestions } from '@/lib/tracker/role-clarity';
 import { formatSalaryRange } from '@/lib/text';
+import { adPay } from '@/lib/sources/salary';
 import type { DemoMatch } from '@/lib/demo/store';
 
 const SUB_LABEL: Record<string, string> = { role: 'Role fit', skills: 'Skills', seniority: 'Level', location: 'Location', language: 'Language', salary: 'Salary' };
@@ -46,7 +47,11 @@ export function MatchDetail({
   const askFirst = clarityQuestions(match.job.description);
   // Salary from the source, else the first range written in the ad.
   const pay = match.job.salaryMin || match.job.salaryMax ? null : salaryFromText(match.job.description);
-  const salary = formatSalaryRange(match.job.salaryMin ?? pay?.min ?? null, match.job.salaryMax ?? pay?.max ?? null, match.job.currency || pay?.currency || 'EUR');
+  // Neither: the ad's own figure, a monthly one × 14, marked when it's the collective-agreement minimum.
+  const adFigure = !pay?.min && !match.job.salaryMin && !match.job.salaryMax ? adPay(match.job.description) : null;
+  const salary = adFigure
+    ? `${formatSalaryRange(adFigure.min, adFigure.max ?? null, 'EUR')}${adFigure.floor ? ' (KV minimum, can be more)' : ''}`
+    : formatSalaryRange(match.job.salaryMin ?? pay?.min ?? null, match.job.salaryMax ?? pay?.max ?? null, match.job.currency || pay?.currency || 'EUR');
   const sections = readableJob(match.job.description);
   const place = [match.job.location, match.job.remote && !/remote/i.test(match.job.location || '') ? 'Remote' : null].filter(Boolean).join(' · ');
   const agent = match.aiMeta?.agent;
