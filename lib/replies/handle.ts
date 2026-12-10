@@ -1,5 +1,5 @@
 import { getPrisma } from '@/lib/db/prisma';
-import { classifyReply, nextActionFor, noteLine, statusFor, type AppCandidate, type ReplyReading } from './classify';
+import { classifyReply, holdsStatus, nextActionFor, noteLine, statusFor, type AppCandidate, type ReplyReading } from './classify';
 
 type AppRow = { id: string; company: string; role: string; status: string; notes: string | null };
 
@@ -37,7 +37,9 @@ export async function handleReply(userId: string, text: string, opts: { applicat
   const app = rows.find((r) => r.id === reading.applicationId) || null;
   if (!app) return { reading, application: null, previousStatus: null, newStatus: null };
 
-  const newStatus = statusFor(reading.kind, app.status);
+  // A message with scam warning signs moves nothing: the user checks it first.
+  const hold = holdsStatus(reading.scam);
+  const newStatus = hold ? null : statusFor(reading.kind, app.status);
   if (opts.apply) {
     const nextAction = nextActionFor(reading);
     await prisma.application.update({
@@ -47,8 +49,8 @@ export async function handleReply(userId: string, text: string, opts: { applicat
         ...(newStatus === 'applied' ? { appliedAt: new Date(), followUpAt: new Date(Date.now() + 7 * 864e5), followUpSent: false } : {}),
         ...(newStatus === 'rejected' || newStatus === 'offer' ? { followUpAt: null } : {}),
         notes: [app.notes?.trim(), noteLine(reading)].filter(Boolean).join('\n'),
-        ...(reading.interviewAt && !Number.isNaN(Date.parse(reading.interviewAt)) ? { interviewAt: new Date(reading.interviewAt) } : {}),
-        ...(nextAction ? { nextAction } : {}),
+        ...(!hold && reading.interviewAt && !Number.isNaN(Date.parse(reading.interviewAt)) ? { interviewAt: new Date(reading.interviewAt) } : {}),
+        ...(hold ? { nextAction: 'Check this message: possible scam' } : nextAction ? { nextAction } : {}),
       },
     });
   }

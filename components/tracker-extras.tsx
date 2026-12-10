@@ -312,7 +312,7 @@ export function ReplyPanel({ app }: { app: DemoApplication }) {
   const [error, setError] = useState('');
   const [copied, setCopied] = useState(false);
   const [result, setResult] = useState<null | {
-    reading: { kind: string; summary: string; questions: string[]; interviewAt: string | null; draft: string; unverified: string[] };
+    reading: { kind: string; summary: string; questions: string[]; interviewAt: string | null; draft: string; unverified: string[]; scam?: string[] };
     newStatus: string | null;
   }>(null);
 
@@ -357,6 +357,9 @@ export function ReplyPanel({ app }: { app: DemoApplication }) {
       {result && (
         <div className="space-y-2.5 rounded-[12px] bg-surface-2 p-3.5">
           <p className="text-[13.5px]"><span className="font-semibold">{REPLY_KIND[result.reading.kind] || 'Message'}</span> · {result.reading.summary}</p>
+          {(result.reading.scam?.length ?? 0) > 0 && (
+            <Note tone="warning" className="text-[13px]">{result.newStatus ? 'Check this message' : 'Possible scam, so the status stays as it is'}: {result.reading.scam!.join('; ')}.</Note>
+          )}
           {result.newStatus && <p className="text-[13.5px] text-muted">Status changed to <span className="font-medium text-fg">{result.newStatus.replace('_', ' ')}</span>, noted in the application.</p>}
           {result.reading.questions.length > 0 && (
             <ul className="space-y-1">{result.reading.questions.map((q) => <li key={q}><Note>{q}</Note></li>)}</ul>
