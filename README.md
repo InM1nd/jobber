@@ -35,17 +35,17 @@ The owner tests it first. Friends get in with an invite code. Nobody has to past
 
 | Writer | How |
 | --- | --- |
-| You, in the app | Review swipes (`/api/matches/<id>/decide`), "Add" form, status pill, dates, priority, notes, skip reason (`/api/applications`) |
-| Telegram bot | "✅ Sent" on apply packs, status buttons and Undo, forwarded employer replies (`lib/replies`) |
-| Cron | Follow-up reminders (`cron/follow-ups`), agent drafts (`cron/agent-drafts`) |
+| You, in the app | "I'll apply" / "Not for me" on a match (`/api/matches/<id>/decide`), "Add" form, status pill, dates, priority, notes, skip reason (`/api/applications`) |
+| Telegram bot | "✅ Sent" on apply packs, "Подался" / "Не моё" + skip reason on the morning shortlist, status buttons and Undo, forwarded employer replies (`lib/replies`) |
+| Cron | Follow-up reminders (`cron/follow-ups`), agent drafts and the owner's autopilot shortlist (`cron/agent-drafts`) |
 | Grok Bot | Status changes on real events via `PATCH /api/agent/applications/<id>` (new vacancies go to `/api/agent/jobs`, not here) |
-| Claude (MCP) | `list_applications`, `get_application`, `get_profile`, `list_matches`, `get_match`, `upsert_application`, `update_status`, `save_cover_letter`, `upsert_cv`, `delete_cv`, `update_profile` (writes only with `AGENT_API_KEY_CLAUDE_WRITE=true`) |
+| Claude (MCP) | `list_applications`, `get_application`, `get_profile`, `list_matches`, `get_match`, `upsert_application`, `update_status`, `decide_match`, `save_cover_letter`, `upsert_cv`, `delete_cv`, `update_profile` (writes only with `AGENT_API_KEY_CLAUDE_WRITE=true`) |
 
 **Linking.** An application is linked to the matching `Job` (same normalized URL, or same company + role; `lib/tracker/link.ts`). The link hides that job from Matches once you applied, shows its fit score and requirement coverage on the tracker card, and tells you when the company takes the listing down.
 
 **Skip reasons.** When a row is Skip, the card offers Level / Stack / Language / Location / Salary / Company / Role type / Contract. The reason is kept as a `Skipped: …` line in the notes and teaches the scoring what to avoid.
 
-**Review → Tracker.** `/dashboard/review` shows today's best undecided matches one card at a time (score ≥ 50 or your min score, up to 15). Phone: swipe right = apply, left = not for me, up = later (3 days), tap for details. Desktop: the same with the mouse, or keys `→`/`A`, `←`/`S`, `↑`/`L`, `Z` undo, `1`–`8` skip reason, with the full details beside the card. *Apply* creates the tracker row (linked to the job, with Jobber's score, reasons and risks), writes the cover letter and sends a Telegram pack: the employer's link, the letter to copy, and **✅ Sent**, which moves the row to Applied with a follow-up date. *Not for me* (with an optional reason) moves the match to Skipped and calibrates the scoring. Every decision can be undone. The daily digest opens Review directly.
+**Autopilot → Tracker (owner).** After the morning scoring, agent-drafts closes dead postings, then shortlists up to `AUTOPILOT_MAX_PER_DAY` (8) active matches from the last 7 days at `AUTOPILOT_MIN_SCORE` (75) or above that the tracker doesn't cover yet. Each gets a cover letter and a tracker row *To apply* (source `autopilot`, linked to the job). Telegram then sends one message: "N vacancies today, letters ready", a line per item (company · role · score · seen/posted), a link to the tracker, and per item **Подался** (moves to Applied, with Undo) and **Не моё** (asks a skip reason, sets Skip). Rows leave *To apply* only when you change them (app, Telegram, MCP) or their job closes; nothing archives them by time. The owner gets this message instead of the daily digest. `AUTOPILOT=off` turns it off. On any match, *I'll apply* / *Not for me* (app) and `decide_match` (MCP) make the same decisions, with Undo.
 
 ## Data (Supabase)
 
@@ -217,6 +217,8 @@ cp .env.example .env.local
 | `AGENT_API_KEY` | Grok Bot's key for `/api/agent/*` (full access) |
 | `AGENT_API_KEY_CLAUDE`, `AGENT_API_KEY_CLAUDE_WRITE`, `MCP_URL_TOKEN` | Claude connector: read-only key, opt-in writes, secret MCP URL |
 | `AGENT_DRAFTS`, `AGENT_DRAFTS_ALL`, `AGENT_DRAFTS_PER_DAY`, `AGENT_DRAFTS_MIN_SCORE` | Morning letter drafts |
+| `AUTOPILOT`, `AUTOPILOT_MIN_SCORE`, `AUTOPILOT_MAX_PER_DAY` | Owner's morning shortlist (on unless `off`; 75; 8) |
+| `LIVENESS_PER_RUN` | Posting pages the daily liveness check opens (30) |
 | `ANTHROPIC_API_KEY`, `CLAUDE_MODEL_SCORE`, `CLAUDE_MODEL_WRITE`, `CLAUDE_EFFORT_SCORE`, `CLAUDE_EFFORT_WRITE`, `OWNER_SCORE_MAX_JOBS`, `DISCOVER_MAX_NEW`, `DISCOVER_MAX_SEARCHES`, `FETCH_DUE_HOURS` | Optional: the owner's AI on Claude (see "The owner on Claude") |
 | `JSEARCH_API_KEY`, `JSEARCH_HOST`, `JSEARCH_MONTHLY_LIMIT`, `JSEARCH_KEYWORDS`, `JSEARCH_PAGES`, `JSEARCH_SOURCE` | JSearch (owner key; users add their own in Settings). Limit default 180 (free plan: 200, hard cap), spent evenly; keyword slots default to what the limit pays for; each extra page costs one request |
 | `ADZUNA_APP_ID`, `ADZUNA_APP_KEY`, `JOOBLE_API_KEY`, `JOOBLE_HOST`, `HN_SOURCE`, `EURES_SOURCE`, `FOURDAYWEEK_SOURCE` | Optional boards. Adzuna searches `/jobs/at/search`; a Jooble key is per country site (at.jooble.org/api/about) and requests go to the country host unless `JOOBLE_HOST` is set; EURES and 4dayweek.io need no key (`off` disables) |

@@ -38,7 +38,8 @@ Errors: no key configured → 503, bad key → 401, no `OWNER_TELEGRAM_ID` user 
 **MCP.** Remote, stateless Streamable HTTP (`lib/agent/mcp.ts`): `POST /api/mcp/{token}`, where the token is `MCP_URL_TOKEN` or the Claude key,
 or `POST /api/mcp` with Bearer Claude key. OPTIONS → 204 with CORS. GET/HEAD/DELETE → 405. Bad auth → 404. `AGENT_API_KEY` is not accepted.
 - Read tools: `list_applications`, `get_application`, `get_profile`, `list_matches`, `get_match`.
-- Write tools, only with the write flag: `upsert_application`, `update_status`, and `save_cover_letter` (returns fact-guard flags).
+- Write tools, only with the write flag: `upsert_application`, `update_status`, `decide_match` (`{id, decision: apply|skip|later, reason?}` through `decide()`,
+  reason one of `SKIP_REASONS`), and `save_cover_letter` (returns fact-guard flags).
   `upsert_cv` (add, or replace by id; labels unique per user ignoring case; up to 6), `delete_cv` (never the last CV) and
   `update_profile` (strict partial patch; arrays replace) in `lib/profile/write.ts`. They keep `profile.cvText` equal to the oldest CV
   and run the same re-score / source rebuild as the app's own forms.
@@ -61,13 +62,15 @@ or `POST /api/mcp` with Bearer Claude key. OPTIONS → 204 with CORS. GET/HEAD/D
 - 08:00 and 14:00 `/api/cron/fetch-jobs`: fetches sources not fetched in 20 h, 6 at a time, within a 50 s budget.
   `?all=1`, `?only=<type>` and `?recheck=1` override this. Also runs a weekly careers-page recheck, the daily digest, and a source health report on Mondays.
 - 09:00 and 15:00 `/api/cron/match-jobs`: up to 20 users, 6 scoring requests each, then the Flash check (`verifyTop`).
-- 09:40 `/api/cron/agent-drafts`: the liveness check (about 45 s, once a day), then letters for the best new matches, plus a Telegram note (`lib/agent/drafts.ts`).
+- 09:40 `/api/cron/agent-drafts`: the liveness check (about 45 s, once a day), then letters for the best new matches, plus a Telegram note (`lib/agent/drafts.ts`);
+  for the owner the autopilot shortlist and its morning message instead.
 - 10:00 `/api/cron/follow-ups`: Telegram reminders for due applications.
 - `/api/cron/perf` is not scheduled. It is a timing probe that returns numbers only.
 
 **Telegram.**
 - `POST /api/telegram` is the grammY webhook (`lib/telegram/bot.ts`). Commands: `/start` (invite, `login_`, `link_`), `/help`, `/matches`, `/profile`, `/reminders`.
-  Text of 80+ characters is read as an employer reply. Buttons: `A:` (Sent, moves to applied), `U:` (Undo), `L:` (approve web login).
+  Text of 80+ characters is read as an employer reply. Buttons: `A:` (Sent / Подался, moves to applied), `S:` (Не моё, shows skip reasons), `R:` (skip with a reason), `U:` (Undo), `L:` (approve web login).
+  On a message with several items, a button edits only its own item's rows (`replaceRows`, `lib/telegram/autopilot.ts`).
 - `POST /api/auth/telegram {initData, invite?}` checks initData (`lib/telegram/init-data.ts`), then signs in or returns 403 `invite`.
 - `/api/auth/telegram-bot` with `/auth/telegram-link` signs a browser in through the bot (`lib/auth/bot-login.ts`).
 - Session cookie `jobber_session`: HMAC-signed with `ENCRYPTION_KEY`, valid 30 days, httpOnly (`lib/auth/session.ts`).
@@ -106,6 +109,8 @@ or `POST /api/mcp` with Bearer Claude key. OPTIONS → 204 with CORS. GET/HEAD/D
 - V13. Tier `verify` uses Flash only. Other tiers use lite unless the fallback flag is set. `quality.test.ts`.
 - V14. Only changes to scored profile fields trigger a re-score, and the order of list entries doesn't matter. `quality.test.ts` (`scoringChanged`).
 - V15. Calibration uses at most 3 interview, 4 applied and 5 skipped decisions, skips with a reason first, and is empty with fewer than 2 decisions.
+  It reads decisions from every channel (tracker statuses set in the app, Telegram or MCP; match skips), one per job, and never a closed job skipped
+  without a reason. Skips are examples for the scorer, never title rules.
   `quality.test.ts`, `lib/search/digest.test.ts`.
 - V16. The fact guard flags names, acronyms, numbers, links and credentials that no source backs, a strong verb ("led", "built") where the
   sources tell the same work with a weak one ("contributed", "used"), and a level title ("Senior … Engineer") no source names. It stays quiet
@@ -119,12 +124,15 @@ or `POST /api/mcp` with Bearer Claude key. OPTIONS → 204 with CORS. GET/HEAD/D
 - V21. Telegram initData must carry a valid HMAC, be at most 24 h old and at most 5 min in the future. `lib/telegram/init-data.test.ts`.
 - V22. Bot login tokens are signed, single-use and expire after 5 min. `lib/auth/bot-login.test.ts`.
 - V23. Encryption is AES-256-GCM with a fresh IV each time; tampered data fails to decrypt. `lib/crypto/encryption.test.ts`.
-- V24. The digest goes out once per UTC day, from the first match-jobs run after scoring, only to users with `alertFrequency` "daily". It includes
+- V24. The digest goes out once per UTC day, from the first match-jobs run after scoring, only to users with `alertFrequency` "daily", never to the owner on autopilot (`ownerOnAutopilot`). It includes
   untracked matches from the last 24 h with score ≥ `alertThreshold` (default 70), at most 10 (`lib/telegram/digests.ts`, `lib/telegram/bot.ts`). No test.
 - V25. Moving to applied without dates sets `appliedAt` to now and `followUpAt` to +7 days (`followUpDates`). Each due `applied` row
   gets one reminder; `followUpSent` blocks repeats (`app/api/cron/follow-ups/route.ts`). No test.
-- V26. The Review deck shows undecided cards, and "later" cards only once their time comes (3 days). `lib/tracker/deck.test.ts`.
-  Score ≥ max(50, `minScore`), at most 15 cards, and Undo deletes only an untouched row it created (`lib/tracker/deck.ts`, `lib/tracker/decide.ts`). No test.
+- V26. Autopilot (owner, `AUTOPILOT` not off): once a day in agent-drafts, up to `AUTOPILOT_MAX_PER_DAY` (8) active, untracked matches from the last 7 days
+  with score ≥ `AUTOPILOT_MIN_SCORE` (75), not skipped or put off ("later", 3 days), and with no tracker row for the posting (`findApplication`), get a letter
+  and a `to_apply` row (source `autopilot`) through `decide()`. Nothing archives them by time. A skip on a match moves its open row (To apply / Check listing)
+  to Skip; Undo restores it and deletes only an untouched row it created. Agents still add vacancies only to the job pool (V18); this is the app's own shortlist.
+  `lib/agent/drafts.test.ts`, `lib/telegram/autopilot.test.ts`, `lib/agent/mcp.test.ts`.
 - V27. For employer replies, code decides any status change. An application id is trusted only if the company matches. A reply with scam signs
   (gift cards or crypto, fees, a job without an interview, a chat app, a free-mail sender) changes no status; a request for bank or ID details only warns (`scamSignals`, `holdsStatus`). `lib/replies/classify.test.ts`.
 - V28. Scrapers run only with `OWNER_SCRAPERS` plus the allowlist (or `SCRAPER_ALLOW_ALL`), and scraped text is scrubbed. `lib/scrapers/scrapers.test.ts`.
@@ -204,6 +212,7 @@ or `POST /api/mcp` with Bearer Claude key. OPTIONS → 204 with CORS. GET/HEAD/D
 | T29 | > | Conversion: company brief, interview prep | `feat/conversion` |
 | T30 | > | Local scheduler (systemd user timers), per-run fetch threshold, cron locks | `feat/coverage` |
 | T32 | > | More sources: JOIN fix, EURES, 4dayweek.io, remote-company list, Jooble country host | `feat/more-sources` |
+| T34 | > | Letter style from the candidate's rules, liveness check for stale jobs, owner autopilot instead of the Review deck | `feat/letter-style`, `feat/stale-jobs`, `feat/autopilot` |
 | T33 | > | Ideas from career-ops, job-agent, ResumeSkills: posting guard, scam signs, replies by score, unknown sub-scores, role clarity, fact-guard verbs and titles, requirement quotes, Austrian pay, saved answers, story gaps and debriefs | `feat/career-ops-ideas` |
 | T31 | > | Austria coverage: re-check old matches, recruiter reposts, local runner + DEVjobs fix, WeAreDevelopers, Austrian seed boards watched, Claude spend | `feat/austria-coverage` |
 
