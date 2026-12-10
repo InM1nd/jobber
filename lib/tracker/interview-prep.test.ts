@@ -14,7 +14,7 @@ describe('interview prep', () => {
   });
   it('appends a dated block with the fact-guard flags', () => {
     const b = prepBlock('COMPANY — booking SaaS', ['Kubernetes'], new Date('2026-12-02T09:00:00Z'));
-    expect(b).toBe('— Interview prep (prep@2, 02.12) —\nCOMPANY — booking SaaS\nCheck (not in your CV, facts or the ad): Kubernetes');
+    expect(b).toBe('— Interview prep (prep@3, 02.12) —\nCOMPANY — booking SaaS\nCheck (not in your CV, facts or the ad): Kubernetes');
     expect(prepBlock('x', [], new Date('2026-12-02T09:00:00Z'))).not.toContain('Check');
   });
 });

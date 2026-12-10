@@ -15,7 +15,7 @@ export const PROMPT_VERSIONS = {
   drafts: 'drafts@3',
   followUp: 'followup@2',
   brief: 'brief@1',
-  prep: 'prep@2',
+  prep: 'prep@3',
 } as const;
 export type AiOutput = keyof typeof PROMPT_VERSIONS;
 

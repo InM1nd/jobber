@@ -11,6 +11,7 @@ import { cn } from '@/lib/utils';
 import { followUpPlan } from '@/lib/tracker/followup-plan';
 import type { DemoApplication } from '@/lib/demo/store';
 import { parseDrafts, type ApplicationDrafts } from '@/lib/apply/format';
+import { debriefLine, debriefsIn } from '@/lib/tracker/stories';
 
 const SUB_LABEL: Record<string, string> = { role: 'Role fit', skills: 'Skills', seniority: 'Level', location: 'Location', language: 'Language', salary: 'Salary' };
 const bar = (v: number) => (v >= 75 ? 'bg-fit-strong' : v >= 55 ? 'bg-fit-good' : v >= 35 ? 'bg-fit-ok' : 'bg-fit-weak');
@@ -376,6 +377,33 @@ export function ReplyPanel({ app }: { app: DemoApplication }) {
         </div>
       )}
       {error && <p className="text-[13px] text-danger">{error}</p>}
+    </section>
+  );
+}
+
+/** After an interview: what they asked and how it went, while it's fresh. Saved as a dated note; the next prep pack for this company reads it. */
+export function DebriefPanel({ app, onAppend }: { app: DemoApplication; onAppend: (line: string) => Promise<void> }) {
+  const [text, setText] = useState('');
+  const [busy, setBusy] = useState(false);
+  const past = debriefsIn(app.notes);
+  async function save() {
+    setBusy(true);
+    await onAppend(debriefLine(text));
+    setBusy(false);
+    setText('');
+    haptic('success');
+  }
+  return (
+    <section className="space-y-2.5 rounded-[var(--radius-card)] border border-line bg-surface p-4">
+      <div>
+        <p className="text-[14.5px] font-semibold">How did the interview go?</p>
+        <p className="text-[13.5px] leading-relaxed text-muted">What they asked, where you got stuck, what to tell next time. The next prep for {app.company} uses it.</p>
+      </div>
+      {past.length > 0 && <ul className="space-y-1">{past.slice(-3).map((d) => <li key={d}><Note>{d}</Note></li>)}</ul>}
+      <textarea className={cn(fieldClass, 'text-[13.5px] leading-relaxed')} rows={3} value={text} placeholder="e.g. System design on a booking calendar; asked about a conflict with design; next round with the CTO" onChange={(e) => setText(e.target.value)} />
+      <button type="button" disabled={busy || text.trim().length < 10} onClick={save} className="inline-flex h-9 items-center gap-1.5 rounded-full bg-fg px-4 text-[13px] font-semibold text-bg disabled:opacity-40">
+        {busy ? <Loader2 className="size-3.5 animate-spin" /> : <Check className="size-3.5" />} Save notes
+      </button>
     </section>
   );
 }
