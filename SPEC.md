@@ -61,7 +61,7 @@ or `POST /api/mcp` with Bearer Claude key. OPTIONS → 204 with CORS. GET/HEAD/D
 - 08:00 and 14:00 `/api/cron/fetch-jobs`: fetches sources not fetched in 20 h, 6 at a time, within a 50 s budget.
   `?all=1`, `?only=<type>` and `?recheck=1` override this. Also runs a weekly careers-page recheck, the daily digest, and a source health report on Mondays.
 - 09:00 and 15:00 `/api/cron/match-jobs`: up to 20 users, 6 scoring requests each, then the Flash check (`verifyTop`).
-- 09:40 `/api/cron/agent-drafts`: letters for the best new matches, plus a Telegram note (`lib/agent/drafts.ts`).
+- 09:40 `/api/cron/agent-drafts`: the liveness check (about 45 s, once a day), then letters for the best new matches, plus a Telegram note (`lib/agent/drafts.ts`).
 - 10:00 `/api/cron/follow-ups`: Telegram reminders for due applications.
 - `/api/cron/perf` is not scheduled. It is a timing probe that returns numbers only.
 
@@ -81,6 +81,12 @@ or `POST /api/mcp` with Bearer Claude key. OPTIONS → 204 with CORS. GET/HEAD/D
   source moves to the live source that sees it now (`pickAdoptions`), so it stays in that source's users' pool. `lib/jobs/ingest.test.ts`.
 - V4. Jobs are never deleted. Missing jobs close (`isActive=false`) only for `FULL_LIST_TYPES` when 0 < seen (whole reply) < the board's page size.
   A source's newer copy of a posting another source stored first closes too (`pickNewerTwins`). `lib/search/quality.test.ts`.
+  Other boards close by liveness (`lib/jobs/liveness.ts`, run daily first thing in agent-drafts, `checkLiveness`): a job unseen 21+ days whose source
+  fetched fine since and posted (else stored) 45+ days ago closes; JSearch closes posted 30+ days ago; manual, agent and careers jobs never close by age.
+  Then up to `LIVENESS_PER_RUN` (30) top-match postings unseen for 3 days, owner first, are opened with `safeFetchText`: 404/410, an EN/DE closed
+  marker in the visible text, or a redirect to a home/careers/search page closes; a page showing the title touches `updatedAt` (last seen);
+  errors, 401/403/429/5xx, bot checks and pages without the title are unknown, retried after 3 days (CronJob `liveness:checked`), never closed.
+  On Vercel, boards that block it (`needsLocalFetch`) are skipped. Matches show "seen … · posted …" (`seenPosted`). `lib/jobs/liveness.test.ts`, `lib/text.test.ts`.
 - V5. A match is hidden when its job is inactive, when a tracker row has the same company and exactly the same role (any status), or when a row
   with status applied, interview, on_hold, offer or rejected has the same URL or a close company + role. A hidden copy hides its copies
   from other boards. Copies of one vacancy (same link or company + title) show once, the copy closest to the employer. Another role at a
