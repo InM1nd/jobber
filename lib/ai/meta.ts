@@ -61,9 +61,9 @@ export interface AiMeta {
   agent?: AgentFind;
   /** Second look by the stronger model: when, and the flash-lite score it replaced. */
   verified?: { at: string; before: number };
-  /** The user's decision in Review (lib/tracker/decide.ts). */
+  /** The user's decision on the match (app, MCP decide_match, autopilot; lib/tracker/decide.ts). */
   swipe?: SwipeDecision;
-  /** 2-3 short lines from the scorer: what you'd do, the offer if stated (Review card). */
+  /** 2-3 short lines from the scorer: what you'd do, the offer if stated (shown nowhere since Review was removed; kept as scorer output). */
   gist?: string[];
   /** Company research from the web (owner, Claude + web search; lib/apply/brief.ts). */
   brief?: CompanyBrief;
@@ -86,11 +86,13 @@ export interface SwipeDecision {
   at: string;
   /** Why it was skipped (lib/tracker/skip.ts reasons). */
   reason?: string;
-  /** Later: back in the deck after this. */
+  /** Later: not shortlisted again before this. */
   until?: string;
-  /** Apply: the tracker row, and whether the swipe created it (Undo only deletes what it made). */
+  /** Apply: the tracker row, and whether the swipe created it (Undo only deletes what it made). Skip: the open row it set to Skip. */
   appId?: string;
   created?: boolean;
+  /** Skip: the open tracker row's status before, restored by Undo. */
+  prevStatus?: string;
   /** Skip: red flags before, restored by Undo. */
   prevFlags?: string[];
 }

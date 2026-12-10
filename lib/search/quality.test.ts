@@ -60,6 +60,16 @@ describe('skip reasons', () => {
     expect(d[0]).toMatchObject({ title: 'B', reason: 'Language' });
     expect(calibrationBlock(d)).toContain('skipped (not interested) because of language: B — Y');
   });
+  it('never learns from a closed job skipped without a reason, and counts one job once', () => {
+    const d = decisionsFrom([
+      { status: 'skip', role: 'Dead', company: 'X', notes: null, jobActive: false },
+      { status: 'skip', role: 'Dead but judged', company: 'X', notes: 'Skipped: Level', jobActive: false },
+      { status: 'skip', role: 'Same', company: 'Y', notes: 'Skipped: Stack' },
+      { status: 'skip', role: 'same ', company: 'Y', notes: null },
+      { status: 'to_apply', role: 'Waiting', company: 'Z', jobActive: false },
+    ]);
+    expect(d.map((x) => x.title)).toEqual(['Dead but judged', 'Same']);
+  });
 });
 
 describe('source health', () => {

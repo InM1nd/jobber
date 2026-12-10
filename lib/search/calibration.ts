@@ -21,16 +21,26 @@ export interface Decision {
 const KIND: Record<string, Decision['kind']> = { interview: 'interview', offer: 'interview', applied: 'applied', on_hold: 'applied', skip: 'skipped' };
 const LABEL: Record<Decision['kind'], string> = { interview: 'got an interview', applied: 'applied', skipped: 'skipped (not interested)' };
 
-export function decisionsFrom(rows: Array<{ status: string; role: string; company: string; notes?: string | null }>, max = { interview: 3, applied: 4, skipped: 5 }): Decision[] {
+/**
+ * `jobActive: false` = the posting was taken down. A skip of a closed job without a stated reason says nothing
+ * about fit (the owner tidied up a dead listing), so it is not a negative example. One example per job and kind:
+ * the same skip can arrive from the tracker row and the match.
+ */
+export function decisionsFrom(rows: Array<{ status: string; role: string; company: string; notes?: string | null; jobActive?: boolean | null }>, max = { interview: 3, applied: 4, skipped: 5 }): Decision[] {
   const out: Decision[] = [];
   const count = { interview: 0, applied: 0, skipped: 0 };
+  const seen = new Set<string>();
   // Skips with a stated reason teach more than bare ones: take those first.
   const ordered = [...rows].sort((a, b) => Number(Boolean(skipReasonOf(b.notes))) - Number(Boolean(skipReasonOf(a.notes))));
   for (const r of ordered) {
     const kind = KIND[r.status];
     if (!kind || count[kind] >= max[kind]) continue;
-    count[kind]++;
     const reason = kind === 'skipped' ? skipReasonOf(r.notes) : null;
+    if (kind === 'skipped' && r.jobActive === false && !reason) continue;
+    const key = `${kind}|${r.role.trim().toLowerCase()}|${r.company.trim().toLowerCase()}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    count[kind]++;
     out.push({ kind, title: r.role.slice(0, 80), company: r.company.slice(0, 60), ...(reason ? { reason } : {}) });
   }
   return out;
@@ -51,19 +61,20 @@ export async function loadDecisions(userId: string): Promise<Decision[]> {
       where: { userId, status: { in: Object.keys(KIND) } },
       orderBy: { updatedAt: 'desc' },
       take: 40,
-      select: { status: true, role: true, company: true, notes: true },
+      select: { status: true, role: true, company: true, notes: true, job: { select: { isActive: true } } },
     }),
-    // "Not for me" swipes in Review count as skips, with their reason.
+    // "Not for me" on a match (app, MCP decide_match) counts as a skip, with its reason.
     prisma.jobMatch.findMany({
       where: { userId, filtered: true, redFlags: { has: USER_SKIP_FLAG } },
       orderBy: { updatedAt: 'desc' },
       take: 20,
-      select: { aiMeta: true, job: { select: { title: true, company: true, source: { select: { company: true } } } } },
+      select: { aiMeta: true, job: { select: { title: true, company: true, isActive: true, source: { select: { company: true } } } } },
     }),
   ]);
   const skips = swiped.map((m) => {
     const reason = parseAiMeta(m.aiMeta).swipe?.reason;
-    return { status: 'skip', role: m.job.title, company: m.job.company || m.job.source.company, notes: reason ? withSkipReason(null, reason) : null };
+    return { status: 'skip', role: m.job.title, company: m.job.company || m.job.source.company, notes: reason ? withSkipReason(null, reason) : null, jobActive: m.job.isActive };
   });
-  return decisionsFrom([...rows, ...skips]);
+  // Decisions from every channel land here: tracker statuses (app, Telegram, MCP update_status) and match skips.
+  return decisionsFrom([...rows.map(({ job, ...r }) => ({ ...r, jobActive: job ? job.isActive : null })), ...skips]);
 }

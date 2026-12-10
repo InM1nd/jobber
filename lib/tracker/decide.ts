@@ -3,14 +3,15 @@ import { parseAiMeta, type AiMeta, type SwipeDecision } from '@/lib/ai/meta';
 import { normalizeUrl, isGenericCareersUrl } from '@/lib/jobs/dedupe';
 import { companyRoleKey } from '@/lib/agent/api';
 import { USER_SKIP_FLAG } from '@/lib/search/flags';
-import { SKIP_REASONS } from './skip';
+import { SKIP_REASONS, withSkipReason } from './skip';
 
 /**
- * Review decisions: one swipe = one decision.
+ * Match decisions (match page, MCP decide_match, autopilot): one call = one decision.
  * apply → a tracker row (linked to the job, carrying Jobber's score and reasons), letter + Telegram pack follow.
- * skip  → out of Review and Matches (kept under Skipped with the reason; it calibrates scoring).
- * later → back in Review after LATER_DAYS.
- * Every decision can be undone; Undo only deletes a tracker row the swipe itself created and nobody touched since.
+ * skip  → out of Matches (kept under Skipped with the reason; it calibrates scoring). An open tracker row for the
+ *         job (To apply / Check listing, e.g. an autopilot pick) moves to Skip with the reason.
+ * later → not shortlisted again before LATER_DAYS.
+ * Every decision can be undone; Undo only deletes a tracker row the decision itself created and nobody touched since.
  */
 
 export type Decision = 'apply' | 'skip' | 'later';
@@ -38,14 +39,17 @@ async function saveSwipe(match: NonNullable<MatchRow>, swipe: SwipeDecision | un
 }
 
 /** The tracker row for this job: already linked, same posting link, or same company + role. */
-async function findApplication(userId: string, jobId: string, url: string | null, company: string, role: string) {
+export async function findApplication(userId: string, jobId: string, url: string | null, company: string, role: string) {
   const prisma = getPrisma();
   const urlKey = normalizeUrl(url);
   const keys = [urlKey && !isGenericCareersUrl(urlKey) ? urlKey : null, companyRoleKey(company, role)].filter((k): k is string => Boolean(k));
   return prisma.application.findFirst({ where: { userId, OR: [{ jobId }, { dedupeKey: { in: keys } }] } });
 }
 
-export async function decide(userId: string, matchId: string, decision: Decision, reason?: string) {
+const OPEN = ['to_apply', 'check_listing'];
+
+/** `opts.source` marks who created a new tracker row ("jobber" by default, "autopilot"); `opts.nextAction` its first step. */
+export async function decide(userId: string, matchId: string, decision: Decision, reason?: string, opts: { source?: string; nextAction?: string } = {}) {
   const prisma = getPrisma();
   const match = await loadMatch(userId, matchId);
   if (!match) return null;
@@ -65,13 +69,13 @@ export async function decide(userId: string, matchId: string, decision: Decision
           role: match.job.title,
           url: match.job.url || null,
           location: [match.job.location, match.job.remote ? 'Remote' : null].filter(Boolean).join(' · ') || null,
-          source: 'jobber',
+          source: opts.source || 'jobber',
           status: 'to_apply',
           score: match.score,
           priority: match.score >= 80 ? 'high' : match.score >= 65 ? 'medium' : 'low',
           whyFit: match.reasons.join('\n') || null,
           risks: match.redFlags.join('\n') || null,
-          nextAction: 'Send the application (letter is being prepared)',
+          nextAction: opts.nextAction || 'Send the application (letter is being prepared)',
           dedupeKey: urlKey && !isGenericCareersUrl(urlKey) ? urlKey : companyRoleKey(company, match.job.title),
         },
       });
@@ -84,12 +88,17 @@ export async function decide(userId: string, matchId: string, decision: Decision
 
   if (decision === 'skip') {
     const prev = parseAiMeta(match.aiMeta).swipe;
+    const open = await prisma.application.findFirst({ where: { userId, jobId: match.job.id, status: { in: OPEN } } });
+    if (open) await prisma.application.update({ where: { id: open.id }, data: { status: 'skip', notes: reason ? withSkipReason(open.notes, reason) : open.notes } });
     await saveSwipe(
       match,
-      { d: 'skip', at: now.toISOString(), ...(reason ? { reason } : {}), prevFlags: prev?.d === 'skip' ? prev.prevFlags : match.redFlags },
+      {
+        d: 'skip', at: now.toISOString(), ...(reason ? { reason } : {}), prevFlags: prev?.d === 'skip' ? prev.prevFlags : match.redFlags,
+        ...(open ? { appId: open.id, prevStatus: open.status } : prev?.d === 'skip' && prev.appId ? { appId: prev.appId, prevStatus: prev.prevStatus } : {}),
+      },
       { filtered: true, redFlags: [USER_SKIP_FLAG] },
     );
-    return { decision };
+    return { decision, ...(open ? { applicationId: open.id } : {}) };
   }
 
   await saveSwipe(match, { d: 'later', at: now.toISOString(), until: new Date(now.getTime() + LATER_DAYS * 864e5).toISOString() });
@@ -114,6 +123,10 @@ export async function undo(userId: string, matchId: string) {
   if (swipe.d === 'apply' && swipe.appId && swipe.created) {
     // Only a row this swipe made and that is still untouched (to_apply, no notes, not applied).
     await prisma.application.deleteMany({ where: { id: swipe.appId, userId, status: 'to_apply', appliedAt: null, notes: null } });
+  }
+  if (swipe.d === 'skip' && swipe.appId && swipe.prevStatus) {
+    const app = await prisma.application.findFirst({ where: { id: swipe.appId, userId, status: 'skip' } });
+    if (app) await prisma.application.update({ where: { id: app.id }, data: { status: swipe.prevStatus, notes: withSkipReason(app.notes, null) || null } });
   }
   await saveSwipe(match, undefined, swipe.d === 'skip' ? { filtered: false, redFlags: swipe.prevFlags ?? [] } : {});
   return true;
