@@ -166,7 +166,7 @@ async function linkThrottled(userId: string) {
 
 const matchJobSelect = {
   id: true, title: true, company: true, location: true, remote: true, url: true,
-  salaryMin: true, salaryMax: true, currency: true, postedAt: true,
+  salaryMin: true, salaryMax: true, currency: true, postedAt: true, updatedAt: true, createdAt: true,
   source: { select: { company: true, sector: true } },
 } as const;
 
@@ -218,6 +218,9 @@ async function shapeMatches(userId: string, matches: Array<MatchRowDb & { tracke
       salaryMax: match.job.salaryMax,
       currency: match.job.currency,
       postedAt: match.job.postedAt?.toISOString() ?? null,
+      // Ingest updates every re-seen job, and the liveness check touches live ones: updatedAt = last seen.
+      seenAt: match.job.updatedAt.toISOString(),
+      firstSeenAt: match.job.createdAt.toISOString(),
     },
     createdAt: match.createdAt.toISOString(),
   }));

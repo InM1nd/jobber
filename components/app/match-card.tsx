@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { ChevronRight, FileText, Globe2, MapPin, Plane } from 'lucide-react';
 import { FIT_BG, Note, ScoreRing, fitOf } from '@/components/ui/kit';
 import { cn } from '@/lib/utils';
+import { seenPosted } from '@/lib/text';
 import type { DemoMatch } from '@/lib/demo/store';
 
 export function isNew(match: DemoMatch, now = Date.now()) {
@@ -45,6 +46,7 @@ export function MatchMeta({ match, place, className }: { match: DemoMatch; place
 export function MatchRow({ match, now, place = {}, href, selected, compact }: { match: DemoMatch; now: number; place?: { city?: string | null; country?: string | null }; href?: string; selected?: boolean; compact?: boolean }) {
   const where = [match.job.location, match.job.remote && !/remote/i.test(match.job.location || '') ? 'Remote' : null].filter(Boolean).join(' · ');
   const fit = fitOf(match.score);
+  const age = seenPosted(match.job, now);
   return (
     <Link
       href={href || `/dashboard/matches/${match.id}`}
@@ -76,6 +78,7 @@ export function MatchRow({ match, now, place = {}, href, selected, compact }: { 
           {where ? ` · ${where}` : ''}
         </p>
         <MatchMeta match={match} place={place} className="mt-1.5 flex-wrap" />
+        {age && <p className="mt-1 truncate text-[13px] text-muted">{age}</p>}
         {match.reasons[0] && <p className="mt-2 line-clamp-1 text-[14px] text-fg">{match.reasons[0]}</p>}
         {match.redFlags[0] && !compact && <Note tone="warning" className="mt-1 text-[13px] [&>span:last-child]:line-clamp-1">{match.redFlags[0]}</Note>}
       </div>

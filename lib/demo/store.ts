@@ -71,6 +71,10 @@ export interface DemoMatch {
     salaryMax: number | null;
     currency: string | null;
     postedAt: string | null;
+    /** Last seen on a board (Job.updatedAt). */
+    seenAt?: string | null;
+    /** First stored (Job.createdAt), the posted date when the board gives none. */
+    firstSeenAt?: string | null;
   };
 }
 
@@ -198,6 +202,7 @@ function initialState(): DemoState {
           salaryMax: null,
           currency: 'EUR',
           postedAt: new Date(Date.now() - 5 * 86400000).toISOString(),
+          seenAt: new Date(Date.now() - 3 * 3600000).toISOString(),
         },
       },
       {
@@ -222,6 +227,7 @@ function initialState(): DemoState {
           salaryMax: 85000,
           currency: 'EUR',
           postedAt: new Date(Date.now() - 12 * 86400000).toISOString(),
+          seenAt: new Date(Date.now() - 4 * 86400000).toISOString(),
         },
       },
       {
