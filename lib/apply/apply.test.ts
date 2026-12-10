@@ -34,10 +34,12 @@ describe('application form questions', () => {
 });
 
 import { clean, draftsPrompt, guardDrafts } from './drafts';
+import { LETTER_RULES_WIN } from '@/lib/llm/matcher';
 describe('clean', () => {
   it('puts the sign-off on its own lines, with the profile name', () => {
     expect(clean('…start on 1 November 2026. Best,\nOleksandr', 'Oleksandr')).toBe('…start on 1 November 2026.\n\nBest,\nOleksandr');
-    expect(clean('…soon. Best regards, Anna', 'Anna')).toBe('…soon.\n\nBest,\nAnna');
+    expect(clean('…soon. Best regards, Anna', 'Anna')).toBe('…soon.\n\nBest regards,\nAnna');
+    expect(clean('…soon.\n\nOleksandr', 'Oleksandr')).toBe('…soon.\n\nOleksandr');
   });
 });
 
@@ -48,6 +50,17 @@ describe('drafts for any user', () => {
     expect(p).toContain('- Available from 1 March');
     expect(p).toContain('Anna');
     expect(p).not.toMatch(/Oleksandr|Vienna|RWR|60,000/);
+  });
+  it('lets the candidate writing rules win over the letter defaults', () => {
+    const p = draftsPrompt({ ...base, writingRules: 'Sign off with just "Anna".', facts: null, fullName: 'Anna Berg' });
+    expect(p).toContain(LETTER_RULES_WIN);
+    expect(p).toContain('only where the candidate\'s own writing rules don\'t say otherwise');
+    expect(p).not.toContain('Best,\\n<first name>');
+  });
+  it('counts the writing rules as a fact source for answers', () => {
+    const [item] = guardDrafts([{ id: 'a', label: 'Why Acme?', kind: 'text', required: false, answer: 'I rebuilt the Bergfex map.' }],
+      { ...base, writingRules: 'Story: rebuilt the Bergfex map.', facts: null, fullName: 'Anna Berg' });
+    expect(item.unverified).toBeUndefined();
   });
   it('asks for [fill in] when there are no facts', () => {
     expect(draftsPrompt({ ...base, facts: null, fullName: null })).toContain('[fill in: …]');

@@ -20,7 +20,7 @@ export function claudeLetterPrompt(matchId: string, about: string, canSave = cla
   const what = about ? `match ${matchId} (${about.slice(0, 80)})` : `match ${matchId}`;
   return (
     `Using my Jobber connector: write a cover letter for ${what}. ` +
-    'Read the job with get_match and me with get_profile. Follow my writing rules and facts, use only what my CV and facts back, and don’t list a stack. ' +
+    'Read the job with get_match and me with get_profile. My writing rules decide length, structure, greeting and sign-off; a reference letter in them is a style model, not a template: pick my 1-2 projects that fit this job best. Use only what my CV and facts back, and don’t list a stack. ' +
     (canSave ? 'Then save it with save_cover_letter and tell me what the fact check flagged.' : 'Show me the letter.')
   );
 }
