@@ -6,12 +6,14 @@ import type { RequirementItem } from '@/lib/search/requirements';
  * Ideas from AienTech/dossier (units, refine suggestions), written for Jobber.
  */
 
+// A bare name on the last line is a sign-off too ("Oleksandr", no "Best,").
+const NAME_ONLY = /\n\s*\n\s*(\p{Lu}[\p{L}'’-]*(?: \p{Lu}[\p{L}'’-]*){0,2})$/u;
 const SIGN_OFF = /\n\s*\n\s*((?:best|kind regards|best regards|regards|cheers|thanks|viele grüße|beste grüße|mit freundlichen grüßen)[,!]?\s*(?:\n.*)?)$/i;
 
 /** The letter as body paragraphs plus its sign-off ("" when there is none). */
 export function splitLetter(letter: string): { paragraphs: string[]; signOff: string } {
   const text = letter.replace(/\r\n/g, '\n').trim();
-  const m = SIGN_OFF.exec(text);
+  const m = SIGN_OFF.exec(text) || NAME_ONLY.exec(text);
   const body = m ? text.slice(0, m.index) : text;
   const signOff = m ? m[1].trim() : '';
   // A greeting on its own line ("Hi Anna,") stays glued to the first paragraph.
