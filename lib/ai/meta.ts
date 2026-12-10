@@ -9,10 +9,10 @@
  * older one are shown as "written with an older prompt" and can be rewritten.
  */
 export const PROMPT_VERSIONS = {
-  letter: 'letter@3',
+  letter: 'letter@4',
   advice: 'advice@2',
   tailoredCv: 'tailor-cv@2',
-  drafts: 'drafts@3',
+  drafts: 'drafts@4',
   followUp: 'followup@2',
   brief: 'brief@1',
   prep: 'prep@3',

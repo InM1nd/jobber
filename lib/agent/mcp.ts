@@ -198,7 +198,7 @@ export function buildServer(ownerId: string) {
       const p = await prisma.profile.findUnique({ where: { userId: ownerId } });
       const cv = m.cvId ? await prisma.cv.findFirst({ where: { id: m.cvId, userId: ownerId } }) : null;
       const unverified = unverifiedFacts(letter, factSources([
-        cv?.text || p?.cvText, p?.facts, p?.fullName, p?.location, ...(p?.skills || []), ...(p?.languages || []),
+        cv?.text || p?.cvText, p?.facts, p?.writingRules, p?.fullName, p?.location, ...(p?.skills || []), ...(p?.languages || []),
         m.job.title, m.job.company || m.job.source.company, m.job.location, m.job.description,
       ]));
       const meta = withNewLetter(parseAiMeta(m.aiMeta), m.coverLetter, stamp('letter', unverified, { cause: 'claude' }));

@@ -12,6 +12,12 @@ describe('letter paragraphs', () => {
     expect(signOff).toBe('Best,\nOleksandr');
   });
 
+  it('reads a bare first name as the sign-off', () => {
+    const { paragraphs, signOff } = splitLetter('Hello Acme team,\n\nFirst.\n\nSecond.\n\nOleksandr');
+    expect(paragraphs).toEqual(['Hello Acme team,\n\nFirst.', 'Second.']);
+    expect(signOff).toBe('Oleksandr');
+  });
+
   it('replaces one paragraph and leaves the rest word for word', () => {
     const out = replaceParagraph(letter, 1, 'Paragraph 2: A sharper story.\n\nBest,\nOleksandr');
     expect(out).toBe('Hi Anna,\n\nFirst paragraph about Acme.\n\nA sharper story.\n\nThird: Vienna, from March.\n\nBest,\nOleksandr');
