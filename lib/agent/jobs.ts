@@ -7,6 +7,7 @@ import { scrubPersonal } from '@/lib/scrapers/polite';
 import { parseAiMeta, type AgentFind } from '@/lib/ai/meta';
 import { QUEUED_FLAG, USER_SKIP_FLAG } from '@/lib/search/score';
 import { companyRoleKey, parseDate } from './api';
+import { stripInvisible } from '@/lib/jobs/posting-guard';
 
 /**
  * Jobs found by an outside agent (Grok bot, Claude) enter the same pipeline as every other source:
@@ -126,7 +127,7 @@ export async function addAgentJob(ownerId: string, f: AgentJobFields): Promise<A
     job = await findExisting({ dedupeKey });
     if (!job) {
       const src = await agentSource(f.finder);
-      const description = scrubPersonal(ad.description).slice(0, 20_000);
+      const description = stripInvisible(scrubPersonal(ad.description)).slice(0, 20_000);
       const externalId = urlKey || `text:${createHash('sha1').update(`${company}|${title}|${description}`).digest('hex').slice(0, 16)}`;
       const data = {
         company, title, location,

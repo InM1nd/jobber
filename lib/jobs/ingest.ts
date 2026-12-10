@@ -1,6 +1,7 @@
 import type { JobSource as DbSource } from '@prisma/client';
 import { getPrisma } from '@/lib/db/prisma';
 import { hiringCompany, jobUrlKey, makeDedupeKey } from './dedupe';
+import { stripInvisible } from './posting-guard';
 import { fetchJobsFromSource } from '@/lib/sources/factory';
 import { SCRAPE_FRESH_MS } from '@/lib/scrapers';
 import { JSEARCH_FRESH_MS } from '@/lib/sources/jsearch';
@@ -111,7 +112,7 @@ async function store(source: DbSource, maxJobs: number, fetch: () => Promise<Raw
       // A recruiter's repost ("Role @ Employer") is the employer's job: same company, so it dedupes with their own copy.
       const hiring = hiringCompany(job.title, job.company || source.company);
       const company = hiring?.company || job.company || source.company;
-      const title = hiring?.title || job.title;
+      const title = stripInvisible(hiring?.title || job.title);
       return {
         externalId: job.externalId,
         data: {
@@ -119,7 +120,7 @@ async function store(source: DbSource, maxJobs: number, fetch: () => Promise<Raw
           title,
           location: job.location,
           remote: job.remote,
-          description: job.description.slice(0, 20000),
+          description: stripInvisible(job.description).slice(0, 20000),
           requirements: job.requirements,
           salaryMin: job.salaryMin,
           salaryMax: job.salaryMax,

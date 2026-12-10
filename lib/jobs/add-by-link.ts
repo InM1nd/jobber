@@ -6,6 +6,7 @@ import { parseJsonLoose } from '@/lib/ai/gemini';
 import { makeDedupeKey } from './dedupe';
 import { jobFromHeuristics, jobFromJsonLd, looksBlocked, pageText, type ExtractedJob } from './extract';
 import { scrubPersonal, SCRAPER_UA } from '@/lib/scrapers/polite';
+import { stripInvisible } from './posting-guard';
 import { safeFetchText, UnsafeUrlError } from '@/lib/net/safe-fetch';
 import { parseAshbyJobs } from '@/lib/sources/ashby';
 
@@ -120,7 +121,7 @@ export async function manualSource(userId: string) {
 export async function saveManualJob(userId: string, job: ExtractedJob, url?: string) {
   const prisma = getPrisma();
   const src = await manualSource(userId);
-  const description = scrubPersonal(job.description).slice(0, 20000);
+  const description = stripInvisible(scrubPersonal(job.description)).slice(0, 20000);
   const externalId = url ? `url:${url}` : `text:${createHash('sha1').update(description).digest('hex').slice(0, 16)}`;
   const data = {
     company: job.company || 'Unknown company',

@@ -1,5 +1,11 @@
+import { stripInvisible } from '@/lib/jobs/posting-guard';
+
+/** Elements styled so a reader can't see them: their text is hidden from people, so it must not reach a model either. */
+const HIDDEN_ELEMENT = /<(\w+)\b[^>]*\bstyle\s*=\s*["'][^"']*(?:display\s*:\s*none|visibility\s*:\s*hidden|font-size\s*:\s*0(?![.\d]*[1-9])|opacity\s*:\s*0(?![.\d]*[1-9]))[^"']*["'][^>]*>[\s\S]*?<\/\1\s*>/gi;
+
 export function stripHtml(html: string): string {
-  return html
+  return stripInvisible(html)
+    .replace(HIDDEN_ELEMENT, ' ')
     .replace(/<script\b[\s\S]*?<\/script\s*>/gi, ' ')
     .replace(/<style\b[\s\S]*?<\/style\s*>/gi, ' ')
     .replace(/<br\s*\/?>/gi, '\n')

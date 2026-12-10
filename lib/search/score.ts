@@ -17,6 +17,7 @@ import { calibrationBlock, loadDecisions, type Decision } from './calibration';
 import { parseAiMeta } from '@/lib/ai/meta';
 import { vacancyKeys } from '@/lib/jobs/dedupe';
 import { trackerVerdict } from '@/lib/tracker/link';
+import { postingFlag } from '@/lib/jobs/posting-guard';
 import {
   FACTS_PROMPT, REMOTE_SCORE, RUBRIC_SYSTEM, combine, factsVerdict, languageScore, levelCap, scoreSchema, locationScore, parseAiScores, salaryScore, seniorityScore, type SubScores,
 } from './rubric';
@@ -170,10 +171,12 @@ export async function scoreJobs(
     const out = ai.facts ? factsVerdict(profile, ai.facts) : null;
     const cvIndex = ai.cv ? LETTERS.indexOf(ai.cv[0]) : 0;
     const cv = cvs[cvIndex >= 0 && cvIndex < cvs.length ? cvIndex : 0];
+    // Text aimed at AI tools or look-alike letters in the ad: shown, never acted on (lib/jobs/posting-guard.ts).
+    const guard = postingFlag(`${job.title}\n${job.description}`);
     const data = {
       score,
       reasons: ai.reasons,
-      redFlags: out ? [out, ...ai.redFlags] : ai.redFlags,
+      redFlags: [out, guard, ...ai.redFlags].filter((f): f is string => Boolean(f)),
       priority: priorityFromScore(score),
       filtered: Boolean(out),
       cvId: cv?.id || null,
