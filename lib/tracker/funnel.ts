@@ -19,6 +19,18 @@ export interface FunnelApp {
   notes?: string | null;
   nextAction?: string | null;
   interviewAt?: string | null;
+  /** The score saved on the card, and the live match score (preferred). */
+  score?: number | null;
+  fit?: { score: number } | null;
+}
+
+/** Replies by the match score the job had: do high scores really bring more replies? */
+export interface ScoreBand {
+  label: string;
+  applied: number;
+  replied: number;
+  interviews: number;
+  replyRate: number | null;
 }
 
 export interface Funnel {
@@ -37,6 +49,33 @@ export interface Funnel {
   interviewRate: number | null;
   /** Applications sent per week, oldest first (8 weeks). */
   weeks: Array<{ start: string; count: number }>;
+  /** Score bands, best first; bands with no applications are left out. */
+  bands: ScoreBand[];
+  /** Scored applications in the period: below BANDS_MIN the bands are too thin to judge the weights. */
+  scoredApplied: number;
+}
+
+/** Applications with a score before the bands say much (job-agent docs/scoring.md: "after about 20 applications"). */
+export const BANDS_MIN = 20;
+const BANDS: Array<{ label: string; min: number }> = [
+  { label: '85+', min: 85 },
+  { label: '70–84', min: 70 },
+  { label: '55–69', min: 55 },
+  { label: 'under 55', min: 1 },
+];
+
+export function scoreOf(app: Pick<FunnelApp, 'score' | 'fit'>): number | null {
+  const s = app.fit?.score ?? app.score;
+  return s != null && s > 0 ? s : null;
+}
+
+export function scoreBands(sent: FunnelApp[]): ScoreBand[] {
+  return BANDS.map((b, i) => {
+    const top = i ? BANDS[i - 1].min : Infinity;
+    const inBand = sent.filter((a) => { const s = scoreOf(a); return s != null && s >= b.min && s < top; });
+    const replied = inBand.filter((a) => gotReply(a)).length;
+    return { label: b.label, applied: inBand.length, replied, interviews: inBand.filter((a) => reachedInterview(a)).length, replyRate: pct(replied, inBand.length) };
+  }).filter((b) => b.applied > 0);
 }
 
 const SENT = new Set(['applied', 'interview', 'on_hold', 'offer', 'rejected']);
@@ -124,5 +163,7 @@ export function funnel(apps: FunnelApp[], period: Period, now = new Date(), quie
     replyRate: pct(replied.length, sent.length),
     interviewRate: pct(interviews.length, sent.length),
     weeks,
+    bands: scoreBands(sent),
+    scoredApplied: sent.filter((a) => scoreOf(a) != null).length,
   };
 }

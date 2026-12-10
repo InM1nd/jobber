@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { ChevronDown, ChevronRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { OPEN_APPLICATION, QUIET_DAYS, quietDaysOf, worthALook, type LookApp } from '@/lib/tracker/attention';
-import { funnel, type Period } from '@/lib/tracker/funnel';
+import { BANDS_MIN, funnel, type Period } from '@/lib/tracker/funnel';
 
 const PERIODS: Array<{ key: Period; label: string }> = [
   { key: '30', label: '30 days' },
@@ -128,6 +128,29 @@ export function FunnelCard({ applications, quietDays = 14 }: { applications: Loo
                   {QUIET_DAYS.map((n) => <option key={n} value={n}>{n} days</option>)}
                 </select>
               </label>
+              {f.bands.length > 0 && (
+                <div className="space-y-1.5 border-t border-line pt-3">
+                  <p className="text-[14px] font-medium">Replies by match score</p>
+                  <table className="w-full text-[13.5px] tabular-nums">
+                    <thead><tr className="text-left text-[13px] text-muted"><th className="font-normal">Score</th><th className="text-right font-normal">Applied</th><th className="text-right font-normal">Replied</th><th className="text-right font-normal">Interview</th></tr></thead>
+                    <tbody>
+                      {f.bands.map((b) => (
+                        <tr key={b.label}>
+                          <td className="py-0.5">{b.label}</td>
+                          <td className="text-right">{b.applied}</td>
+                          <td className="text-right">{b.replied}{b.replyRate != null ? <span className="ml-1 text-muted">{b.replyRate}%</span> : null}</td>
+                          <td className="text-right">{b.interviews}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                  <p className="text-[13px] text-muted">
+                    {f.scoredApplied < BANDS_MIN
+                      ? `${f.scoredApplied} of ${BANDS_MIN} scored applications: too few to judge the scoring yet.`
+                      : 'If lower scores get replies as often as higher ones, the scoring weights need a look.'}
+                  </p>
+                </div>
+              )}
             </div>
             <div className="flex flex-col">
               <p className="mb-3 text-[14px] font-medium">Applications per week</p>
