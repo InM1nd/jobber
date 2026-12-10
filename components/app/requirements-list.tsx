@@ -26,7 +26,7 @@ export function RequirementsList({ items }: { items?: RequirementItem[] | null }
                 {it.text}
                 {it.must && <span className="ml-1.5 text-[13px] font-medium tracking-normal text-muted">must</span>}
               </span>
-              <span className="block text-[13px] text-muted">{it.note}</span>
+              <span className="block text-[13px] text-muted">{it.note}{it.stated === false && ' · the AI’s reading, not the ad’s words'}</span>
             </span>
           </li>
         ))}

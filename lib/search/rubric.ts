@@ -181,7 +181,7 @@ const scoreItem = (extended: boolean) => {
     redFlags: strings,
     requirements: {
       type: 'array',
-      items: { type: 'object', additionalProperties: false, required: ['text', 'must', 'skill'], properties: { text: { type: 'string' }, must: { type: 'boolean' }, skill: nullable({ type: 'string' }) } },
+      items: { type: 'object', additionalProperties: false, required: ['text', 'must', 'skill', 'quote'], properties: { text: { type: 'string' }, must: { type: 'boolean' }, skill: nullable({ type: 'string' }), quote: nullable({ type: 'string' }) } },
     },
     gist: strings,
   };

@@ -12,6 +12,8 @@ export interface RawRequirement {
   text: string;
   must: boolean;
   skill: string | null;
+  /** The ad's own words for it, when the model quoted them. */
+  quote?: string | null;
 }
 
 /** Stored on JobMatch.requirements and shown on the match page. */
@@ -22,6 +24,8 @@ export interface RequirementItem {
   skill: string | null;
   result: RequirementResult;
   note: string;
+  /** false: the model gave no quote that code found in the ad, so the requirement is its reading, not the ad's words. */
+  stated?: boolean;
 }
 
 export const MAX_REQUIREMENTS = 6;
@@ -63,16 +67,28 @@ export function parseRequirements(raw: unknown): RawRequirement[] {
       text: typeof r?.text === 'string' ? r.text.replace(/\s+/g, ' ').trim().slice(0, 140) : '',
       must: r?.must !== false,
       skill: typeof r?.skill === 'string' && r.skill.trim() && !/^(null|none|n\/a|-)$/i.test(r.skill.trim()) ? r.skill.trim().slice(0, 60) : null,
+      ...(typeof r?.quote === 'string' && r.quote.trim() && !/^null$/i.test(r.quote.trim()) ? { quote: r.quote.replace(/\s+/g, ' ').trim().slice(0, 160) } : {}),
     }))
     .filter((r) => r.text.length > 2)
     .slice(0, MAX_REQUIREMENTS);
 }
 
-/** Decides each requirement from the profile's skills and the CVs' text. */
-export function classifyRequirements(reqs: RawRequirement[], skills: string[], cvTexts: string[]): RequirementItem[] {
+const plain = (s: string) => s.toLowerCase().normalize('NFKC').replace(/[\s"“”„'’`*•·–—-]+/g, ' ').trim();
+
+/**
+ * Whether the model's quote is really in the ad. Code checks it, so a requirement the model inferred is marked
+ * as its reading. Idea from career-ops modes/oferta.md (stated vs inferred evidence, MIT).
+ */
+export function quotedInAd(quote: string | null | undefined, ad: string): boolean {
+  const q = quote ? plain(quote) : '';
+  return q.length >= 3 && plain(ad).includes(q);
+}
+
+/** Decides each requirement from the profile's skills and the CVs' text; with the ad, also whether its quote is real. */
+export function classifyRequirements(reqs: RawRequirement[], skills: string[], cvTexts: string[], ad?: string): RequirementItem[] {
   const cv = cvTexts.join('\n');
   return reqs.map((r) => {
-    const base = { text: r.text, must: r.must };
+    const base = { text: r.text, must: r.must, ...(ad != null ? { stated: quotedInAd(r.quote, ad) } : {}) };
     const own = r.skill ? skills.find((s) => sameSkill(s, r.skill!)) : undefined;
     if (own) {
       return mentions(cv, own)

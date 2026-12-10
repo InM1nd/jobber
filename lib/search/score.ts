@@ -102,7 +102,7 @@ ${jobs
   .map(({ key, job, tier }) => `<${key}> ${job.title} — ${job.company || job.source.company} (${job.location || (job.remote ? 'Remote' : 'n/a')}; remote: ${job.remote ? 'yes' : 'no'}; location tier: ${tier})\n${jobDigest(job.description, 1600)}`)
   .join('\n\n')}
 
-Return {"results":[{"id":"<job id>","roleFit":0-100,"skills":0-100,"cv":"letter of best CV","reasons":["2 short concrete reasons"],"redFlags":["0-2 concrete concerns, e.g. missing must-have"],"requirements":[{"text":"short requirement","must":true,"skill":"exact name from Skills or null"}],"gist":["2-3 lines of max 12 words: what the person would actually do day to day; the pay, equity or work format only if the ad states them"]${extended ? ',"minYears":null,"austriaEligible":"yes|no|unclear","remoteCountries":[],"workLanguage":"English","workLanguageLevel":"none|A1-C2|native","workLanguageMandatory":false,"contractType":"employee|contract|freelance|b2b|internship|unknown"' : ''}}]} with one entry per job.${extended ? `\n\n${FACTS_PROMPT}` : ''}`;
+Return {"results":[{"id":"<job id>","roleFit":0-100,"skills":0-100,"cv":"letter of best CV","reasons":["2 short concrete reasons"],"redFlags":["0-2 concrete concerns, e.g. missing must-have"],"requirements":[{"text":"short requirement","must":true,"skill":"exact name from Skills or null","quote":"the ad's exact words for it, max 8 words, or null if the ad doesn't state it"}],"gist":["2-3 lines of max 12 words: what the person would actually do day to day; the pay, equity or work format only if the ad states them"]${extended ? ',"minYears":null,"austriaEligible":"yes|no|unclear","remoteCountries":[],"workLanguage":"English","workLanguageLevel":"none|A1-C2|native","workLanguageMandatory":false,"contractType":"employee|contract|freelance|b2b|internship|unknown"' : ''}}]} with one entry per job.${extended ? `\n\n${FACTS_PROMPT}` : ''}`;
 }
 
 export interface ScoreBatchResult {
@@ -142,7 +142,7 @@ export async function scoreJobs(
     json: true,
     schema: scoreSchema(extended),
     temperature: 0.1,
-    maxTokens: 400 + 440 * items.length,
+    maxTokens: 400 + 520 * items.length, // +80 per job for the requirement quotes
     maxWaitMs: 8_000,
   });
   let parsed: unknown = null;
@@ -157,7 +157,7 @@ export async function scoreJobs(
   for (const { key, job, tier, preScore } of keyed) {
     const ai = scores.get(key);
     if (!ai) continue; // stays unscored → retried next time
-    const requirements = classifyRequirements(ai.requirements, profile.skills, cvs.map((c) => c.text));
+    const requirements = classifyRequirements(ai.requirements, profile.skills, cvs.map((c) => c.text), `${job.title}\n${job.description}`);
     const sub: SubScores = {
       role: ai.roleFit,
       skills: blendSkills(ai.skills, requirements),
