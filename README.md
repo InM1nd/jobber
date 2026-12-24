@@ -287,6 +287,12 @@ npm run typecheck
 npm run build
 ```
 
+To see what reaches the scoring step, run `npx tsx scripts/preview-prefilter.mts "Product Manager"`.
+This checks a US profile against the daily sample of 500 US jobs from The [Jobs API](https://thejobsapi.com/).
+Only the sample is fetched. The role stays local. Compare the number passing with the exact phrase count
+to spot broad matches before using Gemini. A different title can still be a good match.
+No keys, database, JSearch or Jooble requests are needed.
+
 Unit tests cover the parsers for every source, dedupe, the pre-filter, the rubric and requirement matching, AI-reply salvage, calibration and skip reasons, closing taken-down jobs, re-score triggers, source health, the agent API input, encryption, Telegram auth and the tracker helpers. They don't call live boards or model APIs; `scripts/verify-sources.mts` and `scripts/verify-seed.mjs` check sources live.
 
 ## Project map
